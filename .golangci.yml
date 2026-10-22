@@ -35,6 +35,7 @@ linters:
             - github.com/majorcontext/harness/internal/backoff
             - github.com/majorcontext/harness/internal/eventlog
             - github.com/majorcontext/harness/internal/modelref
+            - github.com/majorcontext/harness/internal/toolresult
             - github.com/majorcontext/harness/internal/tracing
             - github.com/majorcontext/harness/internal/turn
             - github.com/majorcontext/harness/protocol

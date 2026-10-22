@@ -1,11 +1,14 @@
 package turn
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/majorcontext/harness/internal/tracing"
 	"github.com/majorcontext/harness/protocol"
@@ -77,6 +80,14 @@ func ask(ctx context.Context, b Backend, req Request, lim Limits) (_ string, _ p
 	if ownsLoop {
 		lim.Retries = 0
 	}
+	system, next := req.Instructions, req.Sent
+	req.Sent = func(s string) {
+		system = s
+		if next != nil {
+			next(s)
+		}
+	}
+	start := time.Now()
 	var a answer
 	ctx, a.rec = begin(ctx, lim, b, req, ownsLoop)
 	defer func() { a.rec.end(req, a.items, err) }()
@@ -89,6 +100,7 @@ func ask(ctx context.Context, b Backend, req Request, lim Limits) (_ string, _ p
 			a.rec.attempt(n+1, err)
 		}
 	}
+	logOneShot(cmp.Or(lim.Log, slog.Default()), req, system, a.text.String(), a.usage, err, time.Since(start))
 	if err != nil {
 		return "", a.usage, err
 	}
