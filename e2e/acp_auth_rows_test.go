@@ -155,31 +155,7 @@ func startACPLogin(t *testing.T, spec acpLoginSpec, model []harnesstest.Step) *a
 		l.cfg["model"] = "claude-code/sonnet"
 	}
 	if spec.claude {
-		dir := t.TempDir()
-		l.claudeState, l.claudeLog, l.emptyPath = filepath.Join(dir, "auth"), filepath.Join(dir, "auth.log"), filepath.Join(dir, "bin")
-		if err := os.Mkdir(l.emptyPath, 0o755); err != nil {
-			t.Fatal(err)
-		}
-		if spec.claudeHold {
-			l.claudeHold = filepath.Join(dir, "hold")
-		}
-		if spec.claudeOut {
-			if err := os.WriteFile(l.claudeState, []byte("out"), 0o644); err != nil {
-				t.Fatal(err)
-			}
-		}
-		extra := []string{"--fake-env=FAKE_CLAUDE_AUTH=" + l.claudeState}
-		if spec.claudeFrames != nil {
-			extra = append(extra, fakeEnvArgs(map[string]string{"FAKE_CLAUDE_MODE": "mirror", "FAKE_CLAUDE_STATE": filepath.Join(dir, "state"),
-				"FAKE_CLAUDE_MIRROR_FIXTURE": ccStream(t, spec.claudeFrames...)})...)
-		}
-		if spec.claudeQuestion {
-			extra = append(extra, fakeEnvArgs(map[string]string{"FAKE_CLAUDE_MODE": "question", "FAKE_CLAUDE_STATE": filepath.Join(dir, "state"), "FAKE_CLAUDE_SIGNAL_LOG": filepath.Join(dir, "signal")})...)
-		}
-		l.cfg["providers"].(map[string]any)["claude-code"] = map[string]any{"type": "claude-code-cli", "binary_path": fakeClaudePath(), "extra_args": extra}
-		if spec.claudeConfigDir {
-			l.cfg["providers"].(map[string]any)["claude-code"].(map[string]any)["config_dir"] = t.TempDir()
-		}
+		l.addClaude(t, spec)
 	}
 	if l.emptyPath == "" {
 		l.emptyPath = t.TempDir()
@@ -191,6 +167,36 @@ func startACPLogin(t *testing.T, spec acpLoginSpec, model []harnesstest.Step) *a
 	}
 	l.cfg["goal_evaluator_model"] = l.cfg["model"]
 	return l
+}
+
+// addClaude adds the provider entry "claude-code" over fakeclaude, with the login state of spec.
+func (l *acpLoginRun) addClaude(t *testing.T, spec acpLoginSpec) {
+	t.Helper()
+	dir := t.TempDir()
+	l.claudeState, l.claudeLog, l.emptyPath = filepath.Join(dir, "auth"), filepath.Join(dir, "auth.log"), filepath.Join(dir, "bin")
+	if err := os.Mkdir(l.emptyPath, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if spec.claudeHold {
+		l.claudeHold = filepath.Join(dir, "hold")
+	}
+	if spec.claudeOut {
+		if err := os.WriteFile(l.claudeState, []byte("out"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	extra := []string{"--fake-env=FAKE_CLAUDE_AUTH=" + l.claudeState}
+	if spec.claudeFrames != nil {
+		extra = append(extra, fakeEnvArgs(map[string]string{"FAKE_CLAUDE_MODE": "mirror", "FAKE_CLAUDE_STATE": filepath.Join(dir, "state"),
+			"FAKE_CLAUDE_MIRROR_FIXTURE": ccStream(t, spec.claudeFrames...)})...)
+	}
+	if spec.claudeQuestion {
+		extra = append(extra, fakeEnvArgs(map[string]string{"FAKE_CLAUDE_MODE": "question", "FAKE_CLAUDE_STATE": filepath.Join(dir, "state"), "FAKE_CLAUDE_SIGNAL_LOG": filepath.Join(dir, "signal")})...)
+	}
+	l.cfg["providers"].(map[string]any)["claude-code"] = map[string]any{"type": "claude-code-cli", "binary_path": fakeClaudePath(), "extra_args": extra}
+	if spec.claudeConfigDir {
+		l.cfg["providers"].(map[string]any)["claude-code"].(map[string]any)["config_dir"] = t.TempDir()
+	}
 }
 
 // register gives the connection the placeholders of the values that differ between runs.
