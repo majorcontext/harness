@@ -5,14 +5,24 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"time"
 )
 
-// authOut says that FAKE_CLAUDE_AUTH holds the state "out".
+// authOut says that the login state file holds "out".
 func authOut() bool {
-	b, err := os.ReadFile(os.Getenv("FAKE_CLAUDE_AUTH"))
+	b, err := os.ReadFile(authPath())
 	return err == nil && strings.TrimSpace(string(b)) == "out"
+}
+
+// authPath is the login state file: fake-auth in CLAUDE_CONFIG_DIR, as the CLI keeps its login in its config
+// directory, else FAKE_CLAUDE_AUTH.
+func authPath() string {
+	if dir := os.Getenv("CLAUDE_CONFIG_DIR"); dir != "" {
+		return filepath.Join(dir, "fake-auth")
+	}
+	return os.Getenv("FAKE_CLAUDE_AUTH")
 }
 
 // holdLogin writes its pid and the pid of a child to the file FAKE_CLAUDE_AUTH_HOLD, then waits for ever, as a login
@@ -34,7 +44,7 @@ func runAuth(args []string) int {
 		appendFile(path, strings.Join(args, " ")+"\n")
 	}
 	set := func(state string) {
-		if path := os.Getenv("FAKE_CLAUDE_AUTH"); path != "" {
+		if path := authPath(); path != "" {
 			_ = os.WriteFile(path, []byte(state), 0o644)
 		}
 	}

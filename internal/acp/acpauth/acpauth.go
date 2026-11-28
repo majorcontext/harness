@@ -70,7 +70,7 @@ type Auth struct {
 }
 
 // statusKey is what one cached login status answers for: a program asked from a directory.
-type statusKey struct{ bin, dir string }
+type statusKey struct{ bin, configDir, dir string }
 
 type claudeStatus struct {
 	at       time.Time
@@ -106,9 +106,9 @@ func (a *Auth) targets(cfg *config.Config, c acp.ClientAuth) target {
 			}
 		}
 	}
-	if bin, ok := cfg.ClaudeCLI(); ok {
-		if _, err := a.opts.LookPath(bin); err == nil {
-			t.claude = bin
+	if p, ok := cfg.ClaudeCLI(); ok {
+		if _, err := a.opts.LookPath(p.CLIBinary()); err == nil {
+			t.claude = p.CLIBinary()
 		}
 	}
 	return t
@@ -230,7 +230,7 @@ func (a *Auth) Check(ctx context.Context, cwd, model string, mode acp.CheckMode)
 			return &acp.AuthRequiredError{Message: err.Error()}
 		}
 	case p.UsesClaudeCLI() && a.userTargets(acp.ClientAuth{}).claude != "":
-		if ok, known := a.loggedIn(ctx, p.CLIBinary(), cwd, fresh); known && !ok {
+		if ok, known := a.loggedIn(ctx, p, cwd, fresh); known && !ok {
 			return &acp.AuthRequiredError{Message: (&claudeauth.LoginRequiredError{}).Error()}
 		}
 	}

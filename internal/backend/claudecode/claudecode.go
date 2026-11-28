@@ -298,9 +298,7 @@ func (b *Backend) command(ctx context.Context, req turn.Request, r *run) (*exec.
 			return nil, err
 		}
 	}
-	if b.p.ConfigDir != "" {
-		env = append(env, "CLAUDE_CONFIG_DIR="+b.p.ConfigDir)
-	}
+	env = b.p.CLIEnv(env)
 	if b.p.SessionMirror && !req.OneShot {
 		if err := r.restore(b.p.ConfigDir); err != nil {
 			return nil, err

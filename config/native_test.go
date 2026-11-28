@@ -55,15 +55,15 @@ func TestProviderEntriesAddNativeProvidersAndKeepConfiguredOnes(t *testing.T) {
 }
 
 func TestClaudeCLIPrefersAConfiguredEntryToTheNativeProgram(t *testing.T) {
-	if bin, ok := (&Config{}).ClaudeCLI(); !ok || bin != "claude" {
-		t.Errorf("ClaudeCLI = %q, %v, want claude", bin, ok)
+	if bin, ok := (&Config{}).ClaudeCLI(); !ok || bin.CLIBinary() != "claude" {
+		t.Errorf("ClaudeCLI = %q, %v, want claude", bin.CLIBinary(), ok)
 	}
 	c := &Config{Providers: map[string]Provider{"work": {Type: TypeClaudeCodeCLI, BinaryPath: "/bin/work"}}}
-	if bin, _ := c.ClaudeCLI(); bin != "/bin/work" {
-		t.Errorf("ClaudeCLI = %q, want /bin/work", bin)
+	if bin, _ := c.ClaudeCLI(); bin.CLIBinary() != "/bin/work" {
+		t.Errorf("ClaudeCLI = %q, want /bin/work", bin.CLIBinary())
 	}
 	c.Providers["claude-code"] = Provider{Type: TypeClaudeCodeCLI, BinaryPath: "/bin/own"}
-	if bin, _ := c.ClaudeCLI(); bin != "/bin/own" {
-		t.Errorf("ClaudeCLI = %q, want /bin/own", bin)
+	if bin, _ := c.ClaudeCLI(); bin.CLIBinary() != "/bin/own" {
+		t.Errorf("ClaudeCLI = %q, want /bin/own", bin.CLIBinary())
 	}
 }

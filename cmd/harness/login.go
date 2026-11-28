@@ -60,27 +60,26 @@ func target(targets map[string]func(args []string) error, args []string) error {
 	return run(args[1:])
 }
 
-// claudeBinary is the CLI of the user config. A config that does not load is an error: no other program runs in its place.
-func claudeBinary() (string, error) {
+// claudeEntry is the CLI entry of the user config. A config that does not load is an error: no other program runs in its place.
+func claudeEntry() (config.Provider, error) {
 	cfg, err := config.Load(userConfigPath())
 	if err != nil {
-		return "", err
+		return config.Provider{}, err
 	}
-	if bin, ok := cfg.ClaudeCLI(); ok {
-		return bin, nil
-	}
-	return config.Provider{}.CLIBinary(), nil
+	p, _ := cfg.ClaudeCLI()
+	return p, nil
 }
 
 // runClaude runs the Claude Code CLI with the terminal of this process. The CLI keeps its own credentials; Harness never reads them.
 func runClaude(args ...string) error {
-	bin, err := claudeBinary()
+	p, err := claudeEntry()
 	if err != nil {
 		return err
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	cmd := exec.CommandContext(ctx, bin, args...) //nolint:gosec // operator config
+	cmd := exec.CommandContext(ctx, p.CLIBinary(), args...) //nolint:gosec // operator config
+	cmd.Env = p.CLIEnv(nil)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
 	return cmd.Run()
 }
@@ -115,11 +114,11 @@ func loginClaude(args []string) error {
 
 // claudeLoggedIn asks the CLI whether the sign-in holds. A CLI that gives no answer counts as not signed in.
 func claudeLoggedIn(ctx context.Context) bool {
-	bin, err := claudeBinary()
+	p, err := claudeEntry()
 	if err != nil {
 		return false
 	}
-	ok, known := claudeauth.LoggedIn(ctx, bin, nil, "")
+	ok, known := claudeauth.LoggedIn(ctx, p.CLIBinary(), p.CLIEnv(nil), "")
 	return ok && known
 }
 

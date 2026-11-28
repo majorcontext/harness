@@ -35,6 +35,8 @@ type acpLoginSpec struct {
 	claudeOnPath bool
 	// claude adds the provider entry "claude-code" over fakeclaude. claudeOut makes fakeclaude report no login.
 	claude, claudeOut bool
+	// claudeConfigDir sets config_dir on the entry "claude-code" to a directory that holds a login of fakeclaude.
+	claudeConfigDir bool
 	// claudeHold makes `claude auth login` start a child and wait, as a login that waits for a browser does.
 	claudeHold bool
 	// models is the catalog that the fake ChatGPT backend serves. modelsStatus, when set, makes it refuse the request with this status.
@@ -175,6 +177,9 @@ func startACPLogin(t *testing.T, spec acpLoginSpec, model []harnesstest.Step) *a
 			extra = append(extra, fakeEnvArgs(map[string]string{"FAKE_CLAUDE_MODE": "question", "FAKE_CLAUDE_STATE": filepath.Join(dir, "state"), "FAKE_CLAUDE_SIGNAL_LOG": filepath.Join(dir, "signal")})...)
 		}
 		l.cfg["providers"].(map[string]any)["claude-code"] = map[string]any{"type": "claude-code-cli", "binary_path": fakeClaudePath(), "extra_args": extra}
+		if spec.claudeConfigDir {
+			l.cfg["providers"].(map[string]any)["claude-code"].(map[string]any)["config_dir"] = t.TempDir()
+		}
 	}
 	if l.emptyPath == "" {
 		l.emptyPath = t.TempDir()
@@ -611,6 +616,15 @@ var acpAuthScenarios = []acpScenario{
 		steps: []acpStep{
 			acpInit{version: 1, want: 1, methods: []string{"chatgpt", "claude-code"}},
 			acpNew{as: "a", code: acpAuthRequired},
+		},
+	},
+	{
+		name:  "claude_code_login_in_the_config_dir_of_the_entry_is_accepted",
+		cite:  "The CLI is asked with the environment of the entry, so `config_dir` names the directory of the login that it checks.",
+		login: &acpLoginSpec{claude: true, claudeOut: true, claudeConfigDir: true},
+		steps: []acpStep{
+			acpInit{version: 1, want: 1, methods: []string{"chatgpt", "claude-code"}},
+			acpNew{as: "a"},
 		},
 	},
 	{
