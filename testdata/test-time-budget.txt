@@ -8,7 +8,7 @@
 # or package slower raises its number in the same diff and states why.
 #
 # Package        slowest CI run  budget
-# e2e (Contract)         77 s     125 s (the jj rows run jj for each fixture; the 11 Claude Code code-mode rows add about 4 s; a CI run with 15 such rows took 117 s)
+# e2e (Contract)       85.2 s     125 s (the jj rows run jj for each fixture; the 11 Claude Code code-mode rows add about 4 s; the state chunk rows and the checkpoint dependency rows run in their own steps)
 # e2e@runtime        101.36 s    153 s (each runtime scenario replays up to 32 log prefixes against its checkpoints)
 # claudecode             14 s      21 s
 # imageclamp            8.3 s      13 s
@@ -40,8 +40,8 @@ test internal/gates TestRepository 12
 # The first test of the package to start a runtime builds the fake CLI (up to 14.01 s on CI, budget 1.5 times).
 test internal/backend/claudecode TestClaudeCodeCreateRefusesAnUnknownTool 18
 test internal/backend/claudecode TestClaudeCodeRoutesTheSelectedAccountThroughTheProxy 22
-# Each row restarts a runtime over a CLI-backed session and replays a large saved state. It takes 5.5 s alone and 16-65 s on CI, where it runs beside the whole parallel package. The state must pass the 4 MiB chunk and the sync batch cap, and the race detector spends the time decoding it.
-test e2e TestContractRuntimeClaudeCodeStateChunks 90
+# Each row restarts a runtime over a CLI-backed session and replays a large saved state. It takes 5.5 s alone and 10.4 to 16.6 s on CI in its own step of the Contract job (slowest row 13.1 s, budget 1.5 times). The state must pass the 4 MiB chunk and the sync batch cap, and the race detector spends the time decoding it.
+test e2e TestContractRuntimeClaudeCodeStateChunks 25
 # The search edge row replays its log prefixes (20.90 s on CI).
 test e2e TestContractFileToolsEdges/runtime/file_tools_search_edges 32
 # Isolated module proxy rows build five embedder variants (24.12 s serve and 26.0 s runtime on CI).
