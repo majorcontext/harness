@@ -75,6 +75,15 @@ type message struct {
 	Error   *RPCError       `json:"error,omitempty"`
 }
 
+// messageHead is a message without its params and result, which can be large.
+type messageHead struct {
+	ID     json.RawMessage `json:"id,omitempty"`
+	Method string          `json:"method,omitempty"`
+	Error  *RPCError       `json:"error,omitempty"`
+}
+
+func (h messageHead) isResponse() bool { return h.Method == "" && len(h.ID) != 0 }
+
 // isRequest reports whether msg is a request or notification sent to a
 // peer (has a Method). isResponse (no Method, has an ID) is the converse
 // for envelopes we read.

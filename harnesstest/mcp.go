@@ -190,8 +190,37 @@ func (h *mcpHandler) handle(raw []byte, auth, sessionIDHeader string) []byte {
 	return encodeMCP(mcpResponse{ID: req.ID, Result: result, Error: rpcErr})
 }
 
+// preEncoded is a result that is already JSON.
+type preEncoded []byte
+
+// readResult returns the resources/read result of c. The body of a large blob is spliced into the JSON, because
+// the encoder would scan each byte of it, and base64 needs no escape.
+func readResult(c mcp.ResourceContents) any {
+	const large = 1 << 16
+	if c.Blob == nil || len(*c.Blob) < large {
+		return mcp.ReadResourceResult{Contents: []mcp.ResourceContents{c}}
+	}
+	body := *c.Blob
+	c.Blob = new(string)
+	head, err := json.Marshal(mcp.ReadResourceResult{Contents: []mcp.ResourceContents{c}})
+	if err != nil {
+		panic(fmt.Sprintf("harnesstest: marshal MCP result: %v", err))
+	}
+	const hole = `"blob":""`
+	at := bytes.Index(head, []byte(hole)) + len(hole) - 1
+	out := make([]byte, 0, len(head)+len(body))
+	return preEncoded(append(append(append(out, head[:at]...), body...), head[at:]...))
+}
+
 func encodeMCP(r mcpResponse) []byte {
 	r.JSONRPC = "2.0"
+	if pre, ok := r.Result.(preEncoded); ok {
+		id, _ := json.Marshal(r.ID)
+		out := make([]byte, 0, len(pre)+len(id)+48)
+		out = append(out, `{"jsonrpc":"2.0","id":`...)
+		out = append(append(out, id...), `,"result":`...)
+		return append(append(out, pre...), '}')
+	}
 	b, err := json.Marshal(r)
 	if err != nil {
 		panic(fmt.Sprintf("harnesstest: marshal MCP response: %v", err))
@@ -350,10 +379,10 @@ func (h *mcpHandler) readResource(params json.RawMessage, auth, sessionIDHeader 
 		if r.Blob != "" {
 			c.Text, c.Blob = "", &r.Blob
 		}
-		return mcp.ReadResourceResult{Contents: []mcp.ResourceContents{c}}, nil
+		return readResult(c), nil
 	}
 	if c, ok := h.skillFile(p.URI); ok {
-		return mcp.ReadResourceResult{Contents: []mcp.ResourceContents{c}}, nil
+		return readResult(c), nil
 	}
 	return nil, &mcp.RPCError{Code: -32002, Message: "resource not found: " + p.URI}
 }
@@ -671,7 +700,9 @@ func (s *MCPServer) serve(w http.ResponseWriter, r *http.Request) {
 		if notify {
 			_, _ = fmt.Fprintf(w, "event: message\ndata: %s\n\n", `{"jsonrpc":"2.0","method":"notifications/tools/list_changed"}`)
 		}
-		_, _ = fmt.Fprintf(w, "event: message\ndata: %s\n\n", resp)
+		_, _ = io.WriteString(w, "event: message\ndata: ")
+		_, _ = w.Write(resp)
+		_, _ = io.WriteString(w, "\n\n")
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")

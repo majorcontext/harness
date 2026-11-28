@@ -59,7 +59,7 @@ func (s *Source) skillRead(ctx context.Context, c *mcp.Client, server, uri strin
 			err = verify(e, uri, b)
 		}
 		if err == nil && rc.Blob != nil {
-			return protocol.ToolResult{Text: binary("binary resource: "+uri, *rc.Blob, rc.MimeType)}, true, nil
+			return protocol.ToolResult{Text: binaryOf("binary resource: "+uri, len(b), rc.MimeType)}, true, nil
 		}
 		if err == nil {
 			return protocol.ToolResult{Text: string(b)}, true, nil
