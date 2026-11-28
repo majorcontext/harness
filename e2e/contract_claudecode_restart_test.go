@@ -73,7 +73,7 @@ func TestContractClaudeCodeMirror(t *testing.T) {
 			},
 		},
 		{
-			name:    "claudecode_mirror_crash_before_a_transcript_starts_a_new_session",
+			name:    "claudecode_mirror_crash_resumes_the_transcript_that_the_run_mirrored",
 			driver:  mirrorLane(run1, "1"),
 			actions: withActions(held("reply with ok"), restart{kill: true}, waitIdle{as: "a"}, submit{as: "a", text: "again"}, waitIdle{as: "a"}, claudeMirror{as: "a"}, claudeSession{as: "a"}),
 		},

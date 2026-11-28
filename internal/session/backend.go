@@ -64,22 +64,37 @@ func (t *turnRun) SaveState(backend string, s turn.Snapshot) error {
 	if err != nil {
 		return err
 	}
-	plan, err := planSave(backend, a.fenced, base.next, base.chain, base.exists, s)
-	if err != nil || len(plan.events) == 0 {
+	plan, sum, err := planSave(backend, a.fenced, base.next, base.chain, base.exists, s, t.sums[backend])
+	if err != nil {
 		return err
+	}
+	if len(plan.events) == 0 {
+		t.sum(backend, sum)
+		return nil
 	}
 	for _, b := range plan.blobs {
 		if err := a.cfg.Store.PutBlob(a.cfg.Base, b.key, bytes.NewReader(b.data)); err != nil {
 			return err
 		}
 	}
-	return a.onRun(t.r, func() error {
+	err = a.onRun(t.r, func() error {
 		if a.chunks == nil {
 			a.chunks = map[string]int{}
 		}
 		a.chunks[backend] = base.next + len(plan.blobs)
 		return a.append(plan.events...)
 	})
+	if err == nil {
+		t.sum(backend, sum)
+	}
+	return err
+}
+
+func (t *turnRun) sum(backend string, s chainSum) {
+	if t.sums == nil {
+		t.sums = map[string]chainSum{}
+	}
+	t.sums[backend] = s
 }
 
 // Compacted records a compaction by the backend of every record since the
