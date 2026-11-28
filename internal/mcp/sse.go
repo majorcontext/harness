@@ -36,15 +36,20 @@ func readSSE(r io.Reader, onEvent func(sseEvent) (stop bool, err error)) error {
 			id = ""
 			return false, nil
 		}
-		ev := sseEvent{id: id, data: bytes.Join(data, []byte("\n"))}
+		ev := sseEvent{id: id}
+		if len(data) == 1 {
+			ev.data = data[0]
+		} else {
+			ev.data = bytes.Join(data, []byte("\n"))
+		}
 		data = nil
 		id = ""
 		return onEvent(ev)
 	}
 
 	for scanner.Scan() {
-		line := scanner.Text()
-		if line == "" {
+		line := scanner.Bytes()
+		if len(line) == 0 {
 			stop, err := flush()
 			if err != nil || stop {
 				return err
@@ -52,11 +57,11 @@ func readSSE(r io.Reader, onEvent func(sseEvent) (stop bool, err error)) error {
 			continue
 		}
 		field, value, _ := cutSSEField(line)
-		switch field {
+		switch string(field) {
 		case "data":
-			data = append(data, []byte(value))
+			data = append(data, bytes.Clone(value))
 		case "id":
-			id = value
+			id = string(value)
 		default:
 			// event, retry, comments (":"-prefixed) — not needed.
 		}
@@ -72,10 +77,10 @@ func readSSE(r io.Reader, onEvent func(sseEvent) (stop bool, err error)) error {
 
 // cutSSEField splits "field: value" or "field:value" per the SSE spec
 // (a single leading space after the colon, if present, is stripped).
-func cutSSEField(line string) (field, value string, ok bool) {
-	i := indexByte(line, ':')
+func cutSSEField(line []byte) (field, value []byte, ok bool) {
+	i := bytes.IndexByte(line, ':')
 	if i < 0 {
-		return line, "", false
+		return line, nil, false
 	}
 	field = line[:i]
 	value = line[i+1:]
@@ -83,13 +88,4 @@ func cutSSEField(line string) (field, value string, ok bool) {
 		value = value[1:]
 	}
 	return field, value, true
-}
-
-func indexByte(s string, b byte) int {
-	for i := 0; i < len(s); i++ {
-		if s[i] == b {
-			return i
-		}
-	}
-	return -1
 }

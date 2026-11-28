@@ -9,7 +9,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"log/slog"
 	"maps"
 	"net"
@@ -624,12 +623,15 @@ func render(content []mcp.Content) (string, []protocol.Blob) {
 }
 
 func binary(what, data, mime string) string {
-	mime = cmp.Or(mime, "application/octet-stream")
-	n, err := io.Copy(io.Discard, base64.NewDecoder(base64.StdEncoding, strings.NewReader(data)))
+	b, err := base64.StdEncoding.DecodeString(data)
 	if err != nil {
-		return fmt.Sprintf("[%s, malformed base64, %s]", what, mime)
+		return fmt.Sprintf("[%s, malformed base64, %s]", what, cmp.Or(mime, "application/octet-stream"))
 	}
-	return fmt.Sprintf("[%s, %d bytes, %s]", what, n, mime)
+	return binaryOf(what, len(b), mime)
+}
+
+func binaryOf(what string, n int, mime string) string {
+	return fmt.Sprintf("[%s, %d bytes, %s]", what, n, cmp.Or(mime, "application/octet-stream"))
 }
 
 // readOnlyHint reports whether the annotations of an MCP tool set readOnlyHint.

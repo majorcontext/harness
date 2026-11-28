@@ -269,29 +269,33 @@ func (t *httpTransport) call(ctx context.Context, method string, params, result 
 		if err != nil {
 			return fmt.Errorf("mcp: reading response: %w", err)
 		}
-		var msg message
-		if err := json.Unmarshal(respBody, &msg); err != nil {
+		var head messageHead
+		if err := json.Unmarshal(respBody, &head); err != nil {
 			return fmt.Errorf("mcp: malformed response: %w", err)
 		}
-		return decodeResult(msg, idToken(idJSON), result)
+		return decodeResult(head, respBody, idToken(idJSON), result)
 
 	case "text/event-stream":
-		var found *message
+		var found *messageHead
+		var foundData []byte
 		err := readSSE(t.body(ctx, resp), func(ev sseEvent) (bool, error) {
 			if len(ev.data) == 0 {
 				return false, nil // priming event
 			}
-			var msg message
-			if err := json.Unmarshal(ev.data, &msg); err != nil {
+			var head messageHead
+			if err := json.Unmarshal(ev.data, &head); err != nil {
 				return false, fmt.Errorf("mcp: malformed SSE event: %w", err)
 			}
-			if msg.isResponse() {
-				if idToken(msg.ID) == idToken(idJSON) {
-					m := msg
-					found = &m
+			if head.isResponse() {
+				if idToken(head.ID) == idToken(idJSON) {
+					found, foundData = &head, ev.data
 					return true, nil
 				}
 				return false, nil // response to some other in-flight request; not ours
+			}
+			var msg message
+			if err := json.Unmarshal(ev.data, &msg); err != nil {
+				return false, fmt.Errorf("mcp: malformed SSE event: %w", err)
 			}
 			// A server request arriving inline with our response stream is
 			// answered with a POST of its response.
@@ -309,7 +313,7 @@ func (t *httpTransport) call(ctx context.Context, method string, params, result 
 		if found == nil {
 			return fmt.Errorf("mcp: SSE stream ended without a response to request %s", method)
 		}
-		return decodeResult(*found, idToken(idJSON), result)
+		return decodeResult(*found, foundData, idToken(idJSON), result)
 
 	default:
 		return fmt.Errorf("mcp: unexpected response Content-Type %q", resp.Header.Get("Content-Type"))
@@ -337,17 +341,21 @@ func (t *httpTransport) postResponse(ctx context.Context, resp message) error {
 	return nil
 }
 
-func decodeResult(msg message, wantID string, result any) error {
-	if idToken(msg.ID) != wantID {
-		return fmt.Errorf("mcp: response id %s does not match request id %s", idToken(msg.ID), wantID)
+// decodeResult decodes the result member of data, the body that head came from, straight into result. A second
+// pass over data, not a raw copy of the result member, keeps a large result to one decode.
+func decodeResult(head messageHead, data []byte, wantID string, result any) error {
+	if idToken(head.ID) != wantID {
+		return fmt.Errorf("mcp: response id %s does not match request id %s", idToken(head.ID), wantID)
 	}
-	if msg.Error != nil {
-		return msg.Error
+	if head.Error != nil {
+		return head.Error
 	}
-	if result != nil && len(msg.Result) > 0 {
-		return json.Unmarshal(msg.Result, result)
+	if result == nil {
+		return nil
 	}
-	return nil
+	return json.Unmarshal(data, &struct {
+		Result any `json:"result"`
+	}{result})
 }
 
 func (t *httpTransport) notify(ctx context.Context, method string, params any) error {
@@ -439,7 +447,7 @@ func httpStatusError(resp *http.Response) error {
 // stripParams removes any ";charset=..." style parameters from a
 // Content-Type header value for comparison.
 func stripParams(contentType string) string {
-	if i := indexByte(contentType, ';'); i >= 0 {
+	if i := strings.IndexByte(contentType, ';'); i >= 0 {
 		contentType = contentType[:i]
 	}
 	return contentType
