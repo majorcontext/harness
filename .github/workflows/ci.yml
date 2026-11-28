@@ -266,8 +266,9 @@ jobs:
           HARNESS_E2E_COVER: '1'
         run: |
           set -o pipefail
-          go test -race -count=1 -json ./e2e/ -skip '^TestContractCheckpointDependency$' | go run ./internal/testtime -title Contract -job contract
+          go test -race -count=1 -json ./e2e/ -skip '^TestContract(CheckpointDependency|RuntimeClaudeCodeStateChunks)$' | go run ./internal/testtime -title Contract -job contract
           go test -race -count=1 -json -parallel=1 ./e2e/ -run '^TestContractCheckpointDependency$/^serve$' | go run ./internal/testtime -title 'Checkpoint dependency contract' -job contract
+          go test -race -count=1 -json ./e2e/ -run '^TestContractRuntimeClaudeCodeStateChunks$' | go run ./internal/testtime -title 'Claude Code state chunks contract' -job contract
 
       - name: Save the Go caches
         # Only main saves, so every job restores the newest build of main.
