@@ -8,6 +8,8 @@ import (
 	"maps"
 	"net"
 	"net/url"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 )
@@ -174,8 +176,10 @@ type Provider struct {
 	ExtraArgs []string `json:"extra_args,omitempty"`
 	// PermissionMode is the --permission-mode of the CLI, one of default, acceptEdits, bypassPermissions, or plan.
 	PermissionMode string `json:"permission_mode,omitempty"`
-	// SessionMirror runs the CLI with --session-mirror under a scratch CLAUDE_CONFIG_DIR, so the
-	// session state holds the transcript and another host can resume it.
+	// ConfigDir is the CLAUDE_CONFIG_DIR of every run of the CLI: the directory of its login, settings, and CLAUDE.md.
+	ConfigDir string `json:"config_dir,omitempty"`
+	// SessionMirror runs the CLI with --session-mirror and restores the saved transcript into ConfigDir before each
+	// run, so the session state holds the transcript and another host can resume it. It needs ConfigDir.
 	SessionMirror bool `json:"session_mirror,omitempty"`
 
 	keyless   bool
@@ -239,21 +243,33 @@ func (p Provider) UsesInjectedAuth() bool { return p.Auth == AuthInjected }
 // UsesClaudeCLI says that the entry runs the Claude Code CLI.
 func (p Provider) UsesClaudeCLI() bool { return p.Type == TypeClaudeCodeCLI }
 
-// ClaudeCLI returns the executable of the Claude Code CLI that the config uses: the entry of the default model when it runs the CLI, else the first such entry in name order, else the program of the native claude-code provider. ok is false when the providers entries replace the native entry with one that does not run the CLI and no entry runs it.
-func (c *Config) ClaudeCLI() (bin string, ok bool) {
+// ClaudeCLI returns the provider entry of the Claude Code CLI that the config uses: the entry of the default model when it runs the CLI, else the first such entry in name order, else the native claude-code entry. ok is false when the providers entries replace the native entry with one that does not run the CLI and no entry runs it.
+func (c *Config) ClaudeCLI() (Provider, bool) {
 	entries := c.ProviderEntries()
 	if ref, _, _ := strings.Cut(c.ResolveModel(""), "/"); entries[ref].UsesClaudeCLI() {
-		return entries[ref].CLIBinary(), true
+		return entries[ref], true
 	}
 	for _, name := range slices.Sorted(maps.Keys(c.Providers)) {
 		if p := c.Providers[name]; p.UsesClaudeCLI() {
-			return p.CLIBinary(), true
+			return p, true
 		}
 	}
 	if p := entries["claude-code"]; p.UsesClaudeCLI() {
-		return p.CLIBinary(), true
+		return p, true
 	}
-	return "", false
+	return Provider{}, false
+}
+
+// CLIEnv returns env, or the environment of the process when env is nil, with the CLAUDE_CONFIG_DIR of ConfigDir
+// when it is set. Every process of the CLI gets it, so a turn, a login, and a login check read one directory.
+func (p Provider) CLIEnv(env []string) []string {
+	if p.ConfigDir == "" {
+		return env
+	}
+	if env == nil {
+		env = os.Environ()
+	}
+	return append(slices.Clip(env), "CLAUDE_CONFIG_DIR="+p.ConfigDir)
 }
 
 // CLIBinary is the executable of a claude-code-cli entry: BinaryPath, else claude, resolved through PATH.
@@ -412,6 +428,12 @@ func validateClaudeCodeFields(name string, p Provider) error {
 		if p.PermissionMode != "" && !slices.Contains(claudeCodePermissionModes(), p.PermissionMode) {
 			return fmt.Errorf("providers.%s: unknown permission_mode %q (valid values: %q)", name, p.PermissionMode, claudeCodePermissionModes())
 		}
+		if p.ConfigDir != "" && !filepath.IsAbs(p.ConfigDir) {
+			return fmt.Errorf("providers.%s: config_dir %q is not an absolute path", name, p.ConfigDir)
+		}
+		if p.SessionMirror && p.ConfigDir == "" {
+			return fmt.Errorf("providers.%s: session_mirror needs config_dir, the config directory of the CLI", name)
+		}
 		return nil
 	}
 	if p.BinaryPath != "" {
@@ -422,6 +444,9 @@ func validateClaudeCodeFields(name string, p Provider) error {
 	}
 	if p.PermissionMode != "" {
 		return fmt.Errorf("providers.%s: permission_mode is only valid on a %q entry", name, TypeClaudeCodeCLI)
+	}
+	if p.ConfigDir != "" {
+		return fmt.Errorf("providers.%s: config_dir is only valid on a %q entry", name, TypeClaudeCodeCLI)
 	}
 	if p.SessionMirror {
 		return fmt.Errorf("providers.%s: session_mirror is only valid on a %q entry", name, TypeClaudeCodeCLI)

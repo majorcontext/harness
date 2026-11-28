@@ -38,3 +38,20 @@ func TestContractCLIRunKeepsTheClaudeErrorWhenTheCLIIsLoggedIn(t *testing.T) {
 		t.Errorf("run = %d\n%s%s\nwant a failure that is not login_required", code, out, errOut)
 	}
 }
+
+func TestContractCLILoginClaudeCodeActsOnTheConfigDirOfTheEntry(t *testing.T) {
+	skipShort(t)
+	t.Parallel()
+	h := claudeHost(t, "", "out")
+	cfgDir := t.TempDir()
+	writeJSON(t, h.config, map[string]any{"providers": map[string]any{"claude-code": map[string]any{"type": "claude-code-cli", "binary_path": fakeClaudePath(), "config_dir": cfgDir}}})
+	if out, errOut, code := h.run("login", "claude-code", "--status"); code != 0 || !strings.Contains(out, "Logged in") {
+		t.Errorf("status = %d %q %q, want the login of config_dir", code, out, errOut)
+	}
+	if _, _, code := h.run("logout", "claude-code"); code != 0 {
+		t.Errorf("logout = %d, want 0", code)
+	}
+	if b, _ := os.ReadFile(filepath.Join(cfgDir, "fake-auth")); string(b) != "out" {
+		t.Errorf("config_dir login state after logout = %q, want out", b)
+	}
+}
