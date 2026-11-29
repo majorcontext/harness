@@ -74,9 +74,11 @@
           "transcripts": {}
         },
         {
-          "resume": null,
+          "resume": "11111111-2222-4333-8444-555555555555",
           "session_mirror": true,
-          "transcripts": {}
+          "transcripts": {
+            "projects/-home-u-proj/11111111-2222-4333-8444-555555555555.jsonl": "16 lines, sha256 c7fea33d7a67"
+          }
         }
       ]
     },
@@ -89,7 +91,7 @@
           "window": 1000000
         },
         "created_at": "\u003ctime\u003e",
-        "head_seq": 17,
+        "head_seq": 20,
         "id": "ses:a",
         "last_turn": {
           "stop_reason": "completed",

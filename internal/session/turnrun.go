@@ -23,6 +23,9 @@ import (
 type turnRun struct {
 	a *Actor
 	r *running
+	// sums holds the chain sum of the last save of each backend. Only the
+	// goroutine of the backend reads and writes it.
+	sums map[string]chainSum
 }
 
 func (t *turnRun) StepStarted(index int) error {

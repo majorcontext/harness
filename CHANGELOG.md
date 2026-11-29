@@ -15,6 +15,8 @@ First tagged release.
 
 ### Fixed
 
+- **Claude Code session mirror after a crash** — a `session_mirror` run now saves its transcript while it runs, at each mirror frame that holds a message, in place of only at the end of the run. When the harness process or its host dies in the middle of a turn, the next turn resumes the CLI with the messages and tool calls of the killed run, not on the older transcript.
+
 - **Claude Code session with a lost transcript** — when the Claude Code CLI no longer has the conversation that a session resumes (for example on a new machine with an empty `~/.claude`), the turn no longer fails with `No conversation found with session ID`. The backend runs the same turn once on a new CLI session, which reads the earlier conversation through `get_conversation_history`, and later turns resume the new session.
 
 - **Cross-backend model tool switch** — a model API turn refuses a switch to a backend that owns its loop as a tool error. The turn continues on its current model; use session settings between turns, or spawn a task with the target model.

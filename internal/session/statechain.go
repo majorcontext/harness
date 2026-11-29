@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hash"
 
 	"github.com/majorcontext/harness/protocol"
 
@@ -31,25 +32,44 @@ type statePlan struct {
 	events []protocol.Payload
 }
 
+// chainSum is the running sum of a chain after a save of the run: the
+// entries that it holds, their sum, and the hash state that gave the sum.
+type chainSum struct {
+	entries int
+	sum     string
+	h       hash.Hash
+}
+
 // planSave plans the save of s over the chain that the log holds, or over
 // no chain when exists is false. Chunk keys are backend, fenced, and an
 // index that starts at next. The save adds the entries of s that follow the
 // chain, and starts a new chain when the chain is not a prefix of them.
-func planSave(backend string, fenced uint64, next int, chain eventlog.BackendChain, exists bool, s turn.Snapshot) (statePlan, error) {
+// prior is the sum after the previous save of the run; when it is the sum of
+// the chain and s keeps the entries of that save, the plan hashes only the
+// entries that it adds, so a run that saves often does not hash its whole
+// transcript at each save.
+func planSave(backend string, fenced uint64, next int, chain eventlog.BackendChain, exists bool, s turn.Snapshot, prior chainSum) (statePlan, chainSum, error) {
 	var head bytes.Buffer
 	if err := json.Compact(&head, s.Head); err != nil || head.Len() == 0 {
-		return statePlan{}, errors.New("session: backend state needs a JSON head")
+		return statePlan{}, chainSum{}, errors.New("session: backend state needs a JSON head")
 	}
-	all, offs, err := encodeEntries(s.Entries)
-	if err != nil {
-		return statePlan{}, err
-	}
-	count := len(s.Entries)
-	h := sha256.New()
-	n := chain.Entries
+	count, n := len(s.Entries), chain.Entries
 	keep := exists && chain.Legacy == "" && n <= count
-	if keep {
-		h.Write(all[:offs[n]])
+	from, h := 0, sha256.New()
+	if keep && prior.h != nil && prior.entries == n && prior.sum == chain.Sum && s.Kept >= n {
+		c, err := prior.h.(hash.Cloner).Clone()
+		if err != nil {
+			return statePlan{}, chainSum{}, err
+		}
+		from, h = n, c
+	}
+	all, offs, err := encodeEntries(s.Entries[from:])
+	if err != nil {
+		return statePlan{}, chainSum{}, err
+	}
+	at := func(i int) int { return offs[i-from] }
+	if keep && from == 0 {
+		h.Write(all[:at(n)])
 		keep = n == 0 || hex.EncodeToString(h.Sum(nil)) == chain.Sum
 	}
 	restart := !keep
@@ -58,30 +78,35 @@ func planSave(backend string, fenced uint64, next int, chain eventlog.BackendCha
 		n = 0
 	}
 	var plan statePlan
+	sum := chainSum{entries: n, sum: chain.Sum, h: h}
+	if restart {
+		sum.sum = ""
+	}
 	for i := n; i < count; {
 		j := i + 1
-		for j < count && offs[j+1]-offs[i] <= stateChunkBytes {
+		for j < count && at(j+1)-at(i) <= stateChunkBytes {
 			j++
 		}
-		h.Write(all[offs[i]:offs[j]])
+		h.Write(all[at(i):at(j)])
 		key := fmt.Sprintf("%s-%d-%d", backend, fenced, next+len(plan.blobs))
-		plan.blobs = append(plan.blobs, stateBlob{key, all[offs[i]:offs[j]]})
+		sum.entries, sum.sum = j, hex.EncodeToString(h.Sum(nil))
+		plan.blobs = append(plan.blobs, stateBlob{key, all[at(i):at(j)]})
 		plan.events = append(plan.events, protocol.BackendState{Backend: backend, Head: head.Bytes(), Chunk: key, Restart: restart && i == n,
-			Entries: j, Sum: hex.EncodeToString(h.Sum(nil))})
+			Entries: j, Sum: sum.sum})
 		i = j
 	}
 	if len(plan.events) > 0 {
-		return plan, nil
+		return plan, sum, nil
 	}
 	if keep && bytes.Equal(chain.Head, head.Bytes()) {
-		return statePlan{}, nil
+		return statePlan{}, sum, nil
 	}
 	rec := protocol.BackendState{Backend: backend, Head: head.Bytes(), Restart: restart}
 	if keep {
 		rec.Entries, rec.Sum = chain.Entries, chain.Sum
 	}
 	plan.events = []protocol.Payload{rec}
-	return plan, nil
+	return plan, sum, nil
 }
 
 // encodeEntries joins the entries, each compact and followed by a newline.

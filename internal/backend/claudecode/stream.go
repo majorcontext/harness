@@ -29,8 +29,10 @@ type run struct {
 	dir      string
 	restored string
 	mirror   external.Mirror
-	allowed  map[string]bool
-	bridged  map[string]string
+	// saved is the number of entries of mirror that the last save of the run held.
+	saved   int
+	allowed map[string]bool
+	bridged map[string]string
 	// blobs holds the blobs of the bridge results by call ID until the result frame arrives.
 	blobMu sync.Mutex
 	blobs  map[string][]protocol.Blob
@@ -281,7 +283,11 @@ func (r *run) save() error {
 	if err != nil {
 		return err
 	}
-	return r.out.SaveState(stateKey, turn.Snapshot{Head: head, Entries: r.mirror.Entries})
+	if err := r.out.SaveState(stateKey, turn.Snapshot{Head: head, Entries: r.mirror.Entries, Kept: r.saved}); err != nil {
+		return err
+	}
+	r.saved = len(r.mirror.Entries)
+	return nil
 }
 
 // tail maps a frame that the CLI writes after its result or after the turn
@@ -369,7 +375,30 @@ func (r *run) addMirror(env envelope) error {
 		r.early = append(r.early, env)
 		return nil
 	}
-	return r.mirror.Add(r.dir, env.FilePath, env.Entries)
+	return r.addFrame(env)
+}
+
+// addFrame adds the entries of a mirror frame, and saves the session when
+// the frame holds a message of the transcript: a prompt, a tool result, or a
+// block of a response. A crash then loses at most the entries after the last
+// message, and the entries that carry no message ride with the next save, so
+// the chain grows by about one record for each message and not for each frame.
+func (r *run) addFrame(env envelope) error {
+	before := len(r.mirror.Entries)
+	if err := r.mirror.Add(r.dir, env.FilePath, env.Entries); err != nil {
+		return err
+	}
+	if r.mirror.SessionID == "" || !slices.ContainsFunc(r.mirror.Entries[before:], isMessage) {
+		return nil
+	}
+	return r.save()
+}
+
+func isMessage(entry json.RawMessage) bool {
+	var e struct {
+		Type string `json:"type"`
+	}
+	return json.Unmarshal(entry, &e) == nil && (e.Type == "user" || e.Type == "assistant")
 }
 
 func (r *run) system(env envelope) error {
@@ -383,12 +412,12 @@ func (r *run) system(env envelope) error {
 		r.taken = r.taken || r.dir == ""
 		reset := env.SessionID != "" && env.SessionID != r.mirror.SessionID
 		if reset {
-			r.mirror.SessionID, r.mirror.Path, r.mirror.Entries = env.SessionID, "", nil
+			r.mirror.SessionID, r.mirror.Path, r.mirror.Entries, r.saved = env.SessionID, "", nil, 0
 		}
 		early := r.early
 		r.early = nil
 		for _, e := range early {
-			if err := r.mirror.Add(r.dir, e.FilePath, e.Entries); err != nil {
+			if err := r.addFrame(e); err != nil {
 				return err
 			}
 		}

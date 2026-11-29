@@ -98,7 +98,7 @@
     "backend_states.a": {
       "status": 200,
       "body": {
-        "blobs": 3
+        "blobs": 9
       }
     },
     "claude_mirror.a": {

@@ -772,7 +772,7 @@ var runtimeRows = withRows(stepBoundaryRows, promptStreamAdmissionRows, promptSt
 	"claudecode_mirror_continues_a_turn_that_the_cli_took":                        reGolden(specView, specBackendState, specMirrorBlob, specHandoffResume, specClaudeGauge),
 	"claudecode_mirror_restart_before_a_transcript_starts_the_turn_again":         reGolden(specView, specBackendState, specMirrorBlob, specHandoffResume, specClaudeGauge),
 	"claudecode_mirror_resumes_after_a_restart":                                   reGolden(specBackendState, specMirrorBlob),
-	"claudecode_mirror_crash_before_a_transcript_starts_a_new_session":            reGolden(specView, specBackendState, specMirrorBlob, specCrash, specCrashQueue, specClaudeGauge),
+	"claudecode_mirror_crash_resumes_the_transcript_that_the_run_mirrored":        reGolden(specView, specBackendState, specMirrorBlob, specCrash, specCrashQueue, specClaudeGauge),
 	"claudecode_interrupt_keeps_the_usage_of_the_result_after_the_signal":         reGolden(specView, specStopped, specClaudeGauge),
 	"claudecode_running_tool_call_is_in_the_messages_before_its_result":           reGolden(specView, specToolCallsAtOnce, specStopped, specOneResult),
 	"claudecode_interrupt_closes_a_tool_call_that_the_cli_left_open":              reGolden(specView, specStopped, specOneResult, specClaudeGauge),

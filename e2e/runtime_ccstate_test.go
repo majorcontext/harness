@@ -44,6 +44,7 @@ func TestContractRuntimeClaudeCodeStateChunks(t *testing.T) {
 		{"claude_code_state_of_one_blob_resumes_and_the_next_save_starts_a_chain", rowCCStateOneBlobStartsAChain},
 		{"claude_code_state_keeps_mirror_frames_that_arrive_before_the_init_frame", rowCCStateKeepsEarlyMirrors},
 		{"claude_code_state_resumes_in_the_config_dir_and_keeps_its_files", rowCCStateResumesInTheConfigDir},
+		{"claude_code_state_of_a_killed_run_holds_the_messages_that_the_run_mirrored", rowCCStateKilledRunKeepsItsMessages},
 	}
 	for _, row := range rows {
 		t.Run(row.name, func(t *testing.T) {
@@ -65,6 +66,16 @@ func ccEntries(prefix string, n, size int) []string {
 	out := make([]string, n)
 	for i := range out {
 		out[i] = ccEntry(fmt.Sprintf("%s%02d", prefix, i), size)
+	}
+	return out
+}
+
+// ccMessages returns n entries of the transcript type typ, which is a message
+// of the transcript for "user" and "assistant".
+func ccMessages(prefix, typ string, n int) []string {
+	out := ccEntries(prefix, n, 1<<10)
+	for i, e := range out {
+		out[i] = `{"type":"` + typ + `",` + e[1:]
 	}
 	return out
 }
@@ -128,6 +139,8 @@ type ccLane struct {
 	seen  string
 	argv  string
 	epoch int
+	// root is the directory of a DiskStore lane.
+	root string
 	// cfgDir is the config_dir of the lane, the CLAUDE_CONFIG_DIR of each spawn.
 	cfgDir string
 	// fakeEnv sets the environment of each fakeclaude spawn of the lane.
@@ -166,6 +179,27 @@ func (l *ccLane) runtime() *harness.Runtime {
 		l.t.Fatal(err)
 	}
 	return r
+}
+
+// onDisk moves the lane to a DiskStore, which crash can copy.
+func (l *ccLane) onDisk() {
+	l.root = l.t.TempDir()
+	l.st = store.NewDiskStore(l.root)
+}
+
+// crash ends r as SIGKILL does: the next runtime opens a copy of the store
+// taken now, and r closes under an ended context on the old copy, so nothing
+// that r does after this point reaches the next runtime.
+func (l *ccLane) crash(r *harness.Runtime) {
+	l.t.Helper()
+	next := l.t.TempDir()
+	if err := os.CopyFS(next, os.DirFS(l.root)); err != nil {
+		l.t.Fatalf("copy store: %v", err)
+	}
+	ended, cancel := context.WithCancel(context.Background())
+	cancel()
+	_ = r.Close(ended)
+	l.root, l.st = next, store.NewDiskStore(next)
 }
 
 func (l *ccLane) close(r *harness.Runtime) {
@@ -410,6 +444,30 @@ func rowCCStateResumesInTheConfigDir(t *testing.T) {
 	}
 	if got := dirFiles(t, l.cfgDir); !maps.Equal(got, operator) {
 		t.Errorf("config_dir after the turns holds %q, want its own files and no transcript", slices.Sorted(maps.Keys(got)))
+	}
+}
+
+func rowCCStateKilledRunKeepsItsMessages(t *testing.T) {
+	a, b := append(ccMessages("u", "user", 1), ccMessages("a", "assistant", 2)...), ccEntries("b", 1, 1<<10)
+	l := newCCLane(t, "2", ccFixture(t, "S", a), ccFixture(t, "S", b))
+	l.onDisk()
+	r := l.runtime()
+	s := l.create(r)
+	l.send(s, "1")
+	l.awaitText(s, ccWorking)
+	l.crash(r)
+	r = l.runtime()
+	s = l.open(r)
+	awaitTurns(t, s, 1)
+	l.send(s, "2")
+	awaitTurns(t, s, 2)
+	l.close(r)
+	seen, file := l.seenFiles(), "projects/p/S.jsonl"
+	if len(seen) != 2 || seen[1][file] != ccTranscript(a[:2]) {
+		t.Errorf("transcripts at start: %d spawns, want none, then the two entries that the killed run mirrored", len(seen))
+	}
+	if got := l.resumed(); len(got) != 2 || got[1] != "S" {
+		t.Errorf("--resume of the spawns = %q, want the second to resume S", got)
 	}
 }
 

@@ -190,6 +190,10 @@ type Telemetry struct {
 type Snapshot struct {
 	Head    json.RawMessage
 	Entries []json.RawMessage
+	// Kept is the number of leading Entries that are the entries of the
+	// previous SaveState of the same Sink, unchanged. A save then hashes
+	// only the entries after them.
+	Kept int
 }
 
 // Sink receives the items of a running turn.
