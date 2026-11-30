@@ -81,9 +81,9 @@ type rateLimitWindow struct {
 var windowLabels = map[string]string{
 	"five_hour":                  "5-hour",
 	"seven_day":                  "Weekly",
-	"seven_day_opus":             "Opus",
-	"seven_day_sonnet":           "Sonnet",
-	"seven_day_overage_included": "Fable",
+	"seven_day_opus":             "Weekly Opus",
+	"seven_day_sonnet":           "Weekly Sonnet",
+	"seven_day_overage_included": "Weekly Fable",
 }
 
 // subscription maps the event to a snapshot of the claude lane. The event
