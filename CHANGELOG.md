@@ -15,6 +15,7 @@ First tagged release.
 
 ### Fixed
 
+- **Claude Code usage window names** — a subscription usage snapshot names the `seven_day_overage_included`, `seven_day_opus`, and `seven_day_sonnet` windows "Weekly Fable", "Weekly Opus", and "Weekly Sonnet", in place of the raw key. Another unknown key still falls back to the key.
 - **`harness sessions import` speed** — the import no longer fsyncs each blob and each batch as it writes them. It fsyncs each file and directory once at the end, 32 at a time, before it prints its summary, so the import of a session with 11,408 small chunk blobs takes about 4 s in place of 31 s. A directory left by an import that failed or was stopped is still refused; empty it and run the import again.
 - **Claude Code session mirror after a crash** — a `session_mirror` run now saves its transcript while it runs, at each mirror frame that holds a message, in place of only at the end of the run. When the harness process or its host dies in the middle of a turn, the next turn resumes the CLI with the messages and tool calls of the killed run, not on the older transcript.
 
