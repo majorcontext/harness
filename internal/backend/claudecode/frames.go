@@ -78,7 +78,13 @@ type rateLimitWindow struct {
 }
 
 // windowLabels name the windows that the CLI sends. Another key is its own label.
-var windowLabels = map[string]string{"five_hour": "5-hour", "seven_day": "Weekly"}
+var windowLabels = map[string]string{
+	"five_hour":                  "5-hour",
+	"seven_day":                  "Weekly",
+	"seven_day_opus":             "Opus",
+	"seven_day_sonnet":           "Sonnet",
+	"seven_day_overage_included": "Fable",
+}
 
 // subscription maps the event to a snapshot of the claude lane. The event
 // has no plan, and the actor stamps the capture time. Windows are sorted by
