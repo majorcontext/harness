@@ -27,6 +27,7 @@ internal/modelref/model_test.go the model ref parser is pure code, moved with it
 internal/prompt/engine_context_test.go the engine-context sentinel functions are pure code, moved with their tests from internal/message
 protocol/sse_test.go DecodeSSE is a pure decoder of an io.Reader; a serve binary cannot cut a frame or fail a read
 httpsync/apply_test.go the receiver rules of ApplySync are a pure table over a MemStore; a serve binary cannot cut a batch or hold the receiver epoch
+store/import_test.go the fsync calls of DiskStore pass through an unexported seam; a binary cannot count them or show that an import write makes none
 internal/plugin/plugin_test.go an interrupt lands while a plugin hook is in flight only with a synctest bubble: no scenario action can fire at that point; a live manifest that disagrees with the cache needs a plugin whose manifest differs from its probe; a malformed hook or tool response needs a plugin that sends one, which the contract fixture does not; a per-hook deadline that outlasts a slow start needs a fake clock and a plugin whose dial takes time; a sub-millisecond HookTimeouts value cannot come from the JSON fixture
 internal/plugin/wire/wire_test.go the JSON-RPC transport is pure stream code; its tests need a peer on a net.Pipe and no host or scenario
 plugin/part_test.go a Part round trip is pure JSON code that no contract row isolates

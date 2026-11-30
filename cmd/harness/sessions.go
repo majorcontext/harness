@@ -117,7 +117,11 @@ func sessionsImportCmd(args []string, in io.Reader, out io.Writer) error {
 	} else if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
-	sum, err := httpsync.ImportBatches(context.Background(), store.NewDiskStore(dir), in)
+	st := store.NewImportDiskStore(dir)
+	sum, err := httpsync.ImportBatches(context.Background(), st, in)
+	if err == nil {
+		err = st.Flush(context.Background())
+	}
 	if err != nil {
 		return fmt.Errorf("sessions import: %w", err)
 	}
