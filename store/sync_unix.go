@@ -4,12 +4,12 @@ package store
 
 import "os"
 
-func syncDir(dir string) error {
+func syncDirWith(dir string, fsync func(*os.File) error) error {
 	f, err := os.Open(dir)
 	if err != nil {
 		return err
 	}
-	err = f.Sync()
+	err = fsync(f)
 	if cerr := f.Close(); err == nil {
 		err = cerr
 	}

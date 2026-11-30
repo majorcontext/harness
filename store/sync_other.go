@@ -2,5 +2,7 @@
 
 package store
 
-// syncDir is a no-op: a directory handle cannot be fsynced here.
-func syncDir(string) error { return nil }
+import "os"
+
+// syncDirWith is a no-op: a directory handle cannot be fsynced here.
+func syncDirWith(string, func(*os.File) error) error { return nil }

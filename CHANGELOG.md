@@ -15,6 +15,7 @@ First tagged release.
 
 ### Fixed
 
+- **`harness sessions import` speed** — the import no longer fsyncs each blob and each batch as it writes them. It fsyncs each file and directory once at the end, 32 at a time, before it prints its summary, so the import of a session with 11,408 small chunk blobs takes about 4 s in place of 31 s. A directory left by an import that failed or was stopped is still refused; empty it and run the import again.
 - **Claude Code session mirror after a crash** — a `session_mirror` run now saves its transcript while it runs, at each mirror frame that holds a message, in place of only at the end of the run. When the harness process or its host dies in the middle of a turn, the next turn resumes the CLI with the messages and tool calls of the killed run, not on the older transcript.
 
 - **Claude Code session with a lost transcript** — when the Claude Code CLI no longer has the conversation that a session resumes (for example on a new machine with an empty `~/.claude`), the turn no longer fails with `No conversation found with session ID`. The backend runs the same turn once on a new CLI session, which reads the earlier conversation through `get_conversation_history`, and later turns resume the new session.

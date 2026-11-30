@@ -20,11 +20,15 @@ import (
 // one per line, and blobs in blobs/<key>. A line number is the seq. Where
 // flock does not exist, only the instance fences its appends.
 type DiskStore struct {
-	root string
+	root  string
+	fsync func(*os.File) error
 
 	mu       sync.Mutex
 	sessions map[string]*diskSession
 	durable  map[string]bool
+	// pending maps each path that a write of an import store left unsynced
+	// to whether it is a directory. It is nil in a store of NewDiskStore.
+	pending map[string]bool
 }
 
 // indexStride is the count of lines between two entries of the offset index.
@@ -47,7 +51,16 @@ type diskSession struct {
 
 // NewDiskStore returns a DiskStore rooted at root. It creates root on first write.
 func NewDiskStore(root string) *DiskStore {
-	return &DiskStore{root: filepath.Clean(root), sessions: map[string]*diskSession{}, durable: map[string]bool{}}
+	return &DiskStore{root: filepath.Clean(root), fsync: (*os.File).Sync, sessions: map[string]*diskSession{}, durable: map[string]bool{}}
+}
+
+// NewImportDiskStore returns a DiskStore for the fill of an empty root that
+// nothing reads until Flush returns. Its writes make no fsync call, and Flush
+// fsyncs each file and directory that they changed.
+func NewImportDiskStore(root string) *DiskStore {
+	d := NewDiskStore(root)
+	d.pending = map[string]bool{}
+	return d
 }
 
 func (d *DiskStore) logPath(session string) string {
@@ -218,10 +231,10 @@ func (d *DiskStore) writeLocked(ctx context.Context, session string, s *diskSess
 		err = conflict(session, head, expectedSeq)
 	}
 	if err == nil {
-		err = d.durably(path, func() error { return syncDir(dir) })
+		err = d.durably(path, func() error { return d.syncDir(dir) })
 	}
 	if err == nil {
-		err = appendSynced(f, s, records)
+		err = d.appendSynced(f, s, records)
 	}
 	if err == nil {
 		s.head += uint64(len(records))
@@ -233,9 +246,10 @@ func (d *DiskStore) writeLocked(ctx context.Context, session string, s *diskSess
 }
 
 // appendSynced cuts torn bytes, writes the records as lines after the whole
-// lines, then fsyncs, and adds the new lines to the offset index. On failure
-// it cuts the log back so the append reads as not landed.
-func appendSynced(f *os.File, s *diskSession, records [][]byte) error {
+// lines, then fsyncs or, in an import store, keeps the log for Flush, and
+// adds the new lines to the offset index. On failure it cuts the log back so
+// the append reads as not landed.
+func (d *DiskStore) appendSynced(f *os.File, s *diskSession, records [][]byte) error {
 	b := bytes.Join(records, []byte{'\n'})
 	var err error
 	if s.total > s.size {
@@ -245,11 +259,11 @@ func appendSynced(f *os.File, s *diskSession, records [][]byte) error {
 		_, err = f.Write(append(b, '\n'))
 	}
 	if err == nil {
-		err = f.Sync()
+		err = d.syncFile(f, f.Name())
 	}
 	if err != nil {
 		_ = f.Truncate(s.size)
-		_ = f.Sync()
+		_ = d.fsync(f)
 		return err
 	}
 	off := s.size
@@ -390,7 +404,7 @@ func (d *DiskStore) PutBlob(ctx context.Context, session, key string, r io.Reade
 	defer func() { _ = os.Remove(tmp.Name()) }()
 	_, err = io.Copy(tmp, r)
 	if err == nil {
-		err = tmp.Sync()
+		err = d.syncFile(tmp, path)
 	}
 	if cerr := tmp.Close(); err == nil {
 		err = cerr
@@ -399,7 +413,7 @@ func (d *DiskStore) PutBlob(ctx context.Context, session, key string, r io.Reade
 		err = os.Rename(tmp.Name(), path)
 	}
 	if err == nil {
-		err = syncDir(dir)
+		err = d.syncDir(dir)
 	}
 	return err
 }
@@ -447,6 +461,6 @@ func (d *DiskStore) mkdirSynced(dir string) error {
 		if err := os.Mkdir(dir, 0o755); err != nil && !errors.Is(err, fs.ErrExist) {
 			return err
 		}
-		return syncDir(parent)
+		return d.syncDir(parent)
 	})
 }
