@@ -84,7 +84,8 @@ func (a *Actor) autoCompact() bool {
 // is the newest reading, or an estimate of the history when a turn has ended and
 // the newest turn recorded no reading. After an automatic compaction applied, or paid
 // for an empty summary, the context must fall below the threshold once before
-// another one is due: the pressure sits in the kept turns.
+// another one is due: the pressure sits in the kept turns. A summary that failed
+// inside a turn makes none due for the rest of that turn, and the next turn tries again.
 func (a *Actor) compactDue() bool {
 	c, caps := a.state.Context(), a.cfg.Backend.Capabilities(a.state.Model())
 	window := contextWindow(caps.ContextWindow, c, caps.OwnsContext)
@@ -99,7 +100,7 @@ func (a *Actor) compactDue() bool {
 	if !over {
 		a.latched = false
 	}
-	return over && !a.latched
+	return over && !a.latched && (a.run == nil || a.run.id != a.summaryFailedTurn)
 }
 
 // compact runs a summary of the turns before the newest keep as the run of

@@ -131,6 +131,7 @@ func replyAppend(reply func(struct{}, error)) func(runErr, appendErr error) {
 // a release waits, or calls next, which may be nil.
 func (a *Actor) finishRun(r *running, runErr, appendErr error, next func() error) {
 	a.retryLater()
+	a.summaryFailedTurn = ""
 	for _, w := range r.waiters {
 		w(runErr, appendErr)
 	}

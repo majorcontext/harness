@@ -356,7 +356,11 @@ func (t *turnRun) compactRunning(ctx context.Context, soft bool) ([]protocol.Log
 		_, _ = callRun(context.Background(), a, func(reply func(struct{}, error)) {
 			if a.run == r {
 				recordErr := a.recordUsage(usage)
-				a.latched = recordErr == nil && ctx.Err() == nil && (soft || errors.Is(err, turn.ErrEmptySummary))
+				ok := recordErr == nil && ctx.Err() == nil
+				a.latched = ok && errors.Is(err, turn.ErrEmptySummary)
+				if ok && soft && !a.latched {
+					a.summaryFailedTurn = r.id
+				}
 				reply(struct{}{}, recordErr)
 				return
 			}
