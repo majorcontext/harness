@@ -233,6 +233,8 @@ type Actor struct {
 	run          *running
 	pendingModel string
 	latched      bool
+	// summaryFailedTurn is the turn whose automatic summary failed. That turn does not retry.
+	summaryFailedTurn string
 	// compactInput is the ID of the queued compactCommand input that the next turn runs.
 	compactInput string
 	releasing    []func(struct{}, error)

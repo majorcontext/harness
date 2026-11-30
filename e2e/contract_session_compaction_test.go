@@ -263,9 +263,10 @@ func TestContractSessionContextOverflow(t *testing.T) {
 }
 
 var midTurnCompactionRows = map[string]runtimeRow{
-	"a_turn_that_passes_the_threshold_compacts_before_its_next_model_call":           sameAsServe(),
-	"context_overflow_in_a_single_turn_folds_the_turn_and_calls_the_model_again":     sameAsServe(),
-	"a_summary_that_overflows_is_retried_without_its_oldest_message_after_the_first": sameAsServe(),
+	"a_turn_that_passes_the_threshold_compacts_before_its_next_model_call":             sameAsServe(),
+	"context_overflow_in_a_single_turn_folds_the_turn_and_calls_the_model_again":       sameAsServe(),
+	"a_summary_that_overflows_is_retried_without_its_oldest_message_after_the_first":   sameAsServe(),
+	"a_failed_summary_in_a_turn_is_not_retried_in_that_turn_and_the_next_turn_retries": sameAsServe(),
 }
 
 func TestContractSessionMidTurnCompaction(t *testing.T) {
@@ -302,6 +303,17 @@ func TestContractSessionMidTurnCompaction(t *testing.T) {
 			config:  overThreshold,
 			model:   []harnesstest.Step{echo(0, "toolu_1", "one", 10), echo(1, "toolu_2", "two", 900), summary, done},
 			actions: oneTurn,
+		},
+		{
+			name: "a_failed_summary_in_a_turn_is_not_retried_in_that_turn_and_the_next_turn_retries", prefixBreaks: compactionBreak(),
+			config: overThreshold,
+			model: []harnesstest.Step{usedText("pre", 5), echo(1, "toolu_1", "one", 10), echo(2, "toolu_2", "two", 900),
+				{Name: "summary failed", Match: summaryRequest, Reply: harnesstest.Reply{HTTPStatus: 400, ErrorMessage: "summary failed"}},
+				echo(3, "toolu_3", "three", 900),
+				{Name: "done", Match: func(r harnesstest.Request) bool { return !summaryRequest(r) && assistantTurns(4)(r) }, Reply: harnesstest.Reply{Text: "done", Usage: harnesstest.Usage{Input: 900, Output: 1}}},
+				{Name: "summary", Match: summaryRequest, Reply: harnesstest.Reply{Text: "gist"}},
+				{Name: "next", Match: func(r harnesstest.Request) bool { return !summaryRequest(r) && harnesstest.LastUserText("next")(r) }, Reply: harnesstest.Reply{Text: "ok", Usage: harnesstest.Usage{Input: 5, Output: 1}}}},
+			actions: append([]action{create{as: "a"}, submit{as: "a", text: "pre"}, waitIdle{as: "a"}, submit{as: "a", text: "go"}, waitIdle{as: "a"}}, submit{as: "a", text: "next"}, waitIdle{as: "a"}, getSession{as: "a"}),
 		},
 		{
 			name: "context_overflow_in_a_single_turn_folds_the_turn_and_calls_the_model_again", prefixBreaks: compactionBreak(),
