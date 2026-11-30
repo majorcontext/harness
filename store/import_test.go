@@ -17,7 +17,6 @@ func TestImportDiskStore(t *testing.T) {
 	storetest.Run(t, func(t *testing.T) harness.Store { return NewImportDiskStore(t.TempDir()) })
 }
 
-// syncCounter counts the fsync calls of a DiskStore by path.
 type syncCounter struct {
 	mu sync.Mutex
 	n  map[string]int
@@ -44,7 +43,6 @@ func (c *syncCounter) total() int {
 	return n
 }
 
-// fill puts blobsPer blobs and then one record into session s, batches times.
 func fill(t *testing.T, d *DiskStore, batches, blobsPer int, each func()) {
 	t.Helper()
 	ctx := context.Background()

@@ -15,7 +15,6 @@ import (
 	"github.com/majorcontext/harness/protocol"
 )
 
-// importLines returns n SyncBatch lines of session s, each with one record and two blobs.
 func importLines(t *testing.T, n int) []string {
 	t.Helper()
 	var lines []string
@@ -32,7 +31,6 @@ func importLines(t *testing.T, n int) []string {
 	return lines
 }
 
-// runImport runs `harness sessions import -dir dir` with stdin and returns its stdout, stderr, and exit code.
 func runImport(t *testing.T, dir, stdin string) (stdout, stderr string, code int) {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(t.Context(), waitBound)

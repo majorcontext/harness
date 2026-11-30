@@ -12,7 +12,6 @@ import (
 // a row.
 const flushWorkers = 32
 
-// syncFile fsyncs f, or in an import store keeps path for Flush.
 func (d *DiskStore) syncFile(f *os.File, path string) error {
 	if d.keep(path, false) {
 		return nil
@@ -20,7 +19,6 @@ func (d *DiskStore) syncFile(f *os.File, path string) error {
 	return d.fsync(f)
 }
 
-// syncDir fsyncs dir, or in an import store keeps it for Flush.
 func (d *DiskStore) syncDir(dir string) error {
 	if d.keep(dir, true) {
 		return nil
