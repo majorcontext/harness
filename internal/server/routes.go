@@ -33,15 +33,17 @@ type Route struct {
 	Ops []command.Op
 }
 
-// Param is an optional query parameter. Integer is true for a number.
+// Param is an optional query parameter. Integer is true for a number, and
+// Repeated for a name that the query may give more than once.
 type Param struct {
-	Name    string
-	Integer bool
+	Name     string
+	Integer  bool
+	Repeated bool
 }
 
 var (
 	afterParam  = Param{Name: "after"}
-	parentParam = Param{Name: "parent"}
+	parentParam = Param{Name: "parent", Repeated: true}
 	orderParam  = Param{Name: "order"}
 	limitParam  = Param{Name: "limit", Integer: true}
 )

@@ -444,3 +444,38 @@ func TestContractRuntimeChildReportsAfterEnd(t *testing.T) {
 		})
 	}
 }
+
+func TestContractListChildrenOfSeveralParents(t *testing.T) {
+	var model []harnesstest.Step
+	var actions []action
+	for i, as := range []string{"a", "b", "c"} {
+		text, work := "delegate "+as, "work of "+as
+		model = append(model,
+			harnesstest.Step{Name: "delegate_" + as, Match: harnesstest.LastUserText(text), Reply: harnesstest.Reply{ToolCalls: []harnesstest.ToolCall{{
+				ID: "toolu_" + as, Name: "task", Input: map[string]any{"agent": "general-purpose", "prompt": work},
+			}}}},
+			harnesstest.Step{Name: "child_" + as, Match: harnesstest.LastUserText(work), Reply: harnesstest.Reply{Text: "done " + as, Block: true}},
+			harnesstest.Step{Name: "ack_" + as, Match: harnesstest.LastToolResult("task"), Reply: harnesstest.Reply{Text: "waiting"}},
+			harnesstest.Step{Name: "parent_" + as, Match: harnesstest.LastUserText("done " + as), Reply: harnesstest.Reply{Text: "parent done"}},
+		)
+		actions = append(actions,
+			create{as: as},
+			submit{as: as, text: text},
+			awaitRequests{n: 3 + 4*i},
+			release{step: "child_" + as},
+			awaitRequests{n: 4 + 4*i},
+			waitIdle{as: as},
+			bindChild{as: "k" + as, parent: as},
+		)
+	}
+	actions = append(actions,
+		listSessions{parents: []string{"a", "c"}},
+		listSessions{parents: []string{"a", "b", "c"}, newest: true, limit: 2},
+		listSessions{parents: []string{"a", "b", "c"}, newest: true, limit: 2, after: "kb"},
+	)
+	runScenarios(t, []scenario{{name: "list_sessions_of_several_parents", concurrent: true, model: model, actions: actions}})
+}
+
+var listChildrenRows = map[string]runtimeRow{
+	"list_sessions_of_several_parents": reGolden(specView, specListOrder, "parent, given once or more, lists only the children of those sessions"),
+}

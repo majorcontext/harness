@@ -10,6 +10,7 @@ First tagged release.
 
 ### Added
 
+- **Session list by several parents** — `GET /sessions` takes the `parent` query parameter more than once and lists only the children of those sessions in one request, with the same `order=newest`, `limit`, and `after` rules. `protocol.ListSessions.Parent` is now `Parents`. A client reads one level of a subagent tree with one request in place of one request for each session.
 - **Claude Code `config_dir`** (`config`) — a `claude-code-cli` entry names the CLI config directory, the `CLAUDE_CONFIG_DIR` of every process of the CLI for the entry: each run, the login check, the ACP login gate and `authenticate`, and `harness login claude-code` and `harness logout claude-code`. `session_mirror` needs it: the backend writes the saved transcript into that directory before a run and removes it after the run, in place of a new empty directory, so a mirrored run has the login, settings, and `CLAUDE.md` of the operator and a true `--resume` works on a host whose disk does not survive.
 - **`harness sessions import`** — fills an empty session directory from `SyncBatch` JSON lines on stdin, applied in order with the receiver rules of Sync. `harness serve` on that directory then lists and resumes the sessions.
 

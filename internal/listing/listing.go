@@ -67,7 +67,7 @@ func (l *Lister) keep(all map[string]birth) {
 // Page returns a page of sessions in creation order, or newest first when
 // q.Newest is true; q.After then names the last session of the previous page. describe reads the view
 // of one session; a session that does not replay is skipped with a WARN log
-// line. A non-empty q.Parent keeps only the children of that session, and no
+// line. A non-empty q.Parents keeps only the children of those sessions, and no
 // other session is described.
 func (l *Lister) Page(ctx context.Context, src Source, q protocol.ListSessions) (protocol.SessionPage, error) {
 	limit := q.Limit
@@ -113,7 +113,7 @@ func (l *Lister) Page(ctx context.Context, src Source, q protocol.ListSessions) 
 
 // byCreation returns up to limit session IDs that follow q.After in creation
 // order, or in the reverse order when q.Newest is true, only the children of
-// q.Parent when it is not empty. The creation time of a session is the time of
+// q.Parents when it is not empty. The creation time of a session is the time of
 // its first record; equal times order by ID. A session whose first record does
 // not decode is skipped with a WARN log line. An After that names no session fails.
 func (l *Lister) byCreation(ctx context.Context, src Source, q protocol.ListSessions, limit int) ([]string, error) {
@@ -158,6 +158,10 @@ func (l *Lister) byCreation(ctx context.Context, src Source, q protocol.ListSess
 		cursor = ids[len(ids)-1]
 	}
 	l.keep(seen)
+	parents := make(map[string]bool, len(q.Parents))
+	for _, id := range q.Parents {
+		parents[id] = true
+	}
 	slices.SortFunc(all, func(a, b created) int {
 		return cmp.Or(a.at.Compare(b.at), cmp.Compare(a.id, b.id))
 	})
@@ -177,7 +181,7 @@ func (l *Lister) byCreation(ctx context.Context, src Source, q protocol.ListSess
 		if len(out) == limit {
 			break
 		}
-		if q.Parent == "" || c.parent == q.Parent {
+		if len(parents) == 0 || parents[c.parent] {
 			out = append(out, c.id)
 		}
 	}

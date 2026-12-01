@@ -324,9 +324,16 @@ func parameters(r server.Route) []any {
 		params = append(params, map[string]any{"name": p, "in": "path", "required": true, "schema": map[string]any{"type": "string"}})
 	}
 	for _, q := range r.Query {
-		params = append(params, map[string]any{"name": q.Name, "in": "query", "required": false, "schema": map[string]any{"type": queryType(q)}})
+		params = append(params, map[string]any{"name": q.Name, "in": "query", "required": false, "schema": querySchema(q)})
 	}
 	return params
+}
+
+func querySchema(q server.Param) map[string]any {
+	if q.Repeated {
+		return map[string]any{"type": "array", "items": map[string]any{"type": queryType(q)}}
+	}
+	return map[string]any{"type": queryType(q)}
 }
 
 func queryType(q server.Param) string {

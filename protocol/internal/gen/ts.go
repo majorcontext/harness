@@ -68,6 +68,9 @@ func tsQuery(r server.Route) string {
 		if q.Integer {
 			t = "number"
 		}
+		if q.Repeated {
+			t += "[]"
+		}
 		parts[i] = fmt.Sprintf("%s?: %s", q.Name, t)
 	}
 	return "{ " + strings.Join(parts, "; ") + " }"

@@ -282,10 +282,12 @@ type command struct {
 
 // Observations. A zero beforeSeq, from, or limit is left out of the request.
 // listSessions lists every session in creation order. A non-empty parent
-// lists only the children of that alias; newest reverses the order, and after
+// lists only the children of that alias, and parents lists the children of
+// each of its aliases; newest reverses the order, and after
 // names the last alias of the previous page.
 type listSessions struct {
 	parent, after string
+	parents       []string
 	newest        bool
 	limit         int
 }
@@ -457,6 +459,9 @@ func (a listSessions) run(t *testing.T, r *run) {
 	q := url.Values{}
 	if a.parent != "" {
 		q.Set("parent", r.id(t, a.parent))
+	}
+	for _, p := range a.parents {
+		q.Add("parent", r.id(t, p))
 	}
 	if a.after != "" {
 		q.Set("after", r.id(t, a.after))
