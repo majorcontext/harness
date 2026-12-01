@@ -5,9 +5,13 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
+	"go/ast"
 	"go/format"
+	"go/parser"
+	"go/token"
 	"io"
 	"maps"
 	"net/http"
@@ -15,6 +19,7 @@ import (
 	"regexp"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -139,14 +144,22 @@ func run(src, ovrPath, outPath, infoPath string) error {
 	if err != nil {
 		return err
 	}
-	code, notes, err := generate(cat, ovrData)
+	prevCode, err := readPrevious(outPath)
+	if err != nil {
+		return err
+	}
+	prevInfo, err := readPrevious(infoPath)
+	if err != nil {
+		return err
+	}
+	code, notes, err := generate(cat, ovrData, prevCode)
 	if err != nil {
 		return err
 	}
 	for _, n := range notes {
 		fmt.Fprintln(os.Stderr, "genctx: note:", n)
 	}
-	info, infoNotes, err := generateInfo(cat, ovrData)
+	info, infoNotes, err := generateInfo(cat, ovrData, prevInfo)
 	if err != nil {
 		return err
 	}
@@ -157,6 +170,59 @@ func run(src, ovrPath, outPath, infoPath string) error {
 		return err
 	}
 	return os.WriteFile(outPath, code, 0o644)
+}
+
+func readPrevious(path string) ([]byte, error) {
+	b, err := os.ReadFile(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	}
+	return b, err
+}
+
+// previousEntries returns the entries of the map literal that holds varName in a
+// generated file, keyed by map key. A nil src has no entries.
+func previousEntries(src []byte, varName string) (map[string]*ast.KeyValueExpr, error) {
+	out := map[string]*ast.KeyValueExpr{}
+	if src == nil {
+		return out, nil
+	}
+	f, err := parser.ParseFile(token.NewFileSet(), "", src, 0)
+	if err != nil {
+		return nil, fmt.Errorf("parse previous %s: %w", varName, err)
+	}
+	for _, d := range f.Decls {
+		gd, ok := d.(*ast.GenDecl)
+		if !ok {
+			continue
+		}
+		for _, sp := range gd.Specs {
+			vs, ok := sp.(*ast.ValueSpec)
+			if !ok || len(vs.Names) != 1 || vs.Names[0].Name != varName || len(vs.Values) != 1 {
+				continue
+			}
+			lit, ok := vs.Values[0].(*ast.CompositeLit)
+			if !ok {
+				continue
+			}
+			for _, e := range lit.Elts {
+				kv, ok := e.(*ast.KeyValueExpr)
+				if !ok {
+					continue
+				}
+				k, ok := kv.Key.(*ast.BasicLit)
+				if !ok {
+					continue
+				}
+				key, err := strconv.Unquote(k.Value)
+				if err != nil {
+					return nil, err
+				}
+				out[key] = kv
+			}
+		}
+	}
+	return out, nil
 }
 
 func readSource(src string) ([]byte, error) {
@@ -175,10 +241,11 @@ func readSource(src string) ([]byte, error) {
 	return io.ReadAll(resp.Body)
 }
 
-// generate renders the Go source for catalogJSON merged with ovrJSON. Equal
-// inputs give byte-identical output. The returned notes name overrides that
+// generate renders the Go source for catalogJSON merged with ovrJSON. A key
+// of the previous generated file that no catalog model maps to keeps
+// its last window. Equal inputs give byte-identical output. The returned notes name overrides that
 // shadow a different models.dev value or repeat the same one.
-func generate(catalogJSON, ovrJSON []byte) (code []byte, notes []string, err error) {
+func generate(catalogJSON, ovrJSON, prevJSON []byte) (code []byte, notes []string, err error) {
 	var cat catalog
 	if err := json.Unmarshal(catalogJSON, &cat); err != nil {
 		return nil, nil, fmt.Errorf("decode catalog: %w", err)
@@ -187,26 +254,8 @@ func generate(catalogJSON, ovrJSON []byte) (code []byte, notes []string, err err
 	if err := json.Unmarshal(ovrJSON, &ovr); err != nil {
 		return nil, nil, fmt.Errorf("decode overrides: %w", err)
 	}
-	known := map[string]bool{}
-	for _, t := range tables {
-		known[t.varName] = true
-	}
-	known[thinkingOffTable] = true
-	for _, t := range infoTables {
-		known[t.provider+thinkingDisableSuffix] = true
-	}
-	for name, entries := range ovr {
-		if !known[name] {
-			return nil, nil, fmt.Errorf("overrides name unknown table %q", name)
-		}
-		if strings.HasSuffix(name, thinkingDisableSuffix) {
-			continue
-		}
-		for id, e := range entries {
-			if e.OffType != "" {
-				return nil, nil, fmt.Errorf("%s[%q] sets offType outside a %s table", name, id, thinkingDisableSuffix)
-			}
-		}
+	if err := checkOverrides(ovr); err != nil {
+		return nil, nil, err
 	}
 
 	var buf bytes.Buffer
@@ -217,8 +266,10 @@ func generate(catalogJSON, ovrJSON []byte) (code []byte, notes []string, err err
 			return nil, nil, fmt.Errorf("catalog has no provider %q", t.provider)
 		}
 		vals := map[string]int{}
+		inCatalog := map[string]bool{}
 		for id, m := range prov.Models {
 			k := t.key(id)
+			inCatalog[k] = true
 			// Zero context marks a non-chat model; it must stay unknown to callers.
 			if k == "" || m.Limit.Context <= 0 || !isChat(m.Modalities.Output, m.ToolCall, m.Reasoning, m.Temperature) {
 				continue
@@ -228,6 +279,11 @@ func generate(catalogJSON, ovrJSON []byte) (code []byte, notes []string, err err
 				vals[k] = m.Limit.Context
 			}
 		}
+		carried, err := carryWindows(prevJSON, t.varName, inCatalog, ovr[t.varName], vals)
+		if err != nil {
+			return nil, nil, err
+		}
+		notes = append(notes, carried...)
 		for k, e := range ovr[t.varName] {
 			if e.Context <= 0 {
 				return nil, nil, fmt.Errorf("override %s[%q] needs a positive context", t.varName, k)
@@ -392,8 +448,9 @@ func writeOffTypes(buf *bytes.Buffer, ovr overrides) error {
 
 // generateInfo renders the Go source of the model-fact tables for
 // catalogJSON. A model is listed when it supports tool calls and is not
-// deprecated. An entry without a name is skipped.
-func generateInfo(catalogJSON, ovrJSON []byte) ([]byte, []string, error) {
+// deprecated. An entry without a name is skipped. A row of the previous
+// generated file whose model has left the catalog stays, with listed false.
+func generateInfo(catalogJSON, ovrJSON, prevJSON []byte) ([]byte, []string, error) {
 	var ovr overrides
 	if err := json.Unmarshal(ovrJSON, &ovr); err != nil {
 		return nil, nil, fmt.Errorf("decode overrides: %w", err)
@@ -405,17 +462,9 @@ func generateInfo(catalogJSON, ovrJSON []byte) ([]byte, []string, error) {
 	var notes []string
 	var buf bytes.Buffer
 	buf.WriteString("// Code generated by go generate; DO NOT EDIT.\n\npackage modelmeta\n")
-	buf.WriteString("\n// providerNames holds the models.dev display names of the providers, keyed by provider.\nvar providerNames = map[string]string{\n")
-	for _, t := range infoTables {
-		prov, ok := cat[t.provider]
-		if !ok {
-			return nil, nil, fmt.Errorf("catalog has no provider %q", t.provider)
-		}
-		if prov.Name != "" {
-			fmt.Fprintf(&buf, "\t%q: %q,\n", t.provider, prov.Name)
-		}
+	if err := writeProviderNames(&buf, cat); err != nil {
+		return nil, nil, err
 	}
-	buf.WriteString("}\n")
 	buf.WriteString("\n// thinkingOffByDefault holds the Anthropic models that run with thinking off when a request omits the thinking field.\nvar thinkingOffByDefault = map[string]bool{\n")
 	for _, id := range slices.Sorted(maps.Keys(ovr[thinkingOffTable])) {
 		fmt.Fprintf(&buf, "\t%q: true,\n", id)
@@ -426,6 +475,11 @@ func generateInfo(catalogJSON, ovrJSON []byte) ([]byte, []string, error) {
 	}
 	for _, t := range infoTables {
 		prov := cat[t.provider]
+		rows, carried, err := carryRows(prevJSON, t.varName, func(id string) bool { _, ok := prov.Models[id]; return ok })
+		if err != nil {
+			return nil, nil, err
+		}
+		notes = append(notes, carried...)
 		keys := make([]string, 0, len(prov.Models))
 		for id, m := range prov.Models {
 			name := strings.TrimSuffix(strings.TrimSpace(m.Name), latestSuffix)
@@ -434,9 +488,16 @@ func generateInfo(catalogJSON, ovrJSON []byte) ([]byte, []string, error) {
 			}
 			keys = append(keys, id)
 		}
+		for id := range rows {
+			keys = append(keys, id)
+		}
 		sort.Strings(keys)
 		fmt.Fprintf(&buf, "\n// %s holds the facts of the models.dev %q chat models, keyed by model ID.\nvar %s = map[string]modelInfo{\n", t.varName, t.provider, t.varName)
 		for _, id := range keys {
+			if row, ok := rows[id]; ok {
+				fmt.Fprintf(&buf, "\t%q: %s,\n", id, row)
+				continue
+			}
 			m := prov.Models[id]
 			name := strings.TrimSuffix(strings.TrimSpace(m.Name), latestSuffix)
 			disableTable := t.provider + thinkingDisableSuffix
@@ -461,4 +522,114 @@ func generateInfo(catalogJSON, ovrJSON []byte) ([]byte, []string, error) {
 	sort.Strings(notes)
 	code, err := format.Source(buf.Bytes())
 	return code, notes, err
+}
+
+// unlistedRow returns the source of a previous modelInfo row with its listed
+// field set to false. The parse in previousEntries used a fresh file set, so a
+// position is an offset into src plus one.
+func unlistedRow(src []byte, kv *ast.KeyValueExpr) (string, error) {
+	lit, ok := kv.Value.(*ast.CompositeLit)
+	if !ok {
+		return "", fmt.Errorf("row is not a composite literal")
+	}
+	off := func(p token.Pos) int { return int(p) - 1 }
+	base := off(lit.Pos())
+	text := string(src[base:off(lit.End())])
+	for _, e := range lit.Elts {
+		f, ok := e.(*ast.KeyValueExpr)
+		if !ok {
+			continue
+		}
+		if id, ok := f.Key.(*ast.Ident); ok && id.Name == "listed" {
+			return text[:off(f.Value.Pos())-base] + "false" + text[off(f.Value.End())-base:], nil
+		}
+	}
+	return "", fmt.Errorf("row has no listed field")
+}
+
+// carryWindows adds to vals the windows of the previous table that the catalog
+// and the overrides do not cover, and returns a note for each.
+func carryWindows(prevJSON []byte, varName string, inCatalog map[string]bool, own map[string]overrideEntry, vals map[string]int) ([]string, error) {
+	prev, err := previousEntries(prevJSON, varName)
+	if err != nil {
+		return nil, err
+	}
+	var notes []string
+	for k, kv := range prev {
+		lit, ok := kv.Value.(*ast.BasicLit)
+		if _, owned := own[k]; !ok || inCatalog[k] || owned {
+			continue
+		}
+		w, err := strconv.Atoi(lit.Value)
+		if err != nil {
+			return nil, fmt.Errorf("previous %s[%q]: %w", varName, k, err)
+		}
+		vals[k] = w
+		notes = append(notes, fmt.Sprintf("%s[%q] left models.dev and keeps window %d", varName, k, w))
+	}
+	return notes, nil
+}
+
+// carryRows returns the unlisted rows of the previous info table whose model
+// the catalog lacks, keyed by model ID, and a note for each.
+func carryRows(prevJSON []byte, varName string, inCatalog func(id string) bool) (map[string]string, []string, error) {
+	prev, err := previousEntries(prevJSON, varName)
+	if err != nil {
+		return nil, nil, err
+	}
+	rows := map[string]string{}
+	var notes []string
+	for id, kv := range prev {
+		if inCatalog(id) {
+			continue
+		}
+		row, err := unlistedRow(prevJSON, kv)
+		if err != nil {
+			return nil, nil, fmt.Errorf("previous %s[%q]: %w", varName, id, err)
+		}
+		rows[id] = row
+		notes = append(notes, fmt.Sprintf("%s[%q] left models.dev and stays unlisted", varName, id))
+	}
+	return rows, notes, nil
+}
+
+func writeProviderNames(buf *bytes.Buffer, cat catalog) error {
+	buf.WriteString("\n// providerNames holds the models.dev display names of the providers, keyed by provider.\nvar providerNames = map[string]string{\n")
+	for _, t := range infoTables {
+		prov, ok := cat[t.provider]
+		if !ok {
+			return fmt.Errorf("catalog has no provider %q", t.provider)
+		}
+		if prov.Name != "" {
+			fmt.Fprintf(buf, "\t%q: %q,\n", t.provider, prov.Name)
+		}
+	}
+	buf.WriteString("}\n")
+	return nil
+}
+
+// checkOverrides rejects an override table that no generator reads and an offType outside a thinking-disable table.
+func checkOverrides(ovr overrides) error {
+	known := map[string]bool{}
+	for _, t := range tables {
+		known[t.varName] = true
+	}
+	known[thinkingOffTable] = true
+	for _, t := range infoTables {
+		known[t.provider+thinkingDisableSuffix] = true
+	}
+	for name, entries := range ovr {
+		if !known[name] {
+			return fmt.Errorf("overrides name unknown table %q", name)
+		}
+		if strings.HasSuffix(name, thinkingDisableSuffix) {
+			continue
+		}
+		for id, e := range entries {
+			if e.OffType != "" {
+				return fmt.Errorf("%s[%q] sets offType outside a %s table", name, id, thinkingDisableSuffix)
+			}
+		}
+	}
+	return nil
 }
