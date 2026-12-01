@@ -477,5 +477,5 @@ func TestContractListChildrenOfSeveralParents(t *testing.T) {
 }
 
 var listChildrenRows = map[string]runtimeRow{
-	"list_sessions_of_several_parents": reGolden(specView, specListOrder, "parent, given once or more, lists only the children of those sessions"),
+	"list_sessions_of_several_parents": reGolden(specView, specListOrder, "parent, given once or more, lists only the children of those sessions, and the page echoes them as parents"),
 }

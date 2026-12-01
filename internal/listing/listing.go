@@ -78,7 +78,7 @@ func (l *Lister) Page(ctx context.Context, src Source, q protocol.ListSessions) 
 	if err != nil {
 		return protocol.SessionPage{}, err
 	}
-	page := protocol.SessionPage{Sessions: []protocol.Session{}}
+	page := protocol.SessionPage{Sessions: []protocol.Session{}, Parents: q.Parents}
 	type result struct {
 		view protocol.Session
 		err  error

@@ -2178,6 +2178,12 @@
           },
           "next": {
             "type": "string"
+          },
+          "parents": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "type": "object",

@@ -817,7 +817,7 @@ One `sync.WaitGroup` per runtime tracks its runtime-owned work; detached embedde
 
 ```
 POST   /sessions                              create; client id optional
-GET    /sessions?after=&parent=&order=&limit= list in creation order, or newest first with order=newest; parent, given once or more, lists only the children of those sessions
+GET    /sessions?after=&parent=&order=&limit= list in creation order, or newest first with order=newest; parent, given once or more, lists only the children of those sessions, and the page echoes them as parents
 GET    /sessions/{id}                         view
 PATCH  /sessions/{id}                         model, effort, service_tier, accounts, title, code_mode
 DELETE /sessions/{id}                         end; 204; the log stays

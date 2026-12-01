@@ -397,10 +397,11 @@ type ListSessions struct {
 	Limit   int      `json:"limit,omitempty"`
 }
 
-// SessionPage is one page of sessions. Next is the After of the next page, or empty.
+// SessionPage is one page of sessions. Next is the After of the next page, or empty. Parents echoes the parent filter that the page applied, so a client can tell a harness that applies it from one that ignores it.
 type SessionPage struct {
 	Sessions []Session `json:"sessions"`
 	Next     string    `json:"next,omitempty"`
+	Parents  []string  `json:"parents,omitempty"`
 }
 
 // Model is a model that a configured provider serves. ProviderName, Name, and Description are human labels and are empty when unknown. Efforts are the effort levels the model supports; none means that the model has no effort control.

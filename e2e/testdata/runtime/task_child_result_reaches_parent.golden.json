@@ -283,6 +283,9 @@
     "list_sessions": {
       "status": 200,
       "body": {
+        "parents": [
+          "ses:a"
+        ],
         "sessions": [
           {
             "agent": "general-purpose",

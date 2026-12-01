@@ -832,6 +832,10 @@
     "list_sessions": {
       "status": 200,
       "body": {
+        "parents": [
+          "ses:a",
+          "ses:c"
+        ],
         "sessions": [
           {
             "agent": "general-purpose",
@@ -898,6 +902,11 @@
       "status": 200,
       "body": {
         "next": "ses:kb",
+        "parents": [
+          "ses:a",
+          "ses:b",
+          "ses:c"
+        ],
         "sessions": [
           {
             "agent": "general-purpose",
@@ -963,6 +972,11 @@
     "list_sessions#3": {
       "status": 200,
       "body": {
+        "parents": [
+          "ses:a",
+          "ses:b",
+          "ses:c"
+        ],
         "sessions": [
           {
             "agent": "general-purpose",

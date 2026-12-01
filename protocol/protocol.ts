@@ -622,6 +622,7 @@ export interface SessionCreated {
 export interface SessionPage {
   sessions: Session[];
   next?: string;
+  parents?: string[];
 }
 
 export interface SessionTitled {
