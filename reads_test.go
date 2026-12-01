@@ -495,3 +495,26 @@ func TestTheReadHandlerListsTheQueueAfterTheQueuedInputsOfTheLog(t *testing.T) {
 		}
 	})
 }
+
+func TestTheReadHandlerReadsThroughTheViewOfTheOption(t *testing.T) {
+	st := store.NewMemStore()
+	storedLog(t, st)
+	shared, err := harness.OpenView(bg, st, "s1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	opened := 0
+	ro := httpapi.ReadHandler(st, httpapi.ReadOptions{View: func(context.Context, string) (*harness.View, error) {
+		opened++
+		return shared, nil
+	}})
+	plain := httpapi.ReadHandler(st, httpapi.ReadOptions{})
+	for _, path := range []string{"/sessions/s1", "/sessions/s1/messages", "/sessions/s1/inputs"} {
+		if got, want := get(t, ro, path), get(t, plain, path); got.Code != want.Code || got.Body.String() != want.Body.String() {
+			t.Errorf("GET %s through the view option = %d %s, want %d %s", path, got.Code, got.Body, want.Code, want.Body)
+		}
+	}
+	if opened != 3 {
+		t.Errorf("the option opened %d views for 3 reads, want 3", opened)
+	}
+}
