@@ -298,7 +298,7 @@ var acpConfigScenarios = []acpScenario{
 		cite: "It is a flat list of `default` and the effort levels of the current model",
 		config: map[string]any{"providers": map[string]any{
 			"anthropic": map[string]any{"api_key_env": "ANTHROPIC_API_KEY", "base_url": "http://127.0.0.1:1"},
-			"openai":    map[string]any{"api_key_env": "ANTHROPIC_API_KEY", "base_url": "http://127.0.0.1:1"},
+			"openai":    map[string]any{"api_key_env": "ANTHROPIC_API_KEY", "base_url": "http://127.0.0.1:1", "models": []string{"gpt-4.1"}},
 		}},
 		model: acpRepeatText("ok"),
 		steps: []acpStep{

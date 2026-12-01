@@ -133,6 +133,7 @@
           "context_window": 1000000,
           "description": "Top Claude Opus tier for the hardest reasoning, coding, and long-horizon agents",
           "efforts": [
+            "off",
             "low",
             "medium",
             "high",
@@ -148,6 +149,7 @@
           "context_window": 1000000,
           "description": "Stronger Opus tier for advanced software work and high-stakes reasoning",
           "efforts": [
+            "off",
             "low",
             "medium",
             "high",
@@ -188,21 +190,6 @@
           ],
           "id": "anthropic/claude-opus-4-6",
           "name": "Claude Opus 4.6",
-          "provider": "anthropic",
-          "provider_name": "Anthropic"
-        },
-        {
-          "context_window": 1000000,
-          "description": "Flagship Claude model for deep reasoning, coding, and long-horizon agents",
-          "efforts": [
-            "off",
-            "minimal",
-            "low",
-            "medium",
-            "high"
-          ],
-          "id": "anthropic/claude-opus-4-5",
-          "name": "Claude Opus 4.5",
           "provider": "anthropic",
           "provider_name": "Anthropic"
         },
