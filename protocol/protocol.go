@@ -389,18 +389,19 @@ type StatusFrame struct {
 	NextAt  time.Time `json:"next_at,omitzero"`
 }
 
-// ListSessions selects a page of sessions in creation order, or newest first when Newest is true. A non-empty Parent lists only the children of that session. After names the last session of the previous page in the same order.
+// ListSessions selects a page of sessions in creation order, or newest first when Newest is true. A non-empty Parents lists only the children of those sessions. After names the last session of the previous page in the same order.
 type ListSessions struct {
-	After  string `json:"after,omitempty"`
-	Parent string `json:"parent,omitempty"`
-	Newest bool   `json:"newest,omitempty"`
-	Limit  int    `json:"limit,omitempty"`
+	After   string   `json:"after,omitempty"`
+	Parents []string `json:"parents,omitempty"`
+	Newest  bool     `json:"newest,omitempty"`
+	Limit   int      `json:"limit,omitempty"`
 }
 
-// SessionPage is one page of sessions. Next is the After of the next page, or empty.
+// SessionPage is one page of sessions. Next is the After of the next page, or empty. Parents echoes the parent filter that the page applied, so a client can tell a harness that applies it from one that ignores it.
 type SessionPage struct {
 	Sessions []Session `json:"sessions"`
 	Next     string    `json:"next,omitempty"`
+	Parents  []string  `json:"parents,omitempty"`
 }
 
 // Model is a model that a configured provider serves. ProviderName, Name, and Description are human labels and are empty when unknown. Efforts are the effort levels the model supports; none means that the model has no effort control.

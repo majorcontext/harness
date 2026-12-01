@@ -147,7 +147,7 @@ func (h *readHandler) list(w http.ResponseWriter, r *http.Request) error {
 	if order != "" && order != "newest" {
 		return fmt.Errorf("%w: order must be newest", errInvalid)
 	}
-	page, err := h.reads.List(r.Context(), protocol.ListSessions{After: r.URL.Query().Get("after"), Parent: r.URL.Query().Get("parent"), Newest: order == "newest", Limit: n})
+	page, err := h.reads.List(r.Context(), protocol.ListSessions{After: r.URL.Query().Get("after"), Parents: parents(r), Newest: order == "newest", Limit: n})
 	if err != nil {
 		return err
 	}
@@ -332,4 +332,15 @@ func frame(rc *http.ResponseController, w io.Writer, format string, args ...any)
 		return err
 	}
 	return rc.Flush()
+}
+
+// parents returns the non-empty values of the repeated parent query parameter.
+func parents(r *http.Request) []string {
+	var ids []string
+	for _, id := range r.URL.Query()["parent"] {
+		if id != "" {
+			ids = append(ids, id)
+		}
+	}
+	return ids
 }

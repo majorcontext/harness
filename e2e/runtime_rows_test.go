@@ -184,7 +184,7 @@ func deletedBy(spec string) runtimeRow { return runtimeRow{kind: rowDeleted, cit
 func pendingOn(cites ...string) runtimeRow { return runtimeRow{kind: rowPending, cites: cites} }
 
 // runtimeRows is the disposition of each contract row on the runtime host.
-var runtimeRows = withRows(stepBoundaryRows, promptStreamAdmissionRows, promptStreamContextRows, retryOutputRows, promptStreamRows, slowSubscriberRows, sessionSystemRows, checkpointRows, deferredModelRows, mcpLiveRows, pluginLiveRows, providerLiveRows, codexChainRowKinds, codexPluginRowKinds, codexItemIDRowKinds, sessionTitleRows, claudeMCPRows, mcpSkillRows, claudeChildReportRows, accountRows, midTurnCompactionRows, stepLimitRows, inputEffortRows, turnContextRows, claudeLostRows, unshapedErrorRows, declaredPrefixRows, declaredSystemRows, codeToolRows, codeToolNameRows, durableNoticeRows, codeModeRows, ownerModeRows, toolChangeRows, map[string]runtimeRow{
+var runtimeRows = withRows(stepBoundaryRows, promptStreamAdmissionRows, promptStreamContextRows, retryOutputRows, promptStreamRows, slowSubscriberRows, sessionSystemRows, checkpointRows, deferredModelRows, mcpLiveRows, pluginLiveRows, providerLiveRows, codexChainRowKinds, codexPluginRowKinds, codexItemIDRowKinds, sessionTitleRows, claudeMCPRows, mcpSkillRows, claudeChildReportRows, accountRows, midTurnCompactionRows, stepLimitRows, listChildrenRows, inputEffortRows, turnContextRows, claudeLostRows, unshapedErrorRows, declaredPrefixRows, declaredSystemRows, codeToolRows, codeToolNameRows, durableNoticeRows, codeModeRows, ownerModeRows, toolChangeRows, map[string]runtimeRow{
 	"web_search_keeps_the_cached_prefix_of_anthropic_stable_across_calls_and_turns":                            sameAsServe(),
 	"claudecode_web_search_keeps_the_system_prompt_stable_across_turns":                                        sameAsServe(),
 	"codex_web_search_keeps_the_cached_prefix_stable_across_calls_and_turns":                                   sameAsServe(),
@@ -564,7 +564,7 @@ var runtimeRows = withRows(stepBoundaryRows, promptStreamAdmissionRows, promptSt
 	"status_and_list_cold_after_restart":                                       reGolden(specView, specListOrder, specStatusRoute, specRestartOpens),
 	"steer_joins_the_turn_at_the_tool_boundary":                                sameAsServe(),
 	"stream_stall":                                      reGolden(specView),
-	"task_child_result_reaches_parent":                  reGolden(specTaskInputs, specChildReport, specChildNoGoal, "parent lists only its children"),
+	"task_child_result_reaches_parent":                  reGolden(specTaskInputs, specChildReport, specChildNoGoal, "parent, given once or more, lists only the children of those sessions"),
 	"task_spawn_runs_the_child_on_its_model_and_effort": reGolden(specTaskInputs, specChildReport, specChildNoGoal, specView, specChildAgent),
 	"text_reply":                                        sameAsServe(),
 	"tool_error_reaches_model":                          sameAsServe(),

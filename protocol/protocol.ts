@@ -622,6 +622,7 @@ export interface SessionCreated {
 export interface SessionPage {
   sessions: Session[];
   next?: string;
+  parents?: string[];
 }
 
 export interface SessionTitled {
@@ -776,7 +777,7 @@ export interface WorkspaceChanges {
 
 export interface Operations {
   createSession: { query: Record<string, never>; request: CreateSession; response: Session };
-  listSessions: { query: { after?: string; parent?: string; order?: string; limit?: number }; request: void; response: SessionPage };
+  listSessions: { query: { after?: string; parent?: string[]; order?: string; limit?: number }; request: void; response: SessionPage };
   getSession: { query: Record<string, never>; request: void; response: Session };
   endSession: { query: Record<string, never>; request: void; response: void };
   updateSession: { query: Record<string, never>; request: SettingsPatch; response: Session };
