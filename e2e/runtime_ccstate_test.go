@@ -188,14 +188,17 @@ func (l *ccLane) onDisk() {
 }
 
 // crash ends r as SIGKILL does: the next runtime opens a copy of the store
-// taken now, and r closes under an ended context on the old copy, so nothing
-// that r does after this point reaches the next runtime.
+// and of config_dir taken now, and r closes under an ended context on the old
+// copies, so nothing that r does after this point reaches the next runtime.
 func (l *ccLane) crash(r *harness.Runtime) {
 	l.t.Helper()
-	next := l.t.TempDir()
-	if err := os.CopyFS(next, os.DirFS(l.root)); err != nil {
-		l.t.Fatalf("copy store: %v", err)
+	next, cfg := l.t.TempDir(), l.t.TempDir()
+	for from, to := range map[string]string{l.root: next, l.cfgDir: cfg} {
+		if err := os.CopyFS(to, os.DirFS(from)); err != nil {
+			l.t.Fatalf("copy %s: %v", from, err)
+		}
 	}
+	l.cfgDir = cfg
 	ended, cancel := context.WithCancel(context.Background())
 	cancel()
 	_ = r.Close(ended)
