@@ -335,6 +335,7 @@ func (r *Runtime) Read(ctx context.Context, id string) (Reader, error) {
 		return nil, err
 	}
 	v.plugins = r.pluginInfo()
+	v.synced = r.syncedHead(id)
 	return v, nil
 }
 
@@ -377,6 +378,8 @@ type View struct {
 	restored bool
 	// plugins are those of the runtime that read the view; the log holds none.
 	plugins []protocol.Plugin
+	// synced is the head that Sync acknowledged to the runtime that read the view.
+	synced uint64
 }
 
 // ID returns the session ID.
@@ -438,6 +441,7 @@ func checkMessageLimit(limit int) error {
 // Snapshot returns the session as of OpenView.
 func (v *View) Snapshot() protocol.Session {
 	s := detach(v.state)
+	s.SyncedSeq = min(v.synced, s.HeadSeq)
 	s.Plugins = v.plugins
 	return s
 }

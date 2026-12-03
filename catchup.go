@@ -150,9 +150,10 @@ func (r *Runtime) catchUp(ctx context.Context, id string) (again bool, err error
 			again = false
 		}
 	}()
-	err = session.CatchUp(sctx, storeLog{r.store, id}, r.sync, own.Epoch(), id)
+	head, err := session.CatchUp(sctx, storeLog{r.store, id}, r.sync, own.Epoch(), id)
 	switch {
 	case err == nil:
+		r.noteSynced(id, head)
 		return false, nil
 	case g.preempted.Load() && ctx.Err() == nil:
 		return true, nil
@@ -164,6 +165,31 @@ func (r *Runtime) catchUp(ctx context.Context, id string) (again bool, err error
 		r.log.Error("harness: catch-up stopped for a session", "session", id, "err", err)
 	}
 	return false, err
+}
+
+// stopped records what Sync acknowledged to actor a of session id, which has stopped.
+func (r *Runtime) stopped(id string, a *session.Actor) {
+	if a == nil {
+		return
+	}
+	if a.Rejected() {
+		r.syncStopped.Store(true)
+	}
+	r.noteSynced(id, a.Synced())
+}
+
+// noteSynced keeps head as the acknowledged head of session id, never lower.
+func (r *Runtime) noteSynced(id string, head uint64) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.acked[id] = max(r.acked[id], head)
+}
+
+// syncedHead is the highest head of session id that Sync acknowledged to this runtime.
+func (r *Runtime) syncedHead(id string) uint64 {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.acked[id]
 }
 
 // yieldCatchUp ends the catch-up grant of session id, if any, and waits until

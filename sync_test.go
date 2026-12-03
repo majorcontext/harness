@@ -303,3 +303,59 @@ func TestAnImportedDirectoryResumesTheSessionAtAHigherEpoch(t *testing.T) {
 		}
 	})
 }
+
+func TestAStoppedSessionReportsWhatSyncAcknowledged(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		// receiver returns the Sync of the restarted runtime, given the one that saw the first run.
+		receiver func(first *replica) *replica
+	}{
+		{"a receiver that holds the log", func(first *replica) *replica { return first }},
+		{"a receiver that lacks the log", func(*replica) *replica { return &replica{st: store.NewMemStore()} }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			synctest.Test(t, func(t *testing.T) {
+				st, first := store.NewMemStore(), &replica{st: store.NewMemStore()}
+				f := &family{answer: delegation("general-purpose", 1, done)}
+				r1, err := harness.NewWithBackend(harness.Options{Store: st, Sync: first, WorkDir: dir}, f)
+				if err != nil {
+					t.Fatal(err)
+				}
+				submit(t, create(t, r1), text("a", "delegate"))
+				if kids := children(t, r1); len(kids) != 1 {
+					t.Fatalf("children = %+v, want one", kids)
+				}
+				closeRuntime(t, r1)
+
+				second := tc.receiver(first)
+				r2, err := harness.NewWithBackend(harness.Options{Store: st, Sync: second, WorkDir: dir}, &family{answer: f.answer})
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer closeRuntime(t, r2)
+				before, err := r2.List(bg, protocol.ListSessions{})
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, s := range before.Sessions {
+					if s.SyncedSeq >= s.HeadSeq {
+						t.Errorf("session %s: synced_seq %d, head_seq %d before CatchUp; want synced below head", s.ID, s.SyncedSeq, s.HeadSeq)
+					}
+				}
+				if err := r2.CatchUp(bg); err != nil {
+					t.Fatalf("CatchUp: %v", err)
+				}
+				page, err := r2.List(bg, protocol.ListSessions{})
+				if err != nil || len(page.Sessions) != 2 {
+					t.Fatalf("List = %+v, %v; want the root and one child", page, err)
+				}
+				for _, s := range page.Sessions {
+					if s.HeadSeq == 0 || s.SyncedSeq != s.HeadSeq {
+						t.Errorf("session %s: head_seq %d, synced_seq %d; want equal after the receiver acknowledged every record", s.ID, s.HeadSeq, s.SyncedSeq)
+					}
+				}
+			})
+		})
+	}
+}
