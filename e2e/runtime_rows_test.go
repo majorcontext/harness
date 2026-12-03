@@ -797,4 +797,4 @@ var runtimeRows = withRows(stepBoundaryRows, promptStreamAdmissionRows, promptSt
 	"jj_changes_command_of_the_repository_config_answers_and_fails":               sameAsServe(),
 	"git_changes_refusals": reGolden(specGitOracle, specErrors, specInvalidReason),
 	"commands_menu_lists_prompt_commands_under_a_symlinked_ancestor": reGolden(specCmdMenuRoutes, specCmdUnsupport),
-}, cancelRows, upfrontRows, boxReplyRows, credentialProviderRows)
+}, cancelRows, upfrontRows, boxReplyRows, longCallRows, credentialProviderRows)

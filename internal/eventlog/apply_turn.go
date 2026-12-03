@@ -1,6 +1,7 @@
 package eventlog
 
 import (
+	"cmp"
 	"encoding/json"
 	"maps"
 	"slices"
@@ -109,7 +110,7 @@ func (s *State) applyItem(e protocol.ItemCompleted) error {
 
 func (s *State) unanswered() error {
 	for _, c := range s.calls {
-		if !s.isOpen(c.CallID) {
+		if !s.holdsCall(c.CallID) {
 			return illegal("tool call %s has no result", c.CallID)
 		}
 	}
@@ -199,8 +200,9 @@ func (s *State) applyRequestOpened(e protocol.RequestOpened) error {
 	if e.RequestID == "" || e.ItemID == "" || s.isOpen(e.RequestID) {
 		return illegal("request %q on item %q is already open or unnamed", e.RequestID, e.ItemID)
 	}
-	if !slices.ContainsFunc(s.calls, func(c OpenToolCall) bool { return c.CallID == e.RequestID && c.ItemID == e.ItemID }) {
-		return illegal("no open tool call %s on item %s", e.RequestID, e.ItemID)
+	e.CallID = cmp.Or(e.CallID, e.RequestID)
+	if !slices.ContainsFunc(s.calls, func(c OpenToolCall) bool { return c.CallID == e.CallID && c.ItemID == e.ItemID }) {
+		return illegal("no open tool call %s on item %s", e.CallID, e.ItemID)
 	}
 	s.requests[e.RequestID] = pendingRequest{e, s.turn.ID}
 	s.asked = maps.Clone(s.asked)
@@ -219,7 +221,8 @@ func (s *State) applyRequestResolved(e protocol.RequestResolved, seq uint64, at 
 		return illegal("request %s has resolution %q", e.RequestID, e.Resolution)
 	}
 	calls := slices.Clone(s.calls)
-	if k := slices.IndexFunc(calls, func(c OpenToolCall) bool { return c.CallID == e.RequestID }); k >= 0 {
+	callID := s.requests[e.RequestID].CallID
+	if k := slices.IndexFunc(calls, func(c OpenToolCall) bool { return c.CallID == callID }); k >= 0 {
 		if e.Resolution == protocol.ResolutionAnswered {
 			calls[k].answered = true
 			if e.Response != "" {
@@ -228,7 +231,7 @@ func (s *State) applyRequestResolved(e protocol.RequestResolved, seq uint64, at 
 					from: provenance{e.Source, e.SourceID, e.SourceLabel}})
 			}
 		} else {
-			s.say(seq, at, "msg_resolved_"+calls[k].CallID, dismissal(calls[k], e.SourceLabel))
+			s.say(seq, at, "msg_resolved_"+e.RequestID, dismissal(calls[k], e.SourceLabel))
 			calls = slices.Delete(calls, k, k+1)
 		}
 	}
@@ -244,6 +247,15 @@ func (s *State) applyRequestResolved(e protocol.RequestResolved, seq uint64, at 
 
 func responseMessage(text string) protocol.LogMessage {
 	return protocol.LogMessage{Role: protocol.RoleUser, Parts: []protocol.LogPart{{Type: protocol.LogPartText, Text: text}}}
+}
+
+func (s *State) holdsCall(callID string) bool {
+	for _, r := range s.requests {
+		if r.CallID == callID {
+			return true
+		}
+	}
+	return false
 }
 
 func (s *State) isOpen(id string) bool {

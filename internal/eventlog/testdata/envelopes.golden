@@ -50,7 +50,7 @@
 {"v":1,"seq":17,"t":"2026-10-02T12:00:00Z","k":"prefix.declared","d":{"blob_key":"BlobKey","bytes":7,"model":"Model","search_allowed":true,"code_mode":true}}
 {"v":1,"seq":17,"t":"2026-10-02T12:00:00Z","k":"prefix.declared","d":{"blob_key":"","bytes":0,"model":""}}
 {"v":1,"seq":18,"t":"2026-10-02T12:00:00Z","k":"request.opened","d":{"request_id":"","item_id":"","kind":""}}
-{"v":1,"seq":18,"t":"2026-10-02T12:00:00Z","k":"request.opened","d":{"request_id":"RequestID","item_id":"ItemID","kind":"RequestKind","payload":{"a":1}}}
+{"v":1,"seq":18,"t":"2026-10-02T12:00:00Z","k":"request.opened","d":{"request_id":"RequestID","call_id":"CallID","item_id":"ItemID","kind":"RequestKind","payload":{"a":1}}}
 {"v":1,"seq":18,"t":"2026-10-02T12:00:00Z","k":"request.opened","d":{"request_id":"","item_id":"","kind":""}}
 {"v":1,"seq":19,"t":"2026-10-02T12:00:00Z","k":"request.resolved","d":{"request_id":"","resolution":""}}
 {"v":1,"seq":19,"t":"2026-10-02T12:00:00Z","k":"request.resolved","d":{"request_id":"RequestID","resolution":"Resolution","answer":{"a":1},"response":"Response","source":"Source","source_id":"SourceID","source_label":"SourceLabel"}}

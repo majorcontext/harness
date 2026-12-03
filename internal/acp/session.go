@@ -106,6 +106,8 @@ type pumpState struct {
 	compactions map[string]int
 	// owners maps a running turn to the prompts that wait for their answers.
 	owners map[string][]*prompt
+	// questions maps the request ID of each question that the pump saw open to its tool call ID.
+	questions map[string]string
 	// asks are the questions that the running turn opened.
 	asks []ask
 }
@@ -113,7 +115,7 @@ type pumpState struct {
 // newPumpState returns the state of a pump that starts at the head of the log
 // that snap describes.
 func newPumpState(snap protocol.Session) *pumpState {
-	return &pumpState{sent: map[chunkKey]string{}, diffs: map[string][]any{}, last: seedSent(snap), compactions: map[string]int{}, owners: map[string][]*prompt{}}
+	return &pumpState{sent: map[chunkKey]string{}, diffs: map[string][]any{}, last: seedSent(snap), compactions: map[string]int{}, owners: map[string][]*prompt{}, questions: map[string]string{}}
 }
 
 func (h *held) pump(ctx context.Context, st *pumpState, after uint64) {

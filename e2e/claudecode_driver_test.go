@@ -579,7 +579,7 @@ func (d *runtimeDriver) resolveQuestion(t *testing.T, id, callID string, res res
 	if res.from != "" {
 		fields = append(fields, res.from)
 	}
-	return d.call(t, http.MethodPost, "/sessions/"+id+"/requests/"+callID, rawBody("{"+strings.Join(fields, ",")+"}"))
+	return d.call(t, http.MethodPost, "/sessions/"+id+"/requests/"+protocol.RequestIDFor(callID), rawBody("{"+strings.Join(fields, ",")+"}"))
 }
 
 // journalEvents lists the durable events of session id whose kind starts

@@ -542,6 +542,7 @@ export interface QueuedInput {
 
 export interface RequestOpened {
   request_id: string;
+  call_id?: string;
   item_id: string;
   kind: string;
   payload?: unknown;

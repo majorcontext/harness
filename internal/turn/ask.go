@@ -264,11 +264,11 @@ func answerAsks(ctx context.Context, t runner, to Sink, req *Request, record fun
 			if p.Type != protocol.LogPartToolCall || p.Name != AskTool || done[p.CallID] {
 				continue
 			}
-			res, ok := to.Resolution(p.CallID)
+			res, ok := to.Resolution(protocol.RequestIDFor(p.CallID))
 			if !ok || res.Resolution != protocol.ResolutionAnswered {
 				continue
 			}
-			args, ok := to.Asked(p.CallID)
+			args, ok := to.Asked(protocol.RequestIDFor(p.CallID))
 			if !ok {
 				args = p.Arguments
 			}

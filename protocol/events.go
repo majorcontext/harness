@@ -2,6 +2,8 @@ package protocol
 
 import (
 	"cmp"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"time"
 )
@@ -374,9 +376,22 @@ func (e TurnEnded) Detail() string { return cmp.Or(e.Error, string(e.Cause)) }
 // RequestQuestion is the kind of a request that asks the user to choose.
 const RequestQuestion = "question"
 
-// RequestOpened asks the client for an answer about an item.
+// MaxRequestIDLen is the longest request ID.
+const MaxRequestIDLen = 64
+
+// RequestIDFor returns the request ID for the tool call callID: the call ID when it is short, and otherwise a fixed-length digest of it.
+func RequestIDFor(callID string) string {
+	if len(callID) <= MaxRequestIDLen {
+		return callID
+	}
+	sum := sha256.Sum256([]byte(callID))
+	return "req_" + hex.EncodeToString(sum[:16])
+}
+
+// RequestOpened asks the client for an answer about an item. CallID is the tool call that the request holds open.
 type RequestOpened struct {
 	RequestID   string          `json:"request_id"`
+	CallID      string          `json:"call_id,omitempty"`
 	ItemID      string          `json:"item_id"`
 	RequestKind string          `json:"kind"`
 	Payload     json.RawMessage `json:"payload,omitempty"`
