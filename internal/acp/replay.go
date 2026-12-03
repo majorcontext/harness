@@ -144,8 +144,8 @@ func readAll(ctx context.Context, r harness.Reader, key string) ([]byte, error) 
 	return io.ReadAll(b.Body)
 }
 
-// seedDiffs records in st the diff of each call of r that has no result, so a
-// tool_call_update after a resume keeps the diff of its call. It reads the whole
+// seedDiffs records in st the diff and the request ID of each call of r that has no result, so a
+// tool_call_update after a resume keeps the diff of its call and a dismissal names it. It reads the whole
 // conversation and sends nothing.
 func (h *held) seedDiffs(ctx context.Context, r harness.Reader, st *pumpState) error {
 	return walk(ctx, r, func(_ protocol.MessagePage, _ bool, msgs []protocol.Message) error {
@@ -156,8 +156,12 @@ func (h *held) seedDiffs(ctx context.Context, r harness.Reader, st *pumpState) e
 					if body := describeCall(part, h.cwd); len(body.Content) > 0 {
 						st.diffs[part.CallID] = body.Content
 					}
+					if id := protocol.RequestIDFor(part.CallID); id != part.CallID {
+						st.questions[id] = part.CallID
+					}
 				case protocol.LogPartToolResult:
 					delete(st.diffs, part.CallID)
+					delete(st.questions, protocol.RequestIDFor(part.CallID))
 				}
 			}
 		}
