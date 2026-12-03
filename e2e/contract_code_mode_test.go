@@ -300,12 +300,12 @@ func TestContractCodeModeEnforcement(t *testing.T) {
 				}}}},
 				{Name: "child", Match: func(r harnesstest.Request) bool {
 					return harnesstest.LastUserText("child work")(r) && strings.Contains(strings.Join(flat(r.Messages), "\n"), modeCode)
-				}, Reply: harnesstest.Reply{Text: "child done"}},
+				}, Reply: harnesstest.Reply{Text: "child done", Block: true}},
 				{Name: "ack", Match: harnesstest.LastToolResult("task"), Reply: harnesstest.Reply{Text: "waiting"}},
 				{Name: "parent", Match: harnesstest.LastUserText("child done"), Reply: harnesstest.Reply{Text: "parent done"}},
 			},
 			actions: []action{
-				createCode{as: "a"}, submit{as: "a", text: "delegate"}, awaitRequests{n: 4}, waitIdle{as: "a"},
+				createCode{as: "a"}, submit{as: "a", text: "delegate"}, awaitRequests{n: 3}, release{step: "child"}, awaitRequests{n: 4}, waitIdle{as: "a"},
 				bindChild{as: "kid", parent: "a", record: true}, getSession{as: "kid"},
 			},
 		},
