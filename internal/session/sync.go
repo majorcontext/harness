@@ -143,39 +143,39 @@ func base64Len(n int) int { return (n+2)/3*4 + jsonOverhead }
 
 // CatchUp delivers the whole log of a stored session to sy, in pages from seq
 // 1; each acknowledgement moves the next page to the head that sy reports. It
-// appends nothing. It returns nil once sy holds every
+// appends nothing. It returns the head that it delivered, and a nil error once sy holds every
 // record, ErrStaleEpoch, ErrConflict, or ErrRejected when sy rejects a batch for good, and
 // ctx.Err() when ctx ends first. Any other delivery error is resent with
 // backoff.
-func CatchUp(ctx context.Context, st Storage, sy Sync, epoch uint64, id string) error {
+func CatchUp(ctx context.Context, st Storage, sy Sync, epoch uint64, id string) (uint64, error) {
 	head, err := st.Head(ctx)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	next, wait := uint64(1), minBackoff
 	for next <= head {
 		b, err := batch(ctx, st, epoch, id, next, head)
 		if err != nil {
-			return err
+			return 0, err
 		}
 		ack, err := sy.Deliver(ctx, *b)
 		switch {
 		case errors.Is(err, ErrStaleEpoch), final(err):
-			return err
+			return 0, err
 		case err != nil:
 			t := time.NewTimer(wait)
 			select {
 			case <-t.C:
 			case <-ctx.Done():
 				t.Stop()
-				return ctx.Err()
+				return 0, ctx.Err()
 			}
 			wait = min(wait*2, maxBackoff)
 			continue
 		}
 		next, wait = ack.Head+1, minBackoff
 	}
-	return nil
+	return head, nil
 }
 
 // recordBlobs reads each blob that r points to. A state chunk never changes. A
