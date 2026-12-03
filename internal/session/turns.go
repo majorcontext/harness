@@ -503,7 +503,7 @@ func (a *Actor) closeOpen(turnID, text string, keep bool) []protocol.Payload {
 	}
 	asked := map[string]bool{}
 	for _, r := range a.state.Requests() {
-		asked[r.RequestID] = true
+		asked[r.CallID] = true
 	}
 	for _, c := range a.state.OpenToolCalls() {
 		if asked[c.CallID] {

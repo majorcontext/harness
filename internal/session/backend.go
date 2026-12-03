@@ -133,7 +133,7 @@ func (t *turnRun) Ask(callID, kind string, payload json.RawMessage) error {
 		if i < 0 {
 			return fmt.Errorf("session: tool call %s is not open", callID)
 		}
-		return a.append(protocol.RequestOpened{RequestID: callID, ItemID: a.state.OpenToolCalls()[i].ItemID, RequestKind: kind, Payload: payload})
+		return a.append(protocol.RequestOpened{RequestID: protocol.RequestIDFor(callID), CallID: callID, ItemID: a.state.OpenToolCalls()[i].ItemID, RequestKind: kind, Payload: payload})
 	})
 }
 

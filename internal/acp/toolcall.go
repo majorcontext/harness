@@ -163,6 +163,9 @@ func (h *held) toolCall(msg protocol.LogMessage, st *pumpState) error {
 			if len(body.Content) > 0 {
 				st.diffs[part.CallID] = body.Content
 			}
+			if id := protocol.RequestIDFor(part.CallID); id != part.CallID {
+				st.questions[id] = part.CallID
+			}
 		case protocol.LogPartWebSearch:
 			body = describeSearch(part)
 		default:
@@ -186,6 +189,7 @@ func (h *held) toolResult(ctx context.Context, msg protocol.LogMessage, st *pump
 		body := toolUpdateBody{Kind: "tool_call_update", ID: part.CallID, Status: "completed", RawOutput: part.Text}
 		diff := st.diffs[part.CallID]
 		delete(st.diffs, part.CallID)
+		delete(st.questions, protocol.RequestIDFor(part.CallID))
 		switch {
 		case part.IsError:
 			body.Status = "failed"

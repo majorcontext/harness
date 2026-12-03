@@ -1897,6 +1897,9 @@
           "request_id": {
             "type": "string"
           },
+          "call_id": {
+            "type": "string"
+          },
           "item_id": {
             "type": "string"
           },

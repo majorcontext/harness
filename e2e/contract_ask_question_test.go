@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/majorcontext/harness/harnesstest"
+	"github.com/majorcontext/harness/protocol"
 )
 
 // askLane is the driver of a host over the default model API model, with the
@@ -86,6 +87,38 @@ func askSteps() []harnesstest.Step {
 	}
 }
 
+var longCallRows = map[string]runtimeRow{
+	"model_api_question_on_a_call_with_a_long_id_opens_a_short_request_that_the_answer_resumes": sameAsServe(),
+}
+
+var longCallID = "call_16644561446423441874_ts_" + strings.Repeat("QUJD", 2560)
+
+func longCallAskSteps() []harnesstest.Step {
+	steps := askSteps()
+	steps[0].Reply.ToolCalls[0].ID = longCallID
+	return steps
+}
+
+// expectShortRequest checks that every request.opened record of the session has a request ID of at most protocol.MaxRequestIDLen bytes.
+type expectShortRequest struct{ as string }
+
+func (a expectShortRequest) run(t *testing.T, r *run) {
+	t.Helper()
+	opened := 0
+	for _, ev := range laneOf(t, r).(*runtimeDriver).events(t, r.id(t, a.as)) {
+		if ev.Kind != protocol.KindRequestOpened {
+			continue
+		}
+		opened++
+		if n := len(decodeEvent[protocol.RequestOpened](t, ev).RequestID); n == 0 || n > protocol.MaxRequestIDLen {
+			t.Fatalf("request_id has %d bytes, want 1 to %d", n, protocol.MaxRequestIDLen)
+		}
+	}
+	if opened == 0 {
+		t.Fatalf("session %s opened no request", a.as)
+	}
+}
+
 // boxFrom names a resolution from another box.
 const boxFrom = `"source":"box","source_id":"box:box_b","source_label":"builder (box of ann)"`
 
@@ -98,6 +131,13 @@ func TestContractModelAPIQuestions(t *testing.T) {
 			driver:  askLane(true),
 			model:   askSteps(),
 			actions: withActions(asked, answerQuestion{as: "a", callID: "toolu_ask", answers: answers}, waitIdle{as: "a"}, getSession{as: "a"}),
+		},
+		{
+			name:   "model_api_question_on_a_call_with_a_long_id_opens_a_short_request_that_the_answer_resumes",
+			driver: askLane(true),
+			model:  longCallAskSteps(),
+			actions: withActions(asked, expectShortRequest{as: "a"},
+				answerQuestion{as: "a", callID: longCallID, answers: answers}, waitIdle{as: "a"}, getSession{as: "a"}),
 		},
 		{
 			name:    "model_api_question_dismissed_by_resolve",

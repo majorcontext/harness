@@ -1,6 +1,7 @@
 package acp
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -15,6 +16,7 @@ import (
 // ask is a question that the pump saw open and did not send to the client yet.
 type ask struct {
 	requestID string
+	callID    string
 	form      questionForm
 }
 
@@ -166,12 +168,13 @@ func (h *held) opened(e protocol.Event, st *pumpState) {
 	if !ok || req.RequestKind != protocol.RequestQuestion {
 		return
 	}
+	st.questions[req.RequestID] = cmp.Or(req.CallID, req.RequestID)
 	form, ok := formOf(req.Payload)
 	if !ok {
 		h.log.Warn("acp: question with no form", "session", h.id, "request", req.RequestID)
 		return
 	}
-	st.asks = append(st.asks, ask{requestID: req.RequestID, form: form})
+	st.asks = append(st.asks, ask{requestID: req.RequestID, callID: cmp.Or(req.CallID, req.RequestID), form: form})
 }
 
 // resolved ends what the client still owes for a request that the log resolved: it cancels the elicitation that has no answer, and it fails the tool call of a dismissed question.
@@ -195,7 +198,7 @@ func (h *held) resolved(e protocol.Event, st *pumpState) error {
 	if res.Resolution != protocol.ResolutionDismissed {
 		return nil
 	}
-	return h.send("session/update", map[string]any{"sessionId": h.id, "update": toolUpdateBody{Kind: "tool_call_update", ID: res.RequestID,
+	return h.send("session/update", map[string]any{"sessionId": h.id, "update": toolUpdateBody{Kind: "tool_call_update", ID: cmp.Or(st.questions[res.RequestID], res.RequestID),
 		Status: "failed", RawOutput: protocol.DismissalText(res.SourceLabel), Content: []any{textItem(protocol.DismissalText(res.SourceLabel))}}})
 }
 
@@ -221,7 +224,7 @@ func (h *held) elicitAsks(ctx context.Context, e protocol.Event, st *pumpState) 
 		return
 	}
 	for _, a := range asks {
-		params := map[string]any{"mode": "form", "sessionId": h.id, "toolCallId": a.requestID, "message": a.form.message, "requestedSchema": a.form.schema}
+		params := map[string]any{"mode": "form", "sessionId": h.id, "toolCallId": a.callID, "message": a.form.message, "requestedSchema": a.form.schema}
 		pending, err := h.elicit("elicitation/create", params)
 		if err != nil {
 			h.log.Info("acp: elicitation not sent", "session", h.id, "request", a.requestID, "error", err.Error())
