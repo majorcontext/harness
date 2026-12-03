@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/majorcontext/harness/internal/testhook"
 	"slices"
 	"strings"
 	"time"
@@ -663,6 +664,9 @@ func (a *Actor) beginRelease(reply func(struct{}, error)) {
 		return
 	}
 	a.run.handoff(turn.ErrHandoff)
+	if f := testhook.HandoffBegun.Load(); f != nil {
+		(*f)(a.cfg.ID)
+	}
 }
 
 // End withdraws queued inputs, cancels the run, and releases ownership.
