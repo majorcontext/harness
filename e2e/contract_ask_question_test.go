@@ -3,10 +3,13 @@ package e2e
 import (
 	"encoding/json"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/majorcontext/harness/harnesstest"
+	"github.com/majorcontext/harness/internal/testhook"
 	"github.com/majorcontext/harness/protocol"
 )
 
@@ -414,14 +417,29 @@ func TestContractModelAPIQuestionStops(t *testing.T) {
 			driver: askLane(true),
 			model: []harnesstest.Step{
 				{Name: "calls", Match: harnesstest.LastUserText("pick a db"), Reply: harnesstest.Reply{ToolCalls: []harnesstest.ToolCall{
-					{ID: "toolu_slow", Name: "bash", Input: map[string]any{"command": "touch tool-running; sleep 1"}},
+					{ID: "toolu_slow", Name: "bash", Input: map[string]any{"command": "touch tool-running; while [ ! -e release ]; do sleep 0.02; done"}},
 					askCall("toolu_ask", "Which?"),
 				}}},
 				rest,
 			},
-			actions: []action{create{as: "a"}, submit{as: "a", text: "pick a db"}, awaitFile{path: "tool-running"}, awaitCall{as: "a", callID: "toolu_ask"}, restart{}, waitIdle{as: "a"}, getSession{as: "a"}},
+			actions: []action{create{as: "a"}, releaseOnHandoff{as: "a", path: "release"}, submit{as: "a", text: "pick a db"}, awaitFile{path: "tool-running"}, awaitCall{as: "a", callID: "toolu_ask"}, restart{}, waitIdle{as: "a"}, getSession{as: "a"}},
 		},
 	})
+}
+
+// releaseOnHandoff creates the file path in the workdir once a release of session as asks its running turn to hand off.
+type releaseOnHandoff struct{ as, path string }
+
+func (a releaseOnHandoff) run(t *testing.T, r *run) {
+	t.Helper()
+	id, file := r.id(t, a.as), filepath.Join(r.drv.Workdir(), a.path)
+	hook := func(session string) {
+		if session == id {
+			_ = os.WriteFile(file, nil, 0o600)
+		}
+	}
+	testhook.HandoffBegun.Store(&hook)
+	t.Cleanup(func() { testhook.HandoffBegun.Store(nil) })
 }
 
 // claudeAskDescription records the description of ask_user_question that the
