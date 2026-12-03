@@ -714,7 +714,7 @@ var runtimeRows = withRows(stepBoundaryRows, promptStreamAdmissionRows, promptSt
 	"model_api_question_with_preview_metadata_answers_and_annotations_opens_a_request":           sameAsServe(),
 	"model_api_interrupt_during_the_before_hook_of_a_question_opens_no_request":                  sameAsServe(),
 	"model_api_goal_set_during_a_model_call_refuses_the_question":                                sameAsServe(),
-	"model_api_handoff_while_a_sibling_tool_runs_opens_no_request":                               sameAsServe(),
+	"model_api_handoff_while_a_sibling_tool_runs_opens_no_request":                               runtimeOnly("handoff-begun-seam"),
 	"model_api_question_parks_then_answer_resumes":                                               sameAsServe(),
 	"model_api_question_dismissed_by_resolve":                                                    sameAsServe(),
 	"model_api_question_dismissed_by_next_prompt":                                                sameAsServe(),

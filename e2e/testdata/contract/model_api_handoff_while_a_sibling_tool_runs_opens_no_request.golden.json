@@ -75,7 +75,7 @@
               "kind": "tool_use",
               "tool_name": "bash",
               "tool_input": {
-                "command": "touch tool-running; sleep 1"
+                "command": "touch tool-running; while [ ! -e release ]; do sleep 0.02; done"
               },
               "tool_use_id": "toolu#1"
             },
@@ -147,7 +147,7 @@
             "call_id": "toolu#1",
             "name": "bash",
             "arguments": {
-              "command": "touch tool-running; sleep 1"
+              "command": "touch tool-running; while [ ! -e release ]; do sleep 0.02; done"
             }
           },
           {

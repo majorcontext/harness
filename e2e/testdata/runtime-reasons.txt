@@ -19,3 +19,4 @@ web-loopback-seam The serve binary refuses loopback, as the guard of web_fetch m
 web-proxy-seam The serve binary has no resolver seam and refuses loopback; only the runtime host, whose Options.WebTest names the hosts, the proxy, and the roots of the row, reaches the local proxy and server of the row.
 embedded-retry-policy Only the runtime host exposes Options.DisableRetryAfterOutput; serve keeps the default retry policy.
 embedded-subscriber-held Only the runtime host exposes the Go event iterator, so the row holds its consumer before production to force ephemeral overflow without HTTP buffering.
+handoff-begun-seam The serve binary has no seam that tells the row when a release has asked the running turn to hand off; only the runtime host, whose process holds testhook.HandoffBegun, releases the sibling tool after the handoff begins.
