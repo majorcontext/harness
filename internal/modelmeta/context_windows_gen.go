@@ -118,6 +118,7 @@ var bifrostFireworksContextWindows = map[string]int{
 	"glm-5p3-fast":                       1048572,
 	"glm-5p3-flash":                      1048573,
 	"glm-5p3-flash-flex":                 1048573,
+	"glm-5p3-flash-us":                   1048573,
 	"glm-5p3-flex":                       1048573,
 	"glm-5p3-spot":                       1048573,
 	"glm-5p3-us":                         1048573,
