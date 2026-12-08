@@ -5,9 +5,9 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/internal/server"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/internal/server"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // Handler returns the HTTP API of r. It maps only the exported methods of

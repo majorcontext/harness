@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/harness/internal/modelref"
+	"go.majorcontext.com/harness/internal/modelref"
 )
 
 // Role identifies the author of a Message.

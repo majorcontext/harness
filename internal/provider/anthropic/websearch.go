@@ -4,8 +4,8 @@ import (
 	"bytes"
 	"encoding/json"
 
-	"github.com/majorcontext/harness/internal/message"
-	"github.com/majorcontext/harness/internal/prompt"
+	"go.majorcontext.com/harness/internal/message"
+	"go.majorcontext.com/harness/internal/prompt"
 )
 
 const (

@@ -4,8 +4,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
-	treeseam "github.com/majorcontext/harness/internal/tree"
+	"go.majorcontext.com/harness/harnesstest"
+	treeseam "go.majorcontext.com/harness/internal/tree"
 )
 
 // childGate stops one step of the report and send of one child. Settling holds

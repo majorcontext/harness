@@ -9,12 +9,12 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/majorcontext/harness/internal/admit"
-	"github.com/majorcontext/harness/internal/command"
-	"github.com/majorcontext/harness/internal/modelref"
-	"github.com/majorcontext/harness/internal/process"
-	"github.com/majorcontext/harness/internal/session"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/admit"
+	"go.majorcontext.com/harness/internal/command"
+	"go.majorcontext.com/harness/internal/modelref"
+	"go.majorcontext.com/harness/internal/process"
+	"go.majorcontext.com/harness/internal/session"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // op runs the operation of a control command.

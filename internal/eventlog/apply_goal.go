@@ -3,7 +3,7 @@ package eventlog
 import (
 	"slices"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 var goalFrom = map[protocol.GoalState][]protocol.GoalState{

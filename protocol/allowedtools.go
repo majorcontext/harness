@@ -3,7 +3,7 @@ package protocol
 import (
 	"strings"
 
-	"github.com/majorcontext/harness/config"
+	"go.majorcontext.com/harness/config"
 )
 
 // ServerPattern returns the server of an allowed-tools entry of the form mcp__<server>__*.

@@ -6,8 +6,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/harnesstest"
+	"go.majorcontext.com/harness/protocol"
 )
 
 type toolBlockStream struct {

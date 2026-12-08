@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 var onePixelPDF = base64.StdEncoding.EncodeToString([]byte("%PDF-1.4\n%%EOF\n"))

@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 type createSystem struct {

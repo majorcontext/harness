@@ -6,9 +6,9 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/majorcontext/harness/internal/prompt"
-	"github.com/majorcontext/harness/internal/turn"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/prompt"
+	"go.majorcontext.com/harness/internal/turn"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // skillsKind is the notice kind of the embedded skill update. A pin keeps the text in place, so the next request of

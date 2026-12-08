@@ -3,7 +3,7 @@ package claudecode
 import (
 	"context"
 
-	"github.com/majorcontext/harness/internal/claudeauth"
+	"go.majorcontext.com/harness/internal/claudeauth"
 )
 
 // checkLogin turns the failure of a turn into claudeauth.LoginRequiredError when the CLI reports that it is not logged in.

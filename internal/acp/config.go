@@ -8,7 +8,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 const (

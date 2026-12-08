@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 // acpFrame is one line of the wire. dir is "client" for a line the test wrote

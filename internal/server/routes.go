@@ -3,8 +3,8 @@ package server
 import (
 	"net/http"
 
-	"github.com/majorcontext/harness/internal/command"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/command"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // Route is one route of the HTTP API. Request and Response hold a zero value

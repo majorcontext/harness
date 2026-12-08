@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 func TestRevTextRoundTripsAndRefusesBadText(t *testing.T) {

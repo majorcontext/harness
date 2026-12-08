@@ -11,9 +11,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/majorcontext/harness/internal/eventlog"
-	"github.com/majorcontext/harness/internal/session"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/eventlog"
+	"go.majorcontext.com/harness/internal/session"
+	"go.majorcontext.com/harness/protocol"
 )
 
 const (

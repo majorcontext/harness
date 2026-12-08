@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 // runtimeWorkdir is a symlink-resolved temp dir, so a path that the model

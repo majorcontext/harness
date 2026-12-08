@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 const goldenPath = "testdata/envelopes.golden"

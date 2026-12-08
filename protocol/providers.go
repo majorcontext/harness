@@ -1,6 +1,6 @@
 package protocol
 
-import "github.com/majorcontext/harness/config"
+import "go.majorcontext.com/harness/config"
 
 // ProviderSet is the body of PUT /providers: the whole map of configured provider entries. A missing providers is invalid.
 type ProviderSet struct {

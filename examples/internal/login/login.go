@@ -6,7 +6,7 @@ import (
 	"os/exec"
 	"path/filepath"
 
-	"github.com/majorcontext/harness/config"
+	"go.majorcontext.com/harness/config"
 )
 
 // Config sets the subscription default and the login file of "harness login

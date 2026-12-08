@@ -17,7 +17,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/majorcontext/harness/plugin"
+	"go.majorcontext.com/harness/plugin"
 )
 
 // Plugin is the guardrail plugin. DenyOnFailure makes the host deny a call

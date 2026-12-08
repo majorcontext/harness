@@ -14,7 +14,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/majorcontext/harness/internal/modelref"
+	"go.majorcontext.com/harness/internal/modelref"
 )
 
 // ContextWindow reports ref's advertised context window in tokens. It returns

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/harnesstest"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // expectInputModes checks the mode text that each user line of the CLI carried, in order across spawns: "code", "normal",

@@ -7,10 +7,10 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/internal/listing"
-	"github.com/majorcontext/harness/internal/server"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/internal/listing"
+	"go.majorcontext.com/harness/internal/server"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // ReadOptions configures ReadHandler.

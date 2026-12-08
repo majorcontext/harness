@@ -1,6 +1,6 @@
 package protocol
 
-import "github.com/majorcontext/harness/config"
+import "go.majorcontext.com/harness/config"
 
 // PluginSet is the body of PUT /plugins: the whole set of config plugins. A missing plugins is invalid.
 type PluginSet struct {

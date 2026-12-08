@@ -6,7 +6,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // liveFeed is what the event stream of a session carried from its start to

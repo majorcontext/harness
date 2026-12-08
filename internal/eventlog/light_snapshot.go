@@ -3,7 +3,7 @@ package eventlog
 import (
 	"time"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 type checkpointState struct {

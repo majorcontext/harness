@@ -3,7 +3,7 @@ package turn
 import (
 	"context"
 
-	"github.com/majorcontext/harness/internal/tracing"
+	"go.majorcontext.com/harness/internal/tracing"
 )
 
 // Warmer is an optional Backend capability. Warm prepares the transport for

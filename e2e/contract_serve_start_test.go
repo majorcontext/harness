@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
-	"github.com/majorcontext/harness/internal/testpoll"
-	"github.com/majorcontext/harness/store"
+	"go.majorcontext.com/harness/harnesstest"
+	"go.majorcontext.com/harness/internal/testpoll"
+	"go.majorcontext.com/harness/store"
 )
 
 // awaitStartWork waits until serve has finished what a start owes: the line

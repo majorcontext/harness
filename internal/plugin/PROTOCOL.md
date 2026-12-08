@@ -2,7 +2,7 @@
 
 Plugins are separate processes speaking **JSON-RPC 2.0 over stdio, one
 message per line** (NDJSON). Any language works. The TypeScript SDK and the Go package
-`github.com/majorcontext/harness/plugin` implement it. Log to stderr — stdout belongs to the protocol.
+`go.majorcontext.com/harness/plugin` implement it. Log to stderr — stdout belongs to the protocol.
 
 The channel is **bidirectional**: the harness sends hook dispatches and tool
 executions; the plugin sends client API calls back — including while one of
@@ -262,7 +262,7 @@ shape, so `ProtocolVersion` stays 1.
 Tool outputs and generate results use the canonical `message.Parts` encoding:
 a JSON array of objects, each with a `"type"` discriminator (`text`, `blob`,
 `tool_call`, `tool_result`, `reasoning`). See package
-`github.com/majorcontext/harness/internal/message`.
+`go.majorcontext.com/harness/internal/message`.
 
 A `tool/execute` output holds `text` and `blob` parts. The text parts, joined
 by a newline, are the result text. A `blob` part with `data` is a result blob

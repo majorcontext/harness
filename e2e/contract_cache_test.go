@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 // cacheControl matches the marker that a request puts on its newest block. It is the last field of a block.

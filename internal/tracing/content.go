@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/majorcontext/harness/internal/toolresult"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/toolresult"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // DetailsEvent is the name of the span event that holds the content of a model call.

@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness/internal/message"
-	"github.com/majorcontext/harness/internal/modelref"
-	"github.com/majorcontext/harness/plugin"
+	"go.majorcontext.com/harness/internal/message"
+	"go.majorcontext.com/harness/internal/modelref"
+	"go.majorcontext.com/harness/plugin"
 )
 
 func sampleMessage(t *testing.T) message.Message {

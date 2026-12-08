@@ -5,8 +5,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/majorcontext/harness/internal/storecheck"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/storecheck"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // Create creates a session and runs it. An empty model is Config.Model, or

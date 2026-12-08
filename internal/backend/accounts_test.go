@@ -8,10 +8,10 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/modelmeta"
-	"github.com/majorcontext/harness/internal/turn"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/modelmeta"
+	"go.majorcontext.com/harness/internal/turn"
+	"go.majorcontext.com/harness/protocol"
 )
 
 type fakeAccountBackend struct {

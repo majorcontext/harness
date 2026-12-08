@@ -18,10 +18,10 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/majorcontext/harness/internal/mcp"
-	"github.com/majorcontext/harness/internal/skill"
-	"github.com/majorcontext/harness/internal/turn"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/mcp"
+	"go.majorcontext.com/harness/internal/skill"
+	"go.majorcontext.com/harness/internal/turn"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // The per-skill limits of the Skills extension.

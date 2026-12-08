@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/majorcontext/harness/internal/modelref"
+	"go.majorcontext.com/harness/internal/modelref"
 )
 
 // FuzzUnmarshalMessage fuzzes json.Unmarshal into a Message with arbitrary

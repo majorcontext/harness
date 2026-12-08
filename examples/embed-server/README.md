@@ -2,7 +2,7 @@
 
 A reference server for a page that runs the harness WebAssembly module with `auth: "injected"`. The module holds no model credential. This server holds the ChatGPT login of each user and adds it to the model requests. The design is `docs/design/proxy-auth.md`, section 8.
 
-It is its own Go module. It imports `github.com/majorcontext/gatekeeper/proxy`, so the harness module and its `go build ./...` take no gatekeeper dependency.
+It is its own Go module. It imports `go.majorcontext.com/gatekeeper/proxy`, so the harness module and its `go build ./...` take no gatekeeper dependency.
 
 ## Run
 

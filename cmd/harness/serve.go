@@ -19,10 +19,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/httpapi"
-	"github.com/majorcontext/harness/protocol"
-	"github.com/majorcontext/harness/store"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/httpapi"
+	"go.majorcontext.com/harness/protocol"
+	"go.majorcontext.com/harness/store"
 )
 
 // serveBudget bounds Runtime.Close and the HTTP shutdown together.

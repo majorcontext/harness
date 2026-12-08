@@ -5,8 +5,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/provider"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/provider"
 )
 
 // RouteAccounts sets the routing of the accounts of the vendor of the entry: a turn whose session selects an account

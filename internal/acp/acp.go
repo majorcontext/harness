@@ -13,9 +13,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/internal/acp/rpc"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/internal/acp/rpc"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // shutdownBudget bounds the release of the sessions and the close of the

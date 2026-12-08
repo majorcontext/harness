@@ -12,10 +12,10 @@ import (
 	"testing"
 	"testing/synctest"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/httpapi"
-	"github.com/majorcontext/harness/protocol"
-	"github.com/majorcontext/harness/store"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/httpapi"
+	"go.majorcontext.com/harness/protocol"
+	"go.majorcontext.com/harness/store"
 )
 
 // killable is an Owner whose one grant ends when the test closes lost.

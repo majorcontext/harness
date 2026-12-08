@@ -9,7 +9,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // ErrIllegal reports an event that breaks a state machine or a log invariant.

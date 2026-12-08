@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 func TestContractRuntimeStartsAToolCallBeforeTheModelStreamEnds(t *testing.T) {

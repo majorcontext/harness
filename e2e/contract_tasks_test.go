@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 const readerProfile = "---\nname: reader\ndescription: Reads.\ntools: ls\nmodel: anthropic/claude-haiku-4-5\n---\n\nOnly read files.\n"

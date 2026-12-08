@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 // expectToolsStable checks that the tools array of every model request equals that of the first.

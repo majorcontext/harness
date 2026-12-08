@@ -3,7 +3,7 @@ package turn
 import (
 	"slices"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // CodeTool is the name of the code tool.

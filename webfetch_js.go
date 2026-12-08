@@ -2,7 +2,7 @@
 
 package harness
 
-import "github.com/majorcontext/harness/internal/turn"
+import "go.majorcontext.com/harness/internal/turn"
 
 // webOptions is empty on js: the module links no web_fetch.
 type webOptions struct{}

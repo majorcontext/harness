@@ -8,10 +8,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/majorcontext/harness/internal/admit"
-	"github.com/majorcontext/harness/internal/provider"
-	"github.com/majorcontext/harness/internal/turn"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/admit"
+	"go.majorcontext.com/harness/internal/provider"
+	"go.majorcontext.com/harness/internal/turn"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // envelope is one stream-json frame of the Claude Code CLI.

@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
-	"github.com/majorcontext/harness/internal/mcp"
+	"go.majorcontext.com/harness/harnesstest"
+	"go.majorcontext.com/harness/internal/mcp"
 )
 
 // codexScenario runs against the scripted Responses server, with the model

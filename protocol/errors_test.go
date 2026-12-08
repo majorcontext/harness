@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 func TestReasonDropsTheInvalidRequestSentinels(t *testing.T) {

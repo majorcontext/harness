@@ -17,9 +17,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/majorcontext/harness/internal/mcp"
-	"github.com/majorcontext/harness/internal/turn"
-	"github.com/majorcontext/harness/internal/wirescrub"
+	"go.majorcontext.com/harness/internal/mcp"
+	"go.majorcontext.com/harness/internal/turn"
+	"go.majorcontext.com/harness/internal/wirescrub"
 )
 
 // cliArgs are the flags that the claudecode backend passes for a run whose

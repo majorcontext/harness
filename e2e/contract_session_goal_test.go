@@ -3,7 +3,7 @@ package e2e
 import (
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 func TestContractSessionGoals(t *testing.T) {

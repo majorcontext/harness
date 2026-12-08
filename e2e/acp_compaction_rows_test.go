@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 // acpCompactionSteps folds the first turn with /compact, then runs check. With load set it closes and loads the session before check, so the replay holds the summary.

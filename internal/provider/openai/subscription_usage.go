@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/majorcontext/harness/internal/message"
+	"go.majorcontext.com/harness/internal/message"
 )
 
 // CodexFamily is the conventional internal/provider/openai Client.Family value for a

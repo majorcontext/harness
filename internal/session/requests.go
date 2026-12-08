@@ -6,7 +6,7 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // ErrRequestNotPending reports a request that is not open.

@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness/internal/testpoll"
+	"go.majorcontext.com/harness/internal/testpoll"
 )
 
 // TestServeNonLoopbackNoTokenFailsClosed proves resolveUnauthenticated's

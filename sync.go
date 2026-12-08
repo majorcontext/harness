@@ -3,8 +3,8 @@ package harness
 import (
 	"context"
 
-	"github.com/majorcontext/harness/internal/session"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/session"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // ErrStaleEpoch reports a SyncBatch whose epoch is older than the receiver's.

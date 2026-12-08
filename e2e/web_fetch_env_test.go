@@ -12,8 +12,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/majorcontext/harness/internal/tool/webfetch"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/tool/webfetch"
+	"go.majorcontext.com/harness/protocol"
 )
 
 const webEnvChildURL = "HARNESS_E2E_WEB_ENV_URL"

@@ -5,10 +5,10 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/command"
-	"github.com/majorcontext/harness/internal/modelref"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/command"
+	"go.majorcontext.com/harness/internal/modelref"
 )
 
 const claudeCodeProvider = "claude-code"

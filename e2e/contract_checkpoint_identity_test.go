@@ -6,7 +6,7 @@ import (
 	"runtime/debug"
 	"testing"
 
-	"github.com/majorcontext/harness"
+	"go.majorcontext.com/harness"
 )
 
 func testCleanVCS() bool {

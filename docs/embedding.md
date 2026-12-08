@@ -4,7 +4,7 @@ The runtime is a Go package. The CLI and the HTTP server are clients of it.
 Add it to your module:
 
 ```bash
-go get github.com/majorcontext/harness@latest
+go get go.majorcontext.com/harness@latest
 ```
 
 ## Run a prompt
@@ -23,10 +23,10 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/protocol"
-	"github.com/majorcontext/harness/store"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/protocol"
+	"go.majorcontext.com/harness/store"
 )
 
 func main() {
@@ -425,7 +425,7 @@ log.Fatal(http.ListenAndServe("localhost:4096", httpapi.Handler(rt)))
 
 The handler has no authentication. Add your own before you expose it.
 
-See the [API reference](https://pkg.go.dev/github.com/majorcontext/harness) for
+See the [API reference](https://pkg.go.dev/go.majorcontext.com/harness) for
 everything else.
 
 ## Embed in JavaScript

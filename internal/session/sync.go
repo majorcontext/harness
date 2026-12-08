@@ -8,8 +8,8 @@ import (
 	"io/fs"
 	"time"
 
-	"github.com/majorcontext/harness/internal/eventlog"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/eventlog"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // ErrStaleEpoch reports a SyncBatch whose epoch is older than the receiver's.

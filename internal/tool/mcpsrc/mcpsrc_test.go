@@ -12,12 +12,12 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/harnesstest"
-	"github.com/majorcontext/harness/internal/mcp"
-	"github.com/majorcontext/harness/internal/tool/mcpsrc"
-	"github.com/majorcontext/harness/internal/turn"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/harnesstest"
+	"go.majorcontext.com/harness/internal/mcp"
+	"go.majorcontext.com/harness/internal/tool/mcpsrc"
+	"go.majorcontext.com/harness/internal/turn"
+	"go.majorcontext.com/harness/protocol"
 )
 
 var bg = context.Background()

@@ -7,7 +7,7 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/majorcontext/harness/internal/storecheck"
+	"go.majorcontext.com/harness/internal/storecheck"
 )
 
 type entry struct {

@@ -1,6 +1,6 @@
 package turn
 
-import "github.com/majorcontext/harness/protocol"
+import "go.majorcontext.com/harness/protocol"
 
 func replayStopContext(req Request) StopContext {
 	sc := StopContext{SessionID: req.SessionID, TurnID: req.TurnID}

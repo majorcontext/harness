@@ -22,7 +22,7 @@ func (a checkpointDependencyVersioned) run(t *testing.T, r *run) {
 	}
 	dir := t.TempDir()
 	proxy := filepath.Join(dir, "proxy")
-	for _, module := range []string{"github.com/majorcontext/harness", "example.com/checkpoint-fork"} {
+	for _, module := range []string{"go.majorcontext.com/harness", "example.com/checkpoint-fork"} {
 		for _, version := range []string{"v0.0.1", "v0.0.2"} {
 			writeCheckpointModule(t, root, proxy, module, version)
 		}
@@ -43,7 +43,7 @@ func (a checkpointDependencyVersioned) run(t *testing.T, r *run) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	base := strings.Replace(string(mod), "module github.com/majorcontext/harness", "module example.com/embedder", 1)
+	base := strings.Replace(string(mod), "module go.majorcontext.com/harness", "module example.com/embedder", 1)
 	writeCheckpointFile(t, filepath.Join(dir, "main.go"), []byte(checkpointVersionedProbe))
 	writeCheckpointFile(t, filepath.Join(dir, "go.sum"), sum)
 	checkpoint := filepath.Join(dir, "checkpoint.json")
@@ -55,9 +55,9 @@ func (a checkpointDependencyVersioned) run(t *testing.T, r *run) {
 		{"v0.0.2", "", "invalidate"},
 	}
 	for i, b := range builds {
-		content := base + "\nrequire github.com/majorcontext/harness " + b.version + "\n"
+		content := base + "\nrequire go.majorcontext.com/harness " + b.version + "\n"
 		if b.replacement != "" {
-			content += "replace github.com/majorcontext/harness => " + b.replacement + "\n"
+			content += "replace go.majorcontext.com/harness => " + b.replacement + "\n"
 		}
 		writeCheckpointFile(t, filepath.Join(dir, "go.mod"), []byte(content))
 		binary := filepath.Join(dir, fmt.Sprintf("probe-%d", i))
@@ -94,7 +94,7 @@ func writeCheckpointModule(t *testing.T, root, proxy, module, version string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	mod = []byte(strings.Replace(string(mod), "module github.com/majorcontext/harness", "module "+module, 1))
+	mod = []byte(strings.Replace(string(mod), "module go.majorcontext.com/harness", "module "+module, 1))
 	base := filepath.Join(proxy, module, "@v", version)
 	writeCheckpointFile(t, base+".mod", mod)
 	writeCheckpointFile(t, base+".info", []byte(fmt.Sprintf(`{"Version":%q,"Time":"2020-01-01T00:00:00Z"}`, version)))
@@ -151,8 +151,8 @@ import (
  "encoding/json"
  "fmt"
  "os"
- "github.com/majorcontext/harness"
- "github.com/majorcontext/harness/store"
+ "go.majorcontext.com/harness"
+ "go.majorcontext.com/harness/store"
 )
 type checkpoint struct { Seq uint64; Data []byte }
 type tracked struct { harness.Store; path string; loads, saves int; fromStart bool }

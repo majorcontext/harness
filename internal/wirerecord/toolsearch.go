@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/majorcontext/harness/internal/mcp"
+	"go.majorcontext.com/harness/internal/mcp"
 )
 
 // recordClaudeCodeToolSearch records a CLI turn whose MCP server holds many

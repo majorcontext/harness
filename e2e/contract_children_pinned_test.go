@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 // busyParentSteps is the model script of a parent whose child ends while the

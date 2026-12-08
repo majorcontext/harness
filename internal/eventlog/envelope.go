@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"time"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 var (

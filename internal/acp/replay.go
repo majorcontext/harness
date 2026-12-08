@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // replayPage is the number of messages that a replay reads at once.

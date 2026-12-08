@@ -12,7 +12,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 const (

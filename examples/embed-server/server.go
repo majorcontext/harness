@@ -12,7 +12,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/majorcontext/gatekeeper/proxy"
+	"go.majorcontext.com/gatekeeper/proxy"
 )
 
 const (

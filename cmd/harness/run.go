@@ -17,10 +17,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/protocol"
-	"github.com/majorcontext/harness/store"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/protocol"
+	"go.majorcontext.com/harness/store"
 )
 
 // errGoalNotAchieved makes `harness run -goal` exit 3. Its final status is on

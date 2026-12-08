@@ -9,14 +9,14 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/backend/claudecode"
-	"github.com/majorcontext/harness/internal/codexauth"
-	"github.com/majorcontext/harness/internal/modelmeta"
-	"github.com/majorcontext/harness/internal/modelref"
-	responses "github.com/majorcontext/harness/internal/provider/openai"
-	"github.com/majorcontext/harness/internal/turn"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/backend/claudecode"
+	"go.majorcontext.com/harness/internal/codexauth"
+	"go.majorcontext.com/harness/internal/modelmeta"
+	"go.majorcontext.com/harness/internal/modelref"
+	responses "go.majorcontext.com/harness/internal/provider/openai"
+	"go.majorcontext.com/harness/internal/turn"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // snapshot is the immutable live set that a reader takes once for each decision.

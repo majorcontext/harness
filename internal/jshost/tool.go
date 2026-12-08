@@ -9,8 +9,8 @@ import (
 	"fmt"
 	"syscall/js"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // jsTool is a harness.Tool that a JavaScript object implements:

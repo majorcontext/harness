@@ -7,10 +7,10 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/majorcontext/harness/internal/eventlog"
-	"github.com/majorcontext/harness/internal/session"
-	"github.com/majorcontext/harness/internal/turn"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/eventlog"
+	"go.majorcontext.com/harness/internal/session"
+	"go.majorcontext.com/harness/internal/turn"
+	"go.majorcontext.com/harness/protocol"
 )
 
 type checkpointStore interface {

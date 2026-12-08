@@ -10,7 +10,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/majorcontext/harness/internal/plugin/wire"
+	"go.majorcontext.com/harness/internal/plugin/wire"
 )
 
 type stdio struct {

@@ -10,8 +10,8 @@ import (
 	"io/fs"
 	"strconv"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/protocol"
 )
 
 const epochBlob = "sync-epoch"

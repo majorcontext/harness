@@ -16,7 +16,7 @@ linters:
           files:
             - "**/internal/**"
           deny:
-            - pkg: github.com/majorcontext/harness/cmd
+            - pkg: go.majorcontext.com/harness/cmd
               desc: internal packages never import cmd
         eventlog-leaf:
           files:
@@ -24,21 +24,21 @@ linters:
           list-mode: strict
           allow:
             - $gostd
-            - github.com/majorcontext/harness/internal/eventlog
-            - github.com/majorcontext/harness/protocol
+            - go.majorcontext.com/harness/internal/eventlog
+            - go.majorcontext.com/harness/protocol
         turn-seam:
           files:
             - "**/internal/turn/**"
           list-mode: strict
           allow:
             - $gostd
-            - github.com/majorcontext/harness/internal/backoff
-            - github.com/majorcontext/harness/internal/eventlog
-            - github.com/majorcontext/harness/internal/modelref
-            - github.com/majorcontext/harness/internal/toolresult
-            - github.com/majorcontext/harness/internal/tracing
-            - github.com/majorcontext/harness/internal/turn
-            - github.com/majorcontext/harness/protocol
+            - go.majorcontext.com/harness/internal/backoff
+            - go.majorcontext.com/harness/internal/eventlog
+            - go.majorcontext.com/harness/internal/modelref
+            - go.majorcontext.com/harness/internal/toolresult
+            - go.majorcontext.com/harness/internal/tracing
+            - go.majorcontext.com/harness/internal/turn
+            - go.majorcontext.com/harness/protocol
             - go.opentelemetry.io/otel/attribute
             - go.opentelemetry.io/otel/trace
         backend-and-tool-below-session:
@@ -46,11 +46,11 @@ linters:
             - "**/internal/backend/**"
             - "**/internal/tool/**"
           deny:
-            - pkg: github.com/majorcontext/harness/internal/session
+            - pkg: go.majorcontext.com/harness/internal/session
               desc: backends and tools sit below the session actor
-            - pkg: github.com/majorcontext/harness/internal/tree
+            - pkg: go.majorcontext.com/harness/internal/tree
               desc: backends and tools sit below the child tree
-            - pkg: github.com/majorcontext/harness/internal/server
+            - pkg: go.majorcontext.com/harness/internal/server
               desc: backends and tools sit below the HTTP mapping
         acp-seam:
           files:
@@ -60,66 +60,66 @@ linters:
           list-mode: strict
           allow:
             - $gostd
-            - github.com/majorcontext/harness
-            - github.com/majorcontext/harness/config
-            - github.com/majorcontext/harness/internal/acp
-            - github.com/majorcontext/harness/internal/acp/rpc
-            - github.com/majorcontext/harness/protocol
+            - go.majorcontext.com/harness
+            - go.majorcontext.com/harness/config
+            - go.majorcontext.com/harness/internal/acp
+            - go.majorcontext.com/harness/internal/acp/rpc
+            - go.majorcontext.com/harness/protocol
         acp-cwdruntimes:
           files:
             - "**/internal/acp/cwdruntimes/**"
           list-mode: strict
           allow:
             - $gostd
-            - github.com/majorcontext/harness
-            - github.com/majorcontext/harness/config
-            - github.com/majorcontext/harness/internal/acp
-            - github.com/majorcontext/harness/internal/acp/cwdruntimes
-            - github.com/majorcontext/harness/internal/injectedauth
+            - go.majorcontext.com/harness
+            - go.majorcontext.com/harness/config
+            - go.majorcontext.com/harness/internal/acp
+            - go.majorcontext.com/harness/internal/acp/cwdruntimes
+            - go.majorcontext.com/harness/internal/injectedauth
         acp-acpauth:
           files:
             - "**/internal/acp/acpauth/**"
           list-mode: strict
           allow:
             - $gostd
-            - github.com/majorcontext/harness/config
-            - github.com/majorcontext/harness/internal/acp
-            - github.com/majorcontext/harness/internal/acp/acpauth
-            - github.com/majorcontext/harness/internal/claudeauth
-            - github.com/majorcontext/harness/internal/codexauth
-            - github.com/majorcontext/harness/internal/injectedauth
-            - github.com/majorcontext/harness/internal/process
+            - go.majorcontext.com/harness/config
+            - go.majorcontext.com/harness/internal/acp
+            - go.majorcontext.com/harness/internal/acp/acpauth
+            - go.majorcontext.com/harness/internal/claudeauth
+            - go.majorcontext.com/harness/internal/codexauth
+            - go.majorcontext.com/harness/internal/injectedauth
+            - go.majorcontext.com/harness/internal/process
         acp-rpc-leaf:
           files:
             - "**/internal/acp/rpc/**"
           list-mode: strict
           allow:
             - $gostd
-            - github.com/majorcontext/harness/internal/acp/rpc
+            - go.majorcontext.com/harness/internal/acp/rpc
         jshost-seam:
           files:
             - "**/internal/jshost/**"
           list-mode: strict
           allow:
             - $gostd
-            - github.com/majorcontext/harness
-            - github.com/majorcontext/harness/internal/jshost
-            - github.com/majorcontext/harness/protocol
+            - go.majorcontext.com/harness
+            - go.majorcontext.com/harness/internal/jshost
+            - go.majorcontext.com/harness/protocol
         selftool-seam:
           files:
             - "**/internal/selftool/**"
           list-mode: strict
           allow:
             - $gostd
-            - github.com/majorcontext/harness/internal/modelref
-            - github.com/majorcontext/harness/internal/process
-            - github.com/majorcontext/harness/internal/prompt
-            - github.com/majorcontext/harness/internal/selftool
-            - github.com/majorcontext/harness/internal/session
-            - github.com/majorcontext/harness/internal/tool/proc
-            - github.com/majorcontext/harness/internal/toolresult
-            - github.com/majorcontext/harness/internal/turn
-            - github.com/majorcontext/harness/protocol
+            - go.majorcontext.com/harness/internal/modelref
+            - go.majorcontext.com/harness/internal/process
+            - go.majorcontext.com/harness/internal/prompt
+            - go.majorcontext.com/harness/internal/selftool
+            - go.majorcontext.com/harness/internal/session
+            - go.majorcontext.com/harness/internal/tool/proc
+            - go.majorcontext.com/harness/internal/toolresult
+            - go.majorcontext.com/harness/internal/turn
+            - go.majorcontext.com/harness/protocol
         provider-wires:
           files:
             - $all
@@ -129,11 +129,11 @@ linters:
             - "!**/examples/**"
             - "!$test"
           deny:
-            - pkg: github.com/majorcontext/harness/internal/provider/anthropic
+            - pkg: go.majorcontext.com/harness/internal/provider/anthropic
               desc: only internal/backend builds a provider wire
-            - pkg: github.com/majorcontext/harness/internal/provider/openai
+            - pkg: go.majorcontext.com/harness/internal/provider/openai
               desc: only internal/backend builds a provider wire
-            - pkg: github.com/majorcontext/harness/internal/provider/openaicompat
+            - pkg: go.majorcontext.com/harness/internal/provider/openaicompat
               desc: only internal/backend builds a provider wire
         message-consumers:
           files:
@@ -147,7 +147,7 @@ linters:
             - "!**/internal/tool/pluginsrc/**"
             - "!$test"
           deny:
-            - pkg: github.com/majorcontext/harness/internal/message
+            - pkg: go.majorcontext.com/harness/internal/message
               desc: only backends, providers, plugins, the prompt, and the wire helpers imageclamp and pluginsrc use the provider-wire conversation model
         store-leaf:
           files:
@@ -156,32 +156,32 @@ linters:
           list-mode: strict
           allow:
             - $gostd
-            - github.com/majorcontext/harness
-            - github.com/majorcontext/harness/internal/storecheck
-            - github.com/majorcontext/harness/store
-            - github.com/majorcontext/harness/storetest
+            - go.majorcontext.com/harness
+            - go.majorcontext.com/harness/internal/storecheck
+            - go.majorcontext.com/harness/store
+            - go.majorcontext.com/harness/storetest
         httpsync-leaf:
           files:
             - "**/httpsync/*.go"
           list-mode: strict
           allow:
             - $gostd
-            - github.com/majorcontext/harness
-            - github.com/majorcontext/harness/config
-            - github.com/majorcontext/harness/httpsync
-            - github.com/majorcontext/harness/protocol
-            - github.com/majorcontext/harness/store
+            - go.majorcontext.com/harness
+            - go.majorcontext.com/harness/config
+            - go.majorcontext.com/harness/httpsync
+            - go.majorcontext.com/harness/protocol
+            - go.majorcontext.com/harness/store
         httpapi-leaf:
           files:
             - "**/httpapi/*.go"
           list-mode: strict
           allow:
             - $gostd
-            - github.com/majorcontext/harness
-            - github.com/majorcontext/harness/httpapi
-            - github.com/majorcontext/harness/internal/listing
-            - github.com/majorcontext/harness/internal/server
-            - github.com/majorcontext/harness/protocol
+            - go.majorcontext.com/harness
+            - go.majorcontext.com/harness/httpapi
+            - go.majorcontext.com/harness/internal/listing
+            - go.majorcontext.com/harness/internal/server
+            - go.majorcontext.com/harness/protocol
         plugin-leaf:
           files:
             - "**/plugin/*.go"
@@ -190,9 +190,9 @@ linters:
           list-mode: strict
           allow:
             - $gostd
-            - github.com/majorcontext/harness/internal/plugin/wire
-            - github.com/majorcontext/harness/plugin
-            - github.com/majorcontext/harness/protocol
+            - go.majorcontext.com/harness/internal/plugin/wire
+            - go.majorcontext.com/harness/plugin
+            - go.majorcontext.com/harness/protocol
         config-leaf:
           files:
             - "**/config/**"

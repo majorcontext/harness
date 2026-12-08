@@ -14,11 +14,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/harnesstest"
-	"github.com/majorcontext/harness/protocol"
-	"github.com/majorcontext/harness/store"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/harnesstest"
+	"go.majorcontext.com/harness/protocol"
+	"go.majorcontext.com/harness/store"
 )
 
 // onePixelPNG is a 1x1 PNG.

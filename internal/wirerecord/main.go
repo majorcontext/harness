@@ -13,7 +13,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/majorcontext/harness/internal/wirescrub"
+	"go.majorcontext.com/harness/internal/wirescrub"
 )
 
 const (

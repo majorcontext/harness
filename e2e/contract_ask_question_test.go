@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
-	"github.com/majorcontext/harness/internal/testhook"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/harnesstest"
+	"go.majorcontext.com/harness/internal/testhook"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // askLane is the driver of a host over the default model API model, with the

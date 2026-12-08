@@ -5,10 +5,10 @@ import (
 	"testing"
 	"testing/synctest"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/store"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/store"
 )
 
 // onChild returns the arguments of action on the child, with more as key, value pairs.

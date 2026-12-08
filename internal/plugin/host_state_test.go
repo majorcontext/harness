@@ -8,7 +8,7 @@ import (
 	"testing"
 	"testing/synctest"
 
-	pub "github.com/majorcontext/harness/plugin"
+	pub "go.majorcontext.com/harness/plugin"
 )
 
 // testInstance finds the named instance inside a Host, for tests that need

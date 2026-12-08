@@ -13,7 +13,7 @@ that blocks `rm` in shell commands. Make a module for it:
 ```bash
 mkdir guard-plugin && cd guard-plugin
 go mod init example.com/guard-plugin
-go get github.com/majorcontext/harness@latest
+go get go.majorcontext.com/harness@latest
 ```
 
 Write `main.go`:
@@ -27,7 +27,7 @@ import (
 	"log"
 	"strings"
 
-	"github.com/majorcontext/harness/plugin"
+	"go.majorcontext.com/harness/plugin"
 )
 
 var guard = &plugin.Plugin{
@@ -109,7 +109,7 @@ another command to get the same result, such as a Python script that deletes
 the file. After a rebuild, the next run or probe sees the new binary. A plugin can also
 change requests and results, add tools, and call back into the host. A plugin
 in another language speaks the same protocol over stdio. See the
-[`plugin` package reference](https://pkg.go.dev/github.com/majorcontext/harness/plugin),
+[`plugin` package reference](https://pkg.go.dev/go.majorcontext.com/harness/plugin),
 the [TypeScript SDK](../sdk/typescript/README.md), the
 [protocol](../internal/plugin/PROTOCOL.md), and
 [`examples/guardrail`](../examples/guardrail).
@@ -119,7 +119,7 @@ the [TypeScript SDK](../sdk/typescript/README.md), the
 The `guard` value of [the walkthrough above](#block-tool-calls-with-a-plugin) also
 runs inside your program, with no separate process and no config entry. Copy
 its `guard` variable and `check` function into your program, add the imports
-`strings` and `github.com/majorcontext/harness/plugin`, and pass it to the
+`strings` and `go.majorcontext.com/harness/plugin`, and pass it to the
 runtime:
 
 ```go

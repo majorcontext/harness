@@ -4,8 +4,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // lastSent is the state that the pump has sent in config_option_update,

@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 // expectBannerStable checks that request n+1, which a new process sends, keeps

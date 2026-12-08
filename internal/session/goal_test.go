@@ -10,9 +10,9 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 
-	"github.com/majorcontext/harness/internal/turn"
+	"go.majorcontext.com/harness/internal/turn"
 )
 
 // goalBackend answers an evaluator call with the next verdict, and any other

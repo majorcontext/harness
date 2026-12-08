@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // Advance applies the durable event e to p and returns the new Progress. e must

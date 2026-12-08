@@ -4,12 +4,12 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 
-	"github.com/majorcontext/harness/internal/eventlog"
-	"github.com/majorcontext/harness/internal/prompt"
-	"github.com/majorcontext/harness/internal/storecheck"
-	"github.com/majorcontext/harness/internal/tree"
+	"go.majorcontext.com/harness/internal/eventlog"
+	"go.majorcontext.com/harness/internal/prompt"
+	"go.majorcontext.com/harness/internal/storecheck"
+	"go.majorcontext.com/harness/internal/tree"
 )
 
 // host is the Runtime as the child tree sees it.

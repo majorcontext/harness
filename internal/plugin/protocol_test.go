@@ -11,9 +11,9 @@ import (
 	"testing"
 	"testing/synctest"
 
-	pub "github.com/majorcontext/harness/plugin"
+	pub "go.majorcontext.com/harness/plugin"
 
-	"github.com/majorcontext/harness/internal/plugin/wire"
+	"go.majorcontext.com/harness/internal/plugin/wire"
 )
 
 // fakeClientAPI implements ClientAPI for TestHostNotificationsDroppedNeverBlocksResponses:

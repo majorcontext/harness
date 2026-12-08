@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/harnesstest"
+	"go.majorcontext.com/harness/protocol"
 )
 
 func TestContractSessionAgent(t *testing.T) {

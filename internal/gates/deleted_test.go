@@ -17,7 +17,7 @@ func TestDeletedReferencesReportTheFirstHitLine(t *testing.T) {
 		"decoy.go": {Data: []byte("package p\n// internal/server/x.go, engineer\n")},
 		"nolit.go": {Data: []byte("package p\nvar x = 1\n")},
 		"empty.go": {},
-		"moved.go": {Data: []byte("package p\nimport _ \"github.com/majorcontext/harness/message\"\n")},
+		"moved.go": {Data: []byte("package p\nimport _ \"go.majorcontext.com/harness/message\"\n")},
 		"cl.go":    {Data: []byte("package p\n\n\n// harness-migrate\n")},
 		"prov.go":  {Data: []byte("package p\n// provider/claudecode\n")},
 	}
@@ -34,7 +34,7 @@ func TestDeletedReferencesReportTheFirstHitLine(t *testing.T) {
 		"last.go":  "line 3 names a deleted package path: // engine/a.go",
 		"two.go":   "line 2 names a deleted package path: // engine/a.go and server/b.go",
 		"crlf.go":  "line 3 names a deleted package path: // see engine.Run",
-		"moved.go": "line 2 names a deleted package path: import _ \"github.com/majorcontext/harness/message\"",
+		"moved.go": "line 2 names a deleted package path: import _ \"go.majorcontext.com/harness/message\"",
 		"cl.go":    "line 4 names a deleted package path: // harness-migrate",
 		"prov.go":  "line 2 names a deleted package path: // provider/claudecode",
 	}

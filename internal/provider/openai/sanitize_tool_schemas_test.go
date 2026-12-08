@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/internal/message"
-	"github.com/majorcontext/harness/internal/provider"
+	"go.majorcontext.com/harness/internal/message"
+	"go.majorcontext.com/harness/internal/provider"
 )
 
 // toolRequestWithPattern is a request carrying one tool whose parameter

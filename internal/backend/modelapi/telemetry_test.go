@@ -4,10 +4,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 
-	"github.com/majorcontext/harness/internal/provider"
-	responses "github.com/majorcontext/harness/internal/provider/openai"
+	"go.majorcontext.com/harness/internal/provider"
+	responses "go.majorcontext.com/harness/internal/provider/openai"
 )
 
 func TestTelemetryOfACallWithNoPromptTokensHasNoReading(t *testing.T) {

@@ -10,11 +10,11 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/majorcontext/harness/internal/eventlog"
-	"github.com/majorcontext/harness/internal/plugin"
-	"github.com/majorcontext/harness/internal/toolresult"
-	"github.com/majorcontext/harness/internal/turn"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/eventlog"
+	"go.majorcontext.com/harness/internal/plugin"
+	"go.majorcontext.com/harness/internal/toolresult"
+	"go.majorcontext.com/harness/internal/turn"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // turnRun is the turn.Turn of one running turn. Each durable change runs in

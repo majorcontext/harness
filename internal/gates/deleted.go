@@ -23,7 +23,7 @@ var deletedRules = []struct {
 	{"server/", regexp.MustCompile(`(?:^|[^\w/.-])(?:mcp)?server/\w`)},
 	{"engine.", regexp.MustCompile(`(?:^|[^\w/.-])engine\.[A-Za-z_]`)},
 	{"provider/claudecode", regexp.MustCompile(`\bprovider/claudecode\b`)},
-	{"majorcontext/harness/", regexp.MustCompile(`majorcontext/harness/(?:engine|server|mcpserver|message|modelmeta|mcp|skill|command|process|imageclamp|migrate|provider)\b`)},
+	{"majorcontext.com/harness/", regexp.MustCompile(`majorcontext\.com/harness/(?:engine|server|mcpserver|message|modelmeta|mcp|skill|command|process|imageclamp|migrate|provider)\b`)},
 	{"harness-migrate", regexp.MustCompile(`\bharness-migrate\b`)},
 }
 

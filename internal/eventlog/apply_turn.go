@@ -7,7 +7,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 func (s *State) runningTurn(id string) error {

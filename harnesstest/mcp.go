@@ -19,7 +19,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness/internal/mcp"
+	"go.majorcontext.com/harness/internal/mcp"
 )
 
 // MCPSpecEnv is the environment variable that carries a JSON MCPSpec to a

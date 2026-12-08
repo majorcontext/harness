@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
-	"github.com/majorcontext/harness/internal/prompt"
+	"go.majorcontext.com/harness/harnesstest"
+	"go.majorcontext.com/harness/internal/prompt"
 )
 
 // putPlugins sends PUT /plugins with body, and records the name and state of each plugin in the answer.

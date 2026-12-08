@@ -13,7 +13,7 @@ import (
 	"strings"
 )
 
-const modulePath = "github.com/majorcontext/harness"
+const modulePath = "go.majorcontext.com/harness"
 
 // publicAllow lists the packages that are public and that the Public packages
 // table of the spec does not list. An entry that stops being a violation

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/internal/message"
-	"github.com/majorcontext/harness/internal/provider"
+	"go.majorcontext.com/harness/internal/message"
+	"go.majorcontext.com/harness/internal/provider"
 )
 
 const searchContent = `[{"type":"web_search_result","title":"Go","url":"https://go.dev","encrypted_content":"ENC","page_age":"1 day ago"}]`

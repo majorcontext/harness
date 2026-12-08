@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/internal/message"
-	"github.com/majorcontext/harness/internal/provider"
+	"go.majorcontext.com/harness/internal/message"
+	"go.majorcontext.com/harness/internal/provider"
 )
 
 const searchItem = `{"id":"ws_1","type":"web_search_call","status":"completed","action":{"type":"search","query":"go release"}}`

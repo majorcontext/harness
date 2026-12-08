@@ -14,7 +14,7 @@ import (
 	"strings"
 )
 
-const modulePath = "github.com/majorcontext/harness"
+const modulePath = "go.majorcontext.com/harness"
 
 type event struct {
 	Action  string

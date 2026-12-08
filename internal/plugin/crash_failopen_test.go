@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	pub "github.com/majorcontext/harness/plugin"
+	pub "go.majorcontext.com/harness/plugin"
 )
 
 // TestCrashMidHookFailsOpen covers a plugin that dies while a sync hook

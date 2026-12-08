@@ -3,8 +3,8 @@ package acp
 import (
 	"errors"
 
-	"github.com/majorcontext/harness/internal/acp/rpc"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/acp/rpc"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // errNoRuntimes is the error of a request that needs a runtime on a connection that has none.

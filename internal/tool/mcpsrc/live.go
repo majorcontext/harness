@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/turn"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/turn"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // Start begins the first connect of s and returns at once. A nil Source has none.

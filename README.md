@@ -4,7 +4,7 @@ A fast, extensible, composable agent harness in Go. Run it as a CLI, as an HTTP
 server, as an ACP agent in your editor, or embedded in a Go or JavaScript
 program.
 
-[![CI](https://github.com/majorcontext/harness/actions/workflows/ci.yml/badge.svg)](https://github.com/majorcontext/harness/actions/workflows/ci.yml) [![Go Reference](https://pkg.go.dev/badge/github.com/majorcontext/harness.svg)](https://pkg.go.dev/github.com/majorcontext/harness) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/majorcontext/harness/actions/workflows/ci.yml/badge.svg)](https://github.com/majorcontext/harness/actions/workflows/ci.yml) [![Go Reference](https://pkg.go.dev/badge/go.majorcontext.com/harness.svg)](https://pkg.go.dev/go.majorcontext.com/harness) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 - **Fast** — starts in tens of milliseconds
 - **Extensible** — plugins in Go (in process or as a process) and in any language over stdio (TypeScript SDK included)
@@ -28,7 +28,7 @@ Install the CLI. `go install` puts it in `$(go env GOBIN)`, or in
 `PATH`:
 
 ```bash
-go install github.com/majorcontext/harness/cmd/harness@latest
+go install go.majorcontext.com/harness/cmd/harness@latest
 ```
 
 ### Sign in
@@ -129,7 +129,7 @@ turn, err := s.Prompt(ctx, protocol.Input{
 Read the reply from `turn.Events` and call `turn.Wait`; [Embedding](docs/embedding.md)
 has the complete program, the Codex login (`Config.CodexAuthFile`), sessions
 that survive a restart, your own tools, and plugins in the process. The
-[API reference](https://pkg.go.dev/github.com/majorcontext/harness) lists
+[API reference](https://pkg.go.dev/go.majorcontext.com/harness) lists
 everything else.
 
 ## Embed Harness in JavaScript

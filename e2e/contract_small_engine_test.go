@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness/harnesstest"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/harnesstest"
+	"go.majorcontext.com/harness/protocol"
 )
 
 func evaluatorTranscript(t *testing.T, fake *harnesstest.Server) string {

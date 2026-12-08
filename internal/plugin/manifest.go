@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"slices"
 
-	pub "github.com/majorcontext/harness/plugin"
+	pub "go.majorcontext.com/harness/plugin"
 )
 
 // validateManifest rejects a DenyOnFailure entry that is not a subscribed

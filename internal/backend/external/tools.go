@@ -12,8 +12,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/majorcontext/harness/internal/mcp"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/mcp"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // ToolServer is the name of the MCP server that serves harness tools.

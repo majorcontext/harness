@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // Templates for jj log. A commitRow has fields split by a tab. A trunkNames

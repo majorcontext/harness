@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-const coverModule = "github.com/majorcontext/harness"
+const coverModule = "go.majorcontext.com/harness"
 
 var coverRowPattern = regexp.MustCompile(`^\s*(\S+)\s+coverage:\s+([0-9.]+)% of statements`)
 
@@ -141,8 +141,8 @@ func coverTotal(dir string) (string, error) {
 func TestCoverRows(t *testing.T) {
 	skipShort(t)
 	t.Parallel()
-	in := "\tgithub.com/majorcontext/harness\t\tcoverage: 12.5% of statements\n" +
-		"\tgithub.com/majorcontext/harness/internal/provider/anthropic\t\tcoverage: 68.7% of statements\n"
+	in := "\tgo.majorcontext.com/harness\t\tcoverage: 12.5% of statements\n" +
+		"\tgo.majorcontext.com/harness/internal/provider/anthropic\t\tcoverage: 68.7% of statements\n"
 	want := "### Contract suite coverage\n\nTotal: 38.2%\n\n| Package | Statements covered |\n| --- | --- |\n" +
 		"| (root) | 12.5% |\n| internal/provider/anthropic | 68.7% |\n"
 	if got := coverMarkdown(coverRows(in), "38.2%"); got != want {

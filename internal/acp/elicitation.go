@@ -8,9 +8,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/internal/acp/rpc"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/internal/acp/rpc"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // ask is a question that the pump saw open and did not send to the client yet.

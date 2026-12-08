@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 // putProviders sends PUT /providers with the body that body builds, and records the status and the name and availability of each provider.

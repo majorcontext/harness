@@ -14,9 +14,9 @@ import (
 	"testing/synctest"
 	"time"
 
-	pub "github.com/majorcontext/harness/plugin"
+	pub "go.majorcontext.com/harness/plugin"
 
-	"github.com/majorcontext/harness/internal/plugin/wire"
+	"go.majorcontext.com/harness/internal/plugin/wire"
 )
 
 // testPlugin serves p in-process over a net.Pipe, with no subprocess, and

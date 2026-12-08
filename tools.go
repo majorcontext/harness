@@ -7,18 +7,18 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/plugin"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/plugin"
+	"go.majorcontext.com/harness/protocol"
 
-	iplugin "github.com/majorcontext/harness/internal/plugin"
-	"github.com/majorcontext/harness/internal/selftool"
-	"github.com/majorcontext/harness/internal/tool/builtin"
-	"github.com/majorcontext/harness/internal/tool/mcpsrc"
-	"github.com/majorcontext/harness/internal/tool/pluginsrc"
-	"github.com/majorcontext/harness/internal/tool/proc"
-	"github.com/majorcontext/harness/internal/toolresult"
-	"github.com/majorcontext/harness/internal/turn"
+	iplugin "go.majorcontext.com/harness/internal/plugin"
+	"go.majorcontext.com/harness/internal/selftool"
+	"go.majorcontext.com/harness/internal/tool/builtin"
+	"go.majorcontext.com/harness/internal/tool/mcpsrc"
+	"go.majorcontext.com/harness/internal/tool/pluginsrc"
+	"go.majorcontext.com/harness/internal/tool/proc"
+	"go.majorcontext.com/harness/internal/toolresult"
+	"go.majorcontext.com/harness/internal/turn"
 )
 
 // sessionTool is a runtime tool that belongs to one session. Bind returns

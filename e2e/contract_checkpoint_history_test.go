@@ -3,9 +3,9 @@ package e2e
 import (
 	"testing"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/harnesstest"
-	"github.com/majorcontext/harness/store"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/harnesstest"
+	"go.majorcontext.com/harness/store"
 )
 
 type checkpointKinds struct {

@@ -21,7 +21,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/majorcontext/harness/config"
+	"go.majorcontext.com/harness/config"
 )
 
 // State is a managed process's lifecycle state.

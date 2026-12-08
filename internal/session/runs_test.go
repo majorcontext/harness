@@ -6,9 +6,9 @@ import (
 	"testing"
 	"testing/synctest"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 
-	"github.com/majorcontext/harness/internal/turn"
+	"go.majorcontext.com/harness/internal/turn"
 )
 
 // kindBackend answers each model call at once and keeps the request of the

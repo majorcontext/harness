@@ -5,7 +5,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // noToolOutput is the text of a tool result that has none.

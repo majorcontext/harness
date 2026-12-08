@@ -3,7 +3,7 @@ package toolresult_test
 import (
 	"testing"
 
-	"github.com/majorcontext/harness/internal/toolresult"
+	"go.majorcontext.com/harness/internal/toolresult"
 )
 
 func TestMask(t *testing.T) {

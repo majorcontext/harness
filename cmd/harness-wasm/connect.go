@@ -15,15 +15,15 @@ import (
 	"os/exec"
 	"syscall/js"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/acp"
-	"github.com/majorcontext/harness/internal/acp/acpauth"
-	"github.com/majorcontext/harness/internal/acp/cwdruntimes"
-	"github.com/majorcontext/harness/internal/backend"
-	"github.com/majorcontext/harness/internal/injectedauth"
-	"github.com/majorcontext/harness/internal/jshost"
-	"github.com/majorcontext/harness/store"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/acp"
+	"go.majorcontext.com/harness/internal/acp/acpauth"
+	"go.majorcontext.com/harness/internal/acp/cwdruntimes"
+	"go.majorcontext.com/harness/internal/backend"
+	"go.majorcontext.com/harness/internal/injectedauth"
+	"go.majorcontext.com/harness/internal/jshost"
+	"go.majorcontext.com/harness/store"
 )
 
 // options is what a host passes to harnessConnect.

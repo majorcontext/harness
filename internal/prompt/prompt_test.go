@@ -6,8 +6,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/prompt"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/prompt"
 )
 
 func skillFile(name, description string) string {

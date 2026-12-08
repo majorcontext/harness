@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 var idPattern = regexp.MustCompile(`^(msg|toolu|ses|call|cmd|cmpsum|wt|turn|item|input)_`)

@@ -11,10 +11,10 @@ import (
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 	oteltrace "go.opentelemetry.io/otel/trace"
 
-	"github.com/majorcontext/harness/harnesstest"
-	"github.com/majorcontext/harness/internal/testpoll"
-	"github.com/majorcontext/harness/internal/tracing"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/harnesstest"
+	"go.majorcontext.com/harness/internal/testpoll"
+	"go.majorcontext.com/harness/internal/tracing"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // traceWiring is the tracing that the runtime host takes: an in-memory provider and the log of the runtime.

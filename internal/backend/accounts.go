@@ -8,11 +8,11 @@ import (
 	"net/url"
 	"sync"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/modelmeta"
-	"github.com/majorcontext/harness/internal/provider"
-	"github.com/majorcontext/harness/internal/turn"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/modelmeta"
+	"go.majorcontext.com/harness/internal/provider"
+	"go.majorcontext.com/harness/internal/turn"
+	"go.majorcontext.com/harness/protocol"
 )
 
 const maxAccountBackends = 16

@@ -12,10 +12,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/harnesstest"
-	"github.com/majorcontext/harness/protocol"
-	"github.com/majorcontext/harness/store"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/harnesstest"
+	"go.majorcontext.com/harness/protocol"
+	"go.majorcontext.com/harness/store"
 )
 
 var checkpointRows = map[string]runtimeRow{

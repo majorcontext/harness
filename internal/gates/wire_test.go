@@ -6,7 +6,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/majorcontext/harness/internal/wirescrub"
+	"go.majorcontext.com/harness/internal/wirescrub"
 )
 
 var recordings = map[string]struct {

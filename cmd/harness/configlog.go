@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/majorcontext/harness/config"
+	"go.majorcontext.com/harness/config"
 )
 
 // loadConfigLogged loads the effective configuration exactly like

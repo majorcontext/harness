@@ -8,8 +8,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/majorcontext/harness/internal/message"
-	"github.com/majorcontext/harness/internal/provider"
+	"go.majorcontext.com/harness/internal/message"
+	"go.majorcontext.com/harness/internal/provider"
 )
 
 // maxResumes bounds the legs that follow the first one in a model call. The API

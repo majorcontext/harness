@@ -3,7 +3,7 @@ package harness
 import (
 	"context"
 
-	"github.com/majorcontext/harness/internal/selftool"
+	"go.majorcontext.com/harness/internal/selftool"
 )
 
 // toolHost is the Runtime as the session tools see it.

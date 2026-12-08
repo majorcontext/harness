@@ -7,10 +7,10 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/majorcontext/harness/internal/modelref"
-	"github.com/majorcontext/harness/internal/session"
-	"github.com/majorcontext/harness/internal/turn"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/modelref"
+	"go.majorcontext.com/harness/internal/session"
+	"go.majorcontext.com/harness/internal/turn"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // ModelName is the name of the model tool.

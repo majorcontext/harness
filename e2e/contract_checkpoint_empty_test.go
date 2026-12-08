@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/internal/eventlog"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/internal/eventlog"
+	"go.majorcontext.com/harness/protocol"
 )
 
 func checkCheckpointEmptyValues(t *testing.T, base harness.Store, id string) {

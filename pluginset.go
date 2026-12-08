@@ -5,10 +5,10 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/tool/pluginsrc"
-	"github.com/majorcontext/harness/internal/turn"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/tool/pluginsrc"
+	"go.majorcontext.com/harness/internal/turn"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // SetPlugins makes plugins the live set of config plugins. Config.Plugins is the set at the start of the runtime,

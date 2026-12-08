@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/majorcontext/harness/internal/turn"
+	"go.majorcontext.com/harness/internal/turn"
 )
 
 // warmTimeout bounds a warm-up.

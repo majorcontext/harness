@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/internal/message"
-	"github.com/majorcontext/harness/internal/modelref"
-	"github.com/majorcontext/harness/internal/provider"
+	"go.majorcontext.com/harness/internal/message"
+	"go.majorcontext.com/harness/internal/modelref"
+	"go.majorcontext.com/harness/internal/provider"
 )
 
 // sseData formats one "data: ..." SSE line (this wire has no "event:" line).

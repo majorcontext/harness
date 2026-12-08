@@ -27,7 +27,7 @@ func (a checkpointDependencyLocal) run(t *testing.T, r *run) {
 		t.Fatal(err)
 	}
 	files := map[string]string{
-		"go.mod":  strings.Replace(string(mod), "module github.com/majorcontext/harness", "module example.com/embedder", 1) + fmt.Sprintf("\nrequire github.com/majorcontext/harness v0.0.0\nreplace github.com/majorcontext/harness => %q\n", root),
+		"go.mod":  strings.Replace(string(mod), "module go.majorcontext.com/harness", "module example.com/embedder", 1) + fmt.Sprintf("\nrequire go.majorcontext.com/harness v0.0.0\nreplace go.majorcontext.com/harness => %q\n", root),
 		"go.sum":  string(sum),
 		"main.go": checkpointDependencyProbe,
 	}
@@ -59,8 +59,8 @@ import (
  "context"
  "fmt"
  "os"
- "github.com/majorcontext/harness"
- "github.com/majorcontext/harness/store"
+ "go.majorcontext.com/harness"
+ "go.majorcontext.com/harness/store"
 )
 type tracked struct { harness.Store; loads, saves int }
 func (s *tracked) LoadCheckpoint(context.Context, string) (uint64, []byte, error) { s.loads++; return 0, nil, nil }

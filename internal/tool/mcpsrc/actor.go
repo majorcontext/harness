@@ -12,9 +12,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/mcp"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/mcp"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // refreshTimeout bounds a read of a tool list of a server with no connect_timeout_s, and the wait for one after a missed tool name.

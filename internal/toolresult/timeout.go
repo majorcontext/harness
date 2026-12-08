@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 var errTimedOut = errors.New("tool call timed out")

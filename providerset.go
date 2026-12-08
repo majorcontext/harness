@@ -5,9 +5,9 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/backend"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/backend"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // SetProviders makes providers the live set of configured provider entries. Config.Providers is the set at the start of the

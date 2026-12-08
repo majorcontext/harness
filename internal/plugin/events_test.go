@@ -9,7 +9,7 @@ import (
 	"testing"
 	"testing/synctest"
 
-	pub "github.com/majorcontext/harness/plugin"
+	pub "go.majorcontext.com/harness/plugin"
 )
 
 // TestEventOrderingPerPlugin proves that, for any given call id, a

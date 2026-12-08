@@ -11,9 +11,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/majorcontext/harness/internal/backoff"
-	"github.com/majorcontext/harness/internal/tracing"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/backoff"
+	"go.majorcontext.com/harness/internal/tracing"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // ErrRetryable marks a backend error that a new attempt of the turn can fix.

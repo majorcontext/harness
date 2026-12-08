@@ -13,13 +13,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 
-	"github.com/majorcontext/harness/internal/message"
-	"github.com/majorcontext/harness/internal/modelmeta"
-	"github.com/majorcontext/harness/internal/modelref"
-	"github.com/majorcontext/harness/internal/provider"
-	"github.com/majorcontext/harness/internal/turn"
+	"go.majorcontext.com/harness/internal/message"
+	"go.majorcontext.com/harness/internal/modelmeta"
+	"go.majorcontext.com/harness/internal/modelref"
+	"go.majorcontext.com/harness/internal/provider"
+	"go.majorcontext.com/harness/internal/turn"
 )
 
 // maxTokens caps a response that sets no cap. The Anthropic API rejects a request without a cap.

@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"sync/atomic"
 
-	"github.com/majorcontext/harness/internal/session"
+	"go.majorcontext.com/harness/internal/session"
 )
 
 const catchUpPage = 100

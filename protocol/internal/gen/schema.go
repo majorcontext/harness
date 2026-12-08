@@ -19,9 +19,9 @@ import (
 
 	"github.com/invopop/jsonschema"
 
-	"github.com/majorcontext/harness/internal/gates"
-	"github.com/majorcontext/harness/internal/server"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/gates"
+	"go.majorcontext.com/harness/internal/server"
+	"go.majorcontext.com/harness/protocol"
 )
 
 const (

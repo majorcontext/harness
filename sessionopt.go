@@ -5,8 +5,8 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/tool/mcpsrc"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/tool/mcpsrc"
 )
 
 // SessionOption changes how Create or Open starts one session. It is Go-only:

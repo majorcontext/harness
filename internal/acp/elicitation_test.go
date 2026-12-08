@@ -5,8 +5,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/majorcontext/harness/internal/acp/rpc"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/acp/rpc"
+	"go.majorcontext.com/harness/protocol"
 )
 
 func TestFormOfMapsMultiSelectAndFreeTextQuestions(t *testing.T) {

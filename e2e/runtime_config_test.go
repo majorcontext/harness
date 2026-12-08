@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/majorcontext/harness/config"
+	"go.majorcontext.com/harness/config"
 )
 
 // loadRuntimeConfig loads the config of a runtime start: the file, with the project layer of workDir when it has one.

@@ -139,7 +139,7 @@ Boxes needs no change, and its behavior does not change. Its `codex` entry with 
 
 ### Reference server
 
-`examples/embed-server/` is its own Go module (its own `go.mod`). It imports `github.com/majorcontext/gatekeeper/proxy`. The Harness module, its `go build ./...`, and the wasm module take no gatekeeper dependency. The example serves the wasm module, `wasm_exec.js`, and `/model-proxy/`. Gatekeeper and boxes need no change.
+`examples/embed-server/` is its own Go module (its own `go.mod`). It imports `go.majorcontext.com/gatekeeper/proxy`. The Harness module, its `go build ./...`, and the wasm module take no gatekeeper dependency. The example serves the wasm module, `wasm_exec.js`, and `/model-proxy/`. Gatekeeper and boxes need no change.
 
 The page config: `providers.codex = {type: "openai", auth: "injected", base_url: "/model-proxy/relay/codex", responses_path: "/responses", models_from: "chatgpt", login_url: "/settings/codex", omit_response_params: [...], sanitize_tool_schemas: true}` (the other keys of section 2).
 

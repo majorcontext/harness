@@ -11,7 +11,7 @@ import (
 	"testing/synctest"
 
 	"github.com/coder/websocket"
-	"github.com/majorcontext/harness/internal/provider"
+	"go.majorcontext.com/harness/internal/provider"
 )
 
 var _ provider.StartupPrewarmer = (*Client)(nil)

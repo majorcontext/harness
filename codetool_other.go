@@ -3,8 +3,8 @@
 package harness
 
 import (
-	"github.com/majorcontext/harness/internal/tool/codetool"
-	"github.com/majorcontext/harness/internal/turn"
+	"go.majorcontext.com/harness/internal/tool/codetool"
+	"go.majorcontext.com/harness/internal/turn"
 )
 
 // newCodeTool returns the code tool, or nil while code_mode is not true.

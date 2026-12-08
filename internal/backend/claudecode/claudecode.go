@@ -17,16 +17,16 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/backend/external"
-	"github.com/majorcontext/harness/internal/eventlog"
-	"github.com/majorcontext/harness/internal/mcp"
-	"github.com/majorcontext/harness/internal/modelmeta"
-	"github.com/majorcontext/harness/internal/modelref"
-	"github.com/majorcontext/harness/internal/prompt"
-	"github.com/majorcontext/harness/internal/turn"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/backend/external"
+	"go.majorcontext.com/harness/internal/eventlog"
+	"go.majorcontext.com/harness/internal/mcp"
+	"go.majorcontext.com/harness/internal/modelmeta"
+	"go.majorcontext.com/harness/internal/modelref"
+	"go.majorcontext.com/harness/internal/prompt"
+	"go.majorcontext.com/harness/internal/turn"
 )
 
 // oneShotSettings keeps the CLI settings of the user that route the call, such as env

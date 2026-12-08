@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/majorcontext/harness/internal/eventlog"
-	"github.com/majorcontext/harness/internal/session"
+	"go.majorcontext.com/harness/internal/eventlog"
+	"go.majorcontext.com/harness/internal/session"
 )
 
 // cancelTurn withdraws the queued inputs of session id and stops its turn,

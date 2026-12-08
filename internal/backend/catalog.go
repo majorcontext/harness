@@ -8,11 +8,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/majorcontext/harness/internal/backend/modelapi"
-	"github.com/majorcontext/harness/internal/codexauth"
-	"github.com/majorcontext/harness/internal/modelmeta"
-	"github.com/majorcontext/harness/internal/provider"
-	responses "github.com/majorcontext/harness/internal/provider/openai"
+	"go.majorcontext.com/harness/internal/backend/modelapi"
+	"go.majorcontext.com/harness/internal/codexauth"
+	"go.majorcontext.com/harness/internal/modelmeta"
+	"go.majorcontext.com/harness/internal/provider"
+	responses "go.majorcontext.com/harness/internal/provider/openai"
 )
 
 const (

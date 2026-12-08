@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	pub "github.com/majorcontext/harness/plugin"
+	pub "go.majorcontext.com/harness/plugin"
 )
 
 // ToolExecuteBefore runs the tool.execute.before chain. It returns the

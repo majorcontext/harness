@@ -6,9 +6,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 
-	"github.com/majorcontext/harness/internal/eventlog"
+	"go.majorcontext.com/harness/internal/eventlog"
 
 	"go.opentelemetry.io/otel/trace"
 )

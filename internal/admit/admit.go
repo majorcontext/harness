@@ -19,9 +19,9 @@ import (
 
 	_ "golang.org/x/image/webp" // register the WebP decoder for image.DecodeConfig
 
-	"github.com/majorcontext/harness/internal/modelref"
-	"github.com/majorcontext/harness/internal/tracing"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/modelref"
+	"go.majorcontext.com/harness/internal/tracing"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // MaxAttachmentBytes bounds one attachment. A PDF past the request ceiling

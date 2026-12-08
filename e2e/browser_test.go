@@ -18,7 +18,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 // browserEnv is set by the browser job of CI. Without it the test skips,

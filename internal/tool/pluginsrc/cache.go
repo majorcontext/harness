@@ -13,9 +13,9 @@ import (
 	"path/filepath"
 	"slices"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/plugin"
-	pub "github.com/majorcontext/harness/plugin"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/plugin"
+	pub "go.majorcontext.com/harness/plugin"
 )
 
 // cache holds the probed manifest of each plugin, in a JSON file.

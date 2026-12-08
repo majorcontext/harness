@@ -3,15 +3,15 @@ package session
 import (
 	"context"
 	"errors"
-	"github.com/majorcontext/harness/internal/prompt"
+	"go.majorcontext.com/harness/internal/prompt"
 	"sync"
 	"sync/atomic"
 	"testing"
 	"testing/synctest"
 	"time"
 
-	"github.com/majorcontext/harness/internal/turn"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/turn"
+	"go.majorcontext.com/harness/protocol"
 )
 
 type extra string

@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 func says(id string, d protocol.Delivery, text string) protocol.Payload {

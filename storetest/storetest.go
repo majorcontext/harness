@@ -13,7 +13,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/majorcontext/harness"
+	"go.majorcontext.com/harness"
 )
 
 var ctx = context.Background()

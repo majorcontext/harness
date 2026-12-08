@@ -3,7 +3,7 @@ package e2e
 import (
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 // upfrontRows are the dispositions of the rows of the tools that the Claude
