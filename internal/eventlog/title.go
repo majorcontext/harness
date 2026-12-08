@@ -33,15 +33,19 @@ func DerivedTitle(parts []protocol.LogPart) string {
 func cutTitle(text string) string {
 	line, _, _ := strings.Cut(text, "\n")
 	words := strings.FieldsFunc(line, func(r rune) bool { return unicode.IsSpace(r) || unicode.IsControl(r) })
-	title := strings.Join(words[:min(len(words), derivedTitleWords)], " ")
-	if len(title) > derivedTitleBytes {
-		cut := derivedTitleBytes
-		for !utf8.RuneStart(title[cut]) {
-			cut--
-		}
-		title = title[:cut]
+	return capTitleBytes(strings.Join(words[:min(len(words), derivedTitleWords)], " "))
+}
+
+// capTitleBytes cuts title to the byte cap on a UTF-8 boundary.
+func capTitleBytes(title string) string {
+	if len(title) <= derivedTitleBytes {
+		return title
 	}
-	return title
+	cut := derivedTitleBytes
+	for !utf8.RuneStart(title[cut]) {
+		cut--
+	}
+	return title[:cut]
 }
 
 // TitleInput returns the first text part of parts when the input gives a derived title, else "".
@@ -58,12 +62,22 @@ func TitleInput(parts []protocol.LogPart) string {
 }
 
 // ModelTitle cleans the answer of a title model: its first non-empty line without
-// surrounding quotes and a trailing period, cut as a derived title is. It is empty for no title.
+// surrounding quotes and a trailing period, kept whole up to the byte cap and
+// cut at the last space before the cap. It is empty for no title.
 func ModelTitle(answer string) string {
 	for line := range strings.SplitSeq(answer, "\n") {
 		if line = strings.TrimSpace(line); line != "" {
 			line = strings.TrimSpace(strings.Trim(line, `"'`))
-			return cutTitle(strings.TrimSpace(strings.TrimSuffix(line, ".")))
+			line = strings.TrimSpace(strings.TrimSuffix(line, "."))
+			words := strings.FieldsFunc(line, func(r rune) bool { return unicode.IsSpace(r) || unicode.IsControl(r) })
+			title := strings.Join(words, " ")
+			capped := capTitleBytes(title)
+			if len(capped) < len(title) && title[len(capped)] != ' ' {
+				if i := strings.LastIndexByte(capped, ' '); i > 0 {
+					capped = capped[:i]
+				}
+			}
+			return capped
 		}
 	}
 	return ""

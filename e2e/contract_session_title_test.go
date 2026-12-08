@@ -16,6 +16,7 @@ var sessionTitleRows = map[string]runtimeRow{
 	"session_rename_beats_the_derived_title_and_survives_a_restart":                  sameAsServe(),
 	"session_title_that_is_empty_has_a_line_break_or_is_too_long_is_invalid_request": sameAsServe(),
 	"session_title_model_writes_the_title_after_the_first_prompt":                    sameAsServe(),
+	"session_title_model_longer_than_eight_words_stays_whole":                        sameAsServe(),
 	"session_title_rename_to_the_derived_title_beats_a_later_model_title":            sameAsServe(),
 	"session_title_model_that_answers_empty_keeps_the_derived_title":                 sameAsServe(),
 	"session_title_without_a_title_model_sends_no_title_request":                     sameAsServe(),
@@ -206,6 +207,31 @@ func TestContractSessionTitleModel(t *testing.T) {
 				awaitUsage{as: "a", input: 16},
 				getSession{as: "a"},
 				journalPage{as: "a"},
+			},
+		},
+	})
+}
+
+func TestContractSessionTitleModelLong(t *testing.T) {
+	turn := harnesstest.Step{Name: "turn", Match: notTitleRequest, Reply: harnesstest.Reply{Text: "ok"}, Repeat: true}
+	runScenarios(t, []scenario{
+		{
+			name:       "session_title_model_longer_than_eight_words_stays_whole",
+			concurrent: true,
+			config:     map[string]any{"title_model": "anthropic/title-model"},
+			model: []harnesstest.Step{
+				turn,
+				{Name: "title", Match: isTitleRequest, Reply: harnesstest.Reply{Text: "Jev classifier for repo and project routing on every new box", Block: true, Usage: harnesstest.Usage{Input: 11, Output: 7}}},
+			},
+			actions: []action{
+				create{as: "a"},
+				submit{as: "a", text: "please look at why login is flaky"},
+				waitIdle{as: "a"},
+				awaitRequests{n: 2},
+				release{step: "title"},
+				awaitTitle{as: "a", title: "Jev classifier for repo and project routing on every new box"},
+				awaitUsage{as: "a", input: 16},
+				getSession{as: "a"},
 			},
 		},
 	})
