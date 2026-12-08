@@ -15,9 +15,6 @@ import (
 	"github.com/majorcontext/harness/protocol"
 )
 
-// ErrAnchorNotFound reports an Anchor that names no message of the view.
-var ErrAnchorNotFound = errors.New("harness: anchor not found")
-
 // Anchor names one message of the conversation of a View: the seq of the record that holds its text, its ID, and its place among the messages that share both. It is opaque; the zero Anchor is the start. Two messages with one ID have two Anchors.
 type Anchor string
 

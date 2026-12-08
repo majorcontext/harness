@@ -464,6 +464,7 @@
           "code": {
             "type": "string",
             "enum": [
+              "anchor_not_found",
               "blob_not_found",
               "draining",
               "input_conflict",
