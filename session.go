@@ -376,6 +376,7 @@ type View struct {
 	log      *eventlog.State
 	light    *eventlog.LightState
 	restored bool
+	forwards forwardCache
 	// plugins are those of the runtime that read the view; the log holds none.
 	plugins []protocol.Plugin
 	// synced is the head that Sync acknowledged to the runtime that read the view.
@@ -388,8 +389,10 @@ func (v *View) ID() string { return v.id }
 // OpenView reads a session from st without owning it: no Acquire, no appends. An ID that a Store must refuse fails with ErrInvalidRequest.
 // It has no backend, so the gauge window is the window of the newest reading.
 func OpenView(ctx context.Context, st Store, id string) (*View, error) {
-	return openView(ctx, st, id, nil, config.Defaults().CompactionThreshold)
+	return openView(ctx, st, id, nil, defaultThreshold())
 }
+
+func defaultThreshold() float64 { return config.Defaults().CompactionThreshold }
 
 // openView is OpenView with a resolver of the window of the session model,
 // which a runtime supplies from its backends, and the compaction threshold of the view.

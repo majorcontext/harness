@@ -32,6 +32,8 @@ var checkpointRows = map[string]runtimeRow{
 	"checkpoint_question_answer_history":                               sameAsServe(),
 	"checkpoint_question_dismiss_history":                              sameAsServe(),
 	"checkpoint_promoted_inputs_history":                               sameAsServe(),
+	"transcript_read_view_at_head_anchors_and_seq_text":                sameAsServe(),
+	"transcript_read_promoted_inputs_match_replay":                     sameAsServe(),
 }
 
 type checkpointStore struct {

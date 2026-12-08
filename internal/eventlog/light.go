@@ -198,8 +198,7 @@ type lightCommand struct {
 	after       string
 }
 
-// PageSources selects a page and returns the source sequences it needs.
-func (l *LightState) PageSources(before uint64, limit int) (PagePlan, []uint64) {
+func (l *LightState) transcript() []lightEntry {
 	var all []lightEntry
 	all = append(all, l.folded...)
 	if l.state.compactedAt != 0 {
@@ -210,6 +209,12 @@ func (l *LightState) PageSources(before uint64, limit int) (PagePlan, []uint64) 
 			all = append(all, lightEntry{Entry: h})
 		}
 	}
+	return all
+}
+
+// PageSources selects a page and returns the source sequences it needs.
+func (l *LightState) PageSources(before uint64, limit int) (PagePlan, []uint64) {
+	all := l.transcript()
 	if limit <= 0 {
 		limit = protocol.DefaultMessageLimit
 	}
