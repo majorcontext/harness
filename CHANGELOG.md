@@ -17,6 +17,7 @@ First tagged release.
 
 ### Fixed
 
+- **Whole model titles** — a session title that a title model writes is no longer cut at eight words, so it does not end in the middle of a phrase. It is cut only at 100 bytes, at the last space before the cap. The title prompt asks for a noun phrase of 3 to 6 words. A title from the first prompt keeps its eight-word cut.
 - **Bounded request ID** — a request that a tool call opens has a request ID of at most 64 bytes: the call ID when it is short, and otherwise a digest of it. A provider that folds a large opaque signature into the call ID no longer gives an unbounded request ID. `request.opened` holds the call ID in the new `call_id` field, and an elicitation of ACP names the call by it.
 - **`synced_seq` of a stopped session** — a session that no actor runs reports the head that `Sync` acknowledged to this runtime, in place of 0: the head that its own actor last saw acknowledged before it stopped, or the head that `CatchUp` delivered. A caller that waits for `synced_seq` to equal `head_seq` on every session no longer waits for a child that stayed closed after a restart. Before `CatchUp` finishes, such a session reports 0.
 
