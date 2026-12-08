@@ -45,6 +45,8 @@ var (
 	ErrSessionNotFound = session.ErrNotFound
 	// ErrBlobNotFound reports a blob key that no blob part of an input of the session names, or whose bytes the Store lacks.
 	ErrBlobNotFound = &protocol.Error{Code: protocol.CodeBlobNotFound, Message: "harness: blob not found"}
+	// ErrAnchorNotFound reports an Anchor that names no message of the view.
+	ErrAnchorNotFound = &protocol.Error{Code: protocol.CodeAnchorNotFound, Message: "harness: anchor not found"}
 	// ErrSessionExists reports a Create with the ID of an existing session.
 	ErrSessionExists = session.ErrExists
 	// ErrSessionNotOwned reports a session that this runtime does not run.
@@ -343,8 +345,7 @@ func (r *Runtime) Open(ctx context.Context, id string, opts ...SessionOption) (*
 
 // launch is how a load starts a session that this runtime does not run yet.
 type launch struct {
-	// created and first start a new session. A nil created opens the session
-	// from its log.
+	// created and first start a new session. A nil created opens the session from its log.
 	created *protocol.SessionCreated
 	first   *protocol.InputAdmitted
 	// profile is the agent profile of the session, when the caller has read

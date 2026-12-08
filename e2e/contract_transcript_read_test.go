@@ -170,7 +170,7 @@ func (a transcriptRead) run(t *testing.T, r *run) {
 		a.checkRebuildRace(t, base, id, target, want, seq, data)
 	}
 	for _, bad := range []harness.Anchor{"999.msg_none", want[1].Anchor + "x", "garbage", ".msg_a"} {
-		if _, _, err := full.MessagesAfter(ctx, bad, 1); !errors.Is(err, harness.ErrAnchorNotFound) {
+		if _, _, err := full.MessagesAfter(ctx, bad, 1); !errors.Is(err, harness.ErrAnchorNotFound) || protocol.CodeOf(err) != protocol.CodeAnchorNotFound {
 			t.Fatalf("anchor %q = %v", bad, err)
 		}
 	}

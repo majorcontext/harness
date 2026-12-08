@@ -30,6 +30,7 @@ const (
 	CodeTooManyChanges      Code = "too_many_changes"
 	CodeProcessNotFound     Code = "process_not_found"
 	CodeBlobNotFound        Code = "blob_not_found"
+	CodeAnchorNotFound      Code = "anchor_not_found"
 	CodeUnauthorized        Code = "unauthorized"
 	CodeSessionUnreplayable Code = "session_unreplayable"
 )
@@ -132,6 +133,7 @@ var statuses = map[Code]int{
 	CodeTooManyChanges:      http.StatusConflict,
 	CodeProcessNotFound:     http.StatusNotFound,
 	CodeBlobNotFound:        http.StatusNotFound,
+	CodeAnchorNotFound:      http.StatusNotFound,
 	CodeUnauthorized:        http.StatusUnauthorized,
 	CodeInternal:            http.StatusInternalServerError,
 	CodeSessionUnreplayable: http.StatusInternalServerError,

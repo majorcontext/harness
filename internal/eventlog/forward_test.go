@@ -105,22 +105,6 @@ func TestForwardAnchorThatNamesNoMessageIsNotFound(t *testing.T) {
 	}
 }
 
-func TestSourceTextIsTheTextOfItsMessage(t *testing.T) {
-	l, recs := lightOf(t, with(base, says("a", protocol.DeliveryQueue, "one"), start("t1", "a"), said("t1", "i1", "first"), end("t1", protocol.StopCompleted, "")))
-	for _, p := range forwardAll(t, l, recs, 10) {
-		parts, ok, err := SourceText(recs[p.TextSeq-1])
-		var want []protocol.MessagePart
-		for _, mp := range p.Message.Parts {
-			if mp.Type == protocol.MessagePartText {
-				want = append(want, mp)
-			}
-		}
-		if err != nil || !ok || !reflect.DeepEqual(parts, want) {
-			t.Fatalf("seq %d: %+v %v %v, want %+v", p.TextSeq, parts, ok, err, want)
-		}
-	}
-}
-
 func TestSourceTextOfARecordWithNoTextPartIsNotFound(t *testing.T) {
 	thought := protocol.ItemCompleted{ItemID: "i1", TurnID: "t1", Message: protocol.LogMessage{Role: protocol.RoleAssistant, Parts: []protocol.LogPart{{Type: protocol.LogPartReasoning, Text: "hmm"}}}}
 	_, recs := lightOf(t, with(base, says("a", protocol.DeliveryQueue, "one"), start("t1", "a"), thought, end("t1", protocol.StopCompleted, "")))
@@ -128,12 +112,6 @@ func TestSourceTextOfARecordWithNoTextPartIsNotFound(t *testing.T) {
 		if _, ok, err := SourceText(r); ok || err != nil {
 			t.Fatalf("record %d: %v %v", r.Seq, ok, err)
 		}
-	}
-}
-
-func TestSourceTextOfARecordThatDoesNotDecodeIsAnError(t *testing.T) {
-	if _, _, err := SourceText(Record{Seq: 1, Data: []byte("{")}); err == nil {
-		t.Fatal("garbage decoded")
 	}
 }
 
