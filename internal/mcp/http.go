@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"maps"
 	"net/http"
 	"net/url"
 	"strings"
@@ -21,12 +22,12 @@ type requestHeadersKey struct{}
 // WithRequestHeader adds an HTTP header to requests made with ctx.
 func WithRequestHeader(ctx context.Context, name, value string) context.Context {
 	headers, _ := ctx.Value(requestHeadersKey{}).(map[string]string)
-	copy := make(map[string]string, len(headers)+1)
-	for k, v := range headers {
-		copy[k] = v
+	out := maps.Clone(headers)
+	if out == nil {
+		out = map[string]string{}
 	}
-	copy[name] = value
-	return context.WithValue(ctx, requestHeadersKey{}, copy)
+	out[name] = value
+	return context.WithValue(ctx, requestHeadersKey{}, out)
 }
 
 // RequestHeader returns an HTTP header carried by ctx.
