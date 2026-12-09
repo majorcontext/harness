@@ -73,7 +73,7 @@ type turnCall struct {
 
 // claudeLogs are the files where fakeclaude records what it received.
 type claudeLogs struct {
-	argvLog, stdinLog, mcpLog, toolLog, cwdLog, seenLog, signalLog, envLog, stateDir string
+	argvLog, stdinLog, mcpLog, toolLog, cwdLog, seenLog, signalLog, envLog, envLines, stateDir string
 }
 
 // fakeEnvArgs is the extra_args of a claude-code provider that set env in each

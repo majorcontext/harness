@@ -11,6 +11,8 @@ import (
 const (
 	derivedTitleWords = 8
 	derivedTitleBytes = 100
+	modelTitleWords   = 10
+	titleLabel        = "title:"
 )
 
 // DerivedTitle is the title that an input gives: the first line of its first
@@ -62,14 +64,24 @@ func TitleInput(parts []protocol.LogPart) string {
 }
 
 // ModelTitle cleans the answer of a title model: its first non-empty line without
-// surrounding quotes and a trailing period, kept whole up to the byte cap and
-// cut at the last space before the cap. It is empty for no title.
+// surrounding quotes, a leading "Title:" label in any case, and a trailing period,
+// cut at the last space before the byte cap. It is empty for no title: no line,
+// a line with markup (a "<", ">", or a backtick), or a line over ten words.
 func ModelTitle(answer string) string {
 	for line := range strings.SplitSeq(answer, "\n") {
 		if line = strings.TrimSpace(line); line != "" {
 			line = strings.TrimSpace(strings.Trim(line, `"'`))
+			if len(line) >= len(titleLabel) && strings.EqualFold(line[:len(titleLabel)], titleLabel) {
+				line = strings.TrimSpace(strings.Trim(strings.TrimSpace(line[len(titleLabel):]), `"'`))
+			}
 			line = strings.TrimSpace(strings.TrimSuffix(line, "."))
+			if strings.ContainsAny(line, "<>`") {
+				return ""
+			}
 			words := strings.FieldsFunc(line, func(r rune) bool { return unicode.IsSpace(r) || unicode.IsControl(r) })
+			if len(words) > modelTitleWords {
+				return ""
+			}
 			title := strings.Join(words, " ")
 			capped := capTitleBytes(title)
 			if len(capped) < len(title) && title[len(capped)] != ' ' {

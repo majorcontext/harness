@@ -44,7 +44,7 @@
           "parts": [
             {
               "kind": "text",
-              "text": "please look at why login is flaky"
+              "text": "\u003cmessage\u003e\nplease look at why login is flaky\n\u003c/message\u003e"
             }
           ]
         }

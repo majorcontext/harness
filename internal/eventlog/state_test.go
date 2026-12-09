@@ -614,3 +614,27 @@ func TestOnlyAnItemOfTheBackendDeliversACodeModeInputPin(t *testing.T) {
 		t.Fatal("an item of the backend does not deliver the pin of its turn")
 	}
 }
+
+func TestModelTitle(t *testing.T) {
+	rows := []struct{ name, answer, want string }{
+		{"the first non-empty line without quotes and a period", "\n\"Fix the flaky login test.\"\nignored", "Fix the flaky login test"},
+		{"a leading Title label is removed", "Title: PostHog key failure", "PostHog key failure"},
+		{"the label is removed in any case", "tItLe:  \"Average credit cards\"", "Average credit cards"},
+		{"a label alone is no title", "Title:", ""},
+		{"markup is no title", "<invoke:bash>", ""},
+		{"a closing angle bracket is no title", "Fix a > b bug", ""},
+		{"a backtick is no title", "Fix the `bash` tool", ""},
+		{"ten words stay", "one two three four five six seven eight nine ten", "one two three four five six seven eight nine ten"},
+		{"eleven words are no title", "one two three four five six seven eight nine ten eleven", ""},
+		{"an answer with a long first line is no title", "Only a title is needed here, so I'll reply with just the title.\n\nMeeseeks Marketing Lead Onboarding", ""},
+		{"a title over the byte cap is cut at a space", strings.Repeat("abcdefghi ", 9) + "abcdefghijk", strings.TrimSpace(strings.Repeat("abcdefghi ", 9))},
+		{"no answer is no title", " \n ", ""},
+	}
+	for _, tc := range rows {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := ModelTitle(tc.answer); got != tc.want {
+				t.Fatalf("ModelTitle(%q) = %q, want %q", tc.answer, got, tc.want)
+			}
+		})
+	}
+}

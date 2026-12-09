@@ -105,11 +105,18 @@ func initExtras(init obj) {
 	}
 }
 
-// logEnv writes the environment to FAKE_CLAUDE_ENV_LOG.
+// logEnv writes the environment to FAKE_CLAUDE_ENV_LOG, and appends it as one
+// JSON line to FAKE_CLAUDE_ENV_LINES.
 func logEnv() {
+	b, _ := json.Marshal(os.Environ())
 	if path := os.Getenv("FAKE_CLAUDE_ENV_LOG"); path != "" {
-		b, _ := json.Marshal(os.Environ())
 		_ = os.WriteFile(path, b, 0o644)
+	}
+	if path := os.Getenv("FAKE_CLAUDE_ENV_LINES"); path != "" {
+		if f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644); err == nil {
+			_, _ = f.Write(append(b, '\n'))
+			_ = f.Close()
+		}
 	}
 }
 

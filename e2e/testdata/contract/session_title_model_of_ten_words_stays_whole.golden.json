@@ -44,7 +44,7 @@
           "parts": [
             {
               "kind": "text",
-              "text": "please look at why login is flaky"
+              "text": "\u003cmessage\u003e\nplease look at why login is flaky\n\u003c/message\u003e"
             }
           ]
         }
@@ -97,7 +97,7 @@
         "status": "idle",
         "subscription_usage": null,
         "synced_seq": 0,
-        "title": "Jev classifier for repo and project routing on every new box",
+        "title": "Jev classifier for repo and project routing on every box",
         "updated_at": "\u003ctime\u003e",
         "usage": {
           "input_tokens": 16,

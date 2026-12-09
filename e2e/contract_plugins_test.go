@@ -523,11 +523,11 @@ func ownsLoopConfig(cfg map[string]any) func(*testing.T, host, string) driver {
 		t.Helper()
 		c := maps.Clone(cfg)
 		stateDir := t.TempDir()
-		logs := claudeLogs{stateDir: stateDir, argvLog: filepath.Join(stateDir, "argv.jsonl"), stdinLog: filepath.Join(stateDir, "stdin.jsonl")}
+		logs := claudeLogs{stateDir: stateDir, argvLog: filepath.Join(stateDir, "argv.jsonl"), stdinLog: filepath.Join(stateDir, "stdin.jsonl"), envLines: filepath.Join(stateDir, "env.jsonl")}
 		c["providers"] = map[string]any{
 			"anthropic": map[string]any{"api_key_env": "ANTHROPIC_API_KEY", "base_url": modelURL},
 			"claude-code": map[string]any{"type": "claude-code-cli", "binary_path": fakeClaudePath(),
-				"extra_args": fakeEnvArgs(map[string]string{"FAKE_CLAUDE_MODE": "text_only", "FAKE_CLAUDE_LOG": logs.argvLog, "FAKE_CLAUDE_STDIN_LOG": logs.stdinLog})},
+				"extra_args": fakeEnvArgs(map[string]string{"FAKE_CLAUDE_MODE": "text_only", "FAKE_CLAUDE_LOG": logs.argvLog, "FAKE_CLAUDE_STDIN_LOG": logs.stdinLog, "FAKE_CLAUDE_ENV_LINES": logs.envLines})},
 		}
 		return &claudeDriver{laneHost: h.open(t, writeGoalConfigWith(t, modelURL, scenarioConfig(c)), nil), claudeLogs: logs}
 	}
