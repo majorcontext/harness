@@ -380,7 +380,10 @@ func limit(r *http.Request) (int, error) {
 	if n == 0 {
 		return defaultLimit, err
 	}
-	return int(min(n, maxLimit)), err
+	if n > maxLimit {
+		return maxLimit, err
+	}
+	return int(n), err
 }
 
 func (h *handler[S]) create(w http.ResponseWriter, r *http.Request) error {
