@@ -74,7 +74,7 @@
           "parts": [
             {
               "kind": "text",
-              "text": "one"
+              "text": "\u003cmessage\u003e\none\n\u003c/message\u003e"
             }
           ]
         }

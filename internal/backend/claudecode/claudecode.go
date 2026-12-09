@@ -298,6 +298,12 @@ func (b *Backend) command(ctx context.Context, req turn.Request, r *run) (*exec.
 			return nil, err
 		}
 	}
+	if req.MaxTokens > 0 {
+		env = append(env, "CLAUDE_CODE_MAX_OUTPUT_TOKENS="+strconv.Itoa(req.MaxTokens))
+	}
+	if effort == modelref.EffortOff {
+		env = append(env, "CLAUDE_CODE_DISABLE_THINKING=1")
+	}
 	env = b.p.CLIEnv(env)
 	if b.p.SessionMirror && !req.OneShot {
 		if err := r.restore(b.p.ConfigDir); err != nil {
@@ -322,11 +328,11 @@ func cliEnviron() []string {
 // systemPrompt returns the --append-system-prompt value of a run: the tool
 // names, the entries of append_system_prompt, the skill segment of the
 // session, and the history directive of a session that another model began.
-// A one-shot call has the instructions of the call and the entries of append_system_prompt,
-// and replaces the system prompt of the CLI.
+// A one-shot call has the instructions of the call alone, and replaces the
+// system prompt of the CLI, as it does on the model API.
 func (b *Backend) systemPrompt(req turn.Request) string {
 	if req.OneShot {
-		return strings.Join(slices.DeleteFunc([]string{req.Instructions, b.system}, func(s string) bool { return s == "" }), "\n\n")
+		return req.Instructions
 	}
 	system, skills := b.system, req.Skills
 	if req.SystemOverride {

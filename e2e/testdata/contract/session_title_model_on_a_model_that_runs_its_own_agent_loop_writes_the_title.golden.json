@@ -60,6 +60,21 @@
     ]
   },
   "calls": {
+    "claude_title_call.a": {
+      "status": 200,
+      "body": {
+        "one_shot_runs": 1,
+        "one_shot_runs_with_text": 0,
+        "other_runs": 0,
+        "other_runs_with_text": 0,
+        "output_caps": [
+          "32"
+        ],
+        "thinking_disabled": [
+          "1"
+        ]
+      }
+    },
     "get_session.a": {
       "status": 200,
       "body": {

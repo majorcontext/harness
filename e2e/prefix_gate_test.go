@@ -18,7 +18,7 @@ const (
 )
 
 // notTurnMarkers are texts of the system prompt of a request that is no turn of a session: a title, a summary, and a goal evaluator each have a stream of their own.
-var notTurnMarkers = []string{"Generate a short title for a conversation", goalEvaluatorMarker}
+var notTurnMarkers = []string{"Name the conversation that begins with the user message", goalEvaluatorMarker}
 
 // checkPrefixes checks that each request of a session after the first sends the tools, the system prompt, and the cache key of the request before it, and a history that starts with the bytes of that request's history. Only the cache_control marker may move. A break that the spec designs is declared in breaks with its reason; a declared break that never happens fails.
 func checkPrefixes(t *testing.T, raws [][]byte, breaks map[string]string) {

@@ -1,7 +1,11 @@
 package e2e
 
 import (
+	"encoding/json"
 	"fmt"
+	"net/http"
+	"os"
+	"slices"
 	"strings"
 	"testing"
 
@@ -16,7 +20,7 @@ var sessionTitleRows = map[string]runtimeRow{
 	"session_rename_beats_the_derived_title_and_survives_a_restart":                  sameAsServe(),
 	"session_title_that_is_empty_has_a_line_break_or_is_too_long_is_invalid_request": sameAsServe(),
 	"session_title_model_writes_the_title_after_the_first_prompt":                    sameAsServe(),
-	"session_title_model_longer_than_eight_words_stays_whole":                        sameAsServe(),
+	"session_title_model_of_ten_words_stays_whole":                                   sameAsServe(),
 	"session_title_rename_to_the_derived_title_beats_a_later_model_title":            sameAsServe(),
 	"session_title_model_that_answers_empty_keeps_the_derived_title":                 sameAsServe(),
 	"session_title_without_a_title_model_sends_no_title_request":                     sameAsServe(),
@@ -24,7 +28,7 @@ var sessionTitleRows = map[string]runtimeRow{
 }
 
 func isTitleRequest(r harnesstest.Request) bool {
-	return strings.Contains(r.System, "Generate a short title for a conversation")
+	return strings.Contains(r.System, "Name the conversation that begins with the user message")
 }
 
 func notTitleRequest(r harnesstest.Request) bool { return !isTitleRequest(r) }
@@ -135,12 +139,67 @@ func (a awaitUsage) run(t *testing.T, r *run) {
 	})
 }
 
+// claudeTitleCall records what the one-shot spawn of the CLI, the one that keeps no session, was given:
+// whether its system prompt holds text, and the output cap and thinking switch of its environment.
+type claudeTitleCall struct{ as, contains string }
+
+func (a claudeTitleCall) run(t *testing.T, r *run) {
+	t.Helper()
+	d := claudeDriverOf(t, r)
+	data, err := os.ReadFile(d.argvLog)
+	if err != nil {
+		t.Fatalf("read argv log: %v", err)
+	}
+	var shots, others, shotSaw, otherSaw int
+	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
+		var argv []string
+		if err := json.Unmarshal([]byte(line), &argv); err != nil {
+			t.Fatalf("decode argv line %q: %v", line, err)
+		}
+		i := slices.IndexFunc(argv, func(s string) bool { return s == "--system-prompt" || s == "--append-system-prompt" })
+		saw := i >= 0 && i+1 < len(argv) && strings.Contains(argv[i+1], a.contains)
+		if slices.Contains(argv, "--no-session-persistence") {
+			shots++
+			if saw {
+				shotSaw++
+			}
+		} else {
+			others++
+			if saw {
+				otherSaw++
+			}
+		}
+	}
+	env, err := os.ReadFile(d.envLines)
+	if err != nil {
+		t.Fatalf("read env lines: %v", err)
+	}
+	caps, thinking := []string{}, []string{}
+	for _, line := range strings.Split(strings.TrimSpace(string(env)), "\n") {
+		var vars []string
+		if err := json.Unmarshal([]byte(line), &vars); err != nil {
+			t.Fatalf("decode env line %q: %v", line, err)
+		}
+		for _, v := range vars {
+			if c, ok := strings.CutPrefix(v, "CLAUDE_CODE_MAX_OUTPUT_TOKENS="); ok {
+				caps = append(caps, c)
+			}
+			if c, ok := strings.CutPrefix(v, "CLAUDE_CODE_DISABLE_THINKING="); ok {
+				thinking = append(thinking, c)
+			}
+		}
+	}
+	r.record(t, "claude_title_call", a.as, callResult{Status: http.StatusOK, Body: map[string]any{
+		"one_shot_runs": shots, "one_shot_runs_with_text": shotSaw, "other_runs": others, "other_runs_with_text": otherSaw,
+		"output_caps": caps, "thinking_disabled": thinking}})
+}
+
 func TestContractSessionTitleModel(t *testing.T) {
 	turn := harnesstest.Step{Name: "turn", Match: notTitleRequest, Reply: harnesstest.Reply{Text: "ok"}, Repeat: true}
 	runScenarios(t, []scenario{
 		{
 			name:   "session_title_model_on_a_model_that_runs_its_own_agent_loop_writes_the_title",
-			driver: ownsLoopConfig(map[string]any{"title_model": "claude-code/sonnet"}),
+			driver: ownsLoopConfig(map[string]any{"title_model": "claude-code/sonnet", "append_system_prompt": []string{"box guidance marker"}}),
 			model:  []harnesstest.Step{turn},
 			actions: []action{
 				create{as: "a"},
@@ -148,6 +207,7 @@ func TestContractSessionTitleModel(t *testing.T) {
 				waitIdle{as: "a"},
 				awaitTitle{as: "a", title: "Claude answer"},
 				awaitUsage{as: "a", input: 12},
+				claudeTitleCall{as: "a", contains: "box guidance marker"},
 				getSession{as: "a"},
 			},
 		},
@@ -216,12 +276,12 @@ func TestContractSessionTitleModelLong(t *testing.T) {
 	turn := harnesstest.Step{Name: "turn", Match: notTitleRequest, Reply: harnesstest.Reply{Text: "ok"}, Repeat: true}
 	runScenarios(t, []scenario{
 		{
-			name:       "session_title_model_longer_than_eight_words_stays_whole",
+			name:       "session_title_model_of_ten_words_stays_whole",
 			concurrent: true,
 			config:     map[string]any{"title_model": "anthropic/title-model"},
 			model: []harnesstest.Step{
 				turn,
-				{Name: "title", Match: isTitleRequest, Reply: harnesstest.Reply{Text: "Jev classifier for repo and project routing on every new box", Block: true, Usage: harnesstest.Usage{Input: 11, Output: 7}}},
+				{Name: "title", Match: isTitleRequest, Reply: harnesstest.Reply{Text: "Jev classifier for repo and project routing on every box", Block: true, Usage: harnesstest.Usage{Input: 11, Output: 7}}},
 			},
 			actions: []action{
 				create{as: "a"},
@@ -229,7 +289,7 @@ func TestContractSessionTitleModelLong(t *testing.T) {
 				waitIdle{as: "a"},
 				awaitRequests{n: 2},
 				release{step: "title"},
-				awaitTitle{as: "a", title: "Jev classifier for repo and project routing on every new box"},
+				awaitTitle{as: "a", title: "Jev classifier for repo and project routing on every box"},
 				awaitUsage{as: "a", input: 16},
 				getSession{as: "a"},
 			},

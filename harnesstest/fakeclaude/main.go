@@ -15,6 +15,7 @@
 //	FAKE_CLAUDE_STATE      file path whose name counts the spawns
 //	FAKE_CLAUDE_INIT_TOOLS     JSON tool list of the init frame
 //	FAKE_CLAUDE_ENV_LOG        receives the environment as a JSON array
+//	FAKE_CLAUDE_ENV_LINES      receives the environment of each run as one JSON array on a line
 //	FAKE_CLAUDE_CWD_LOG        receives the working directory
 //	FAKE_CLAUDE_SIGNAL_LOG     receives the name of a SIGINT before the exit
 //	FAKE_CLAUDE_SPAWN_MODES    "n=mode,..." runs mode in spawn n instead of FAKE_CLAUDE_MODE
