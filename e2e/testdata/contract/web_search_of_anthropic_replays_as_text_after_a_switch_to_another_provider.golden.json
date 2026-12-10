@@ -112,6 +112,7 @@
       "status": 200,
       "body": [
         {
+          "chat_max_tokens": 25000,
           "messages": [
             {
               "parts": [

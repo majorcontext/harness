@@ -3,6 +3,7 @@
     {
       "system_has_goal_evaluator": false,
       "model": "fireworks/accounts/fireworks/routers/firerouter",
+      "chat_max_tokens": 25000,
       "user": "ses:a",
       "prompt_cache_key": "ses:a",
       "tools": [
@@ -50,6 +51,7 @@
     {
       "system_has_goal_evaluator": false,
       "model": "fireworks/accounts/fireworks/routers/firerouter",
+      "chat_max_tokens": 25000,
       "user": "ses:a",
       "prompt_cache_key": "ses:a",
       "tools": [
@@ -121,6 +123,7 @@
     {
       "system_has_goal_evaluator": false,
       "model": "fireworks/accounts/fireworks/routers/firerouter",
+      "chat_max_tokens": 25000,
       "user": "ses:a",
       "prompt_cache_key": "ses:a",
       "tools": [
@@ -210,6 +213,7 @@
     {
       "system_has_goal_evaluator": false,
       "model": "fireworks/accounts/fireworks/routers/firerouter",
+      "chat_max_tokens": 25000,
       "user": "ses:a",
       "prompt_cache_key": "ses:a",
       "tools": [
@@ -317,6 +321,7 @@
     {
       "system_has_goal_evaluator": false,
       "model": "fireworks/accounts/fireworks/routers/firerouter",
+      "chat_max_tokens": 25000,
       "user": "ses:a",
       "prompt_cache_key": "ses:a",
       "tools": [
@@ -391,6 +396,7 @@
     {
       "system_has_goal_evaluator": false,
       "model": "fireworks/accounts/fireworks/routers/firerouter",
+      "chat_max_tokens": 25000,
       "user": "ses:a",
       "prompt_cache_key": "ses:a",
       "tools": [
@@ -489,6 +495,7 @@
     {
       "system_has_goal_evaluator": false,
       "model": "fireworks/accounts/fireworks/routers/firerouter",
+      "chat_max_tokens": 25000,
       "user": "ses:a",
       "prompt_cache_key": "ses:a",
       "tools": [
@@ -605,6 +612,7 @@
     {
       "system_has_goal_evaluator": false,
       "model": "fireworks/accounts/fireworks/routers/firerouter",
+      "chat_max_tokens": 25000,
       "user": "ses:a",
       "prompt_cache_key": "ses:a",
       "tools": [
@@ -745,6 +753,7 @@
     {
       "system_has_goal_evaluator": false,
       "model": "fireworks/accounts/fireworks/routers/firerouter",
+      "chat_max_tokens": 25000,
       "user": "ses:a",
       "prompt_cache_key": "ses:a",
       "tools": [
@@ -903,6 +912,7 @@
     {
       "system_has_goal_evaluator": false,
       "model": "fireworks/accounts/fireworks/routers/firerouter",
+      "chat_max_tokens": 25000,
       "user": "ses:a",
       "prompt_cache_key": "ses:a",
       "tools": [
