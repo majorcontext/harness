@@ -73,7 +73,7 @@ OpenRouter, Ollama, and other endpoints.
 
 `-c` continues the newest session that you started in the current directory. It
 fails when that directory has none. `harness sessions` lists the saved sessions
-(ID, creation time, message count), and `-r <id>` resumes one. `harness sessions import -dir D`
+(ID, creation time, message count, title), and `-r <id>` resumes one. `harness sessions import -dir D`
 fills an empty directory from `SyncBatch` JSON lines on stdin:
 
 ```bash
@@ -142,8 +142,10 @@ model keys behind a same-origin proxy, never in the page. See
 ## Examples
 
 [examples/](examples) holds small programs that run (`prompt`, `custom-tool`,
-`switch-model`, `guardrail`). They need `ANTHROPIC_API_KEY`; see
-[Embedding](docs/embedding.md#examples).
+`switch-model`, `guardrail`, `embed-server`) and a process plugin in
+TypeScript. All but `embed-server` take the default model the same way
+`harness run` does: `ANTHROPIC_API_KEY` when it is set, else your ChatGPT or
+Claude login. See [Embedding](docs/embedding.md#examples).
 
 ## Configuration
 
