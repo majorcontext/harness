@@ -6,6 +6,16 @@ import (
 	"github.com/majorcontext/harness/harnesstest"
 )
 
+var effortChatRows = map[string]runtimeRow{"bifrost_raises_max_tokens_unless_reasoning_is_off": sameAsServe()}
+
+// capIf records the response cap n of a request only when ok, so a golden omits a cap that it does not pin.
+func capIf(ok bool, n int) int {
+	if !ok {
+		return 0
+	}
+	return n
+}
+
 func effortTurns(model string, levels ...string) []action {
 	actions := []action{create{as: "a", model: model}}
 	for _, l := range levels {
@@ -152,6 +162,12 @@ func TestContractEffortLevelsChat(t *testing.T) {
 			chat:    true,
 			model:   effortSteps("xhigh", "max"),
 			actions: effortTurns("", "xhigh", "max"),
+		},
+		{
+			name:    "bifrost_raises_max_tokens_unless_reasoning_is_off",
+			chat:    true,
+			model:   effortSteps("unset", "low", "high", "off"),
+			actions: append([]action{create{as: "a"}, submit{as: "a", text: "unset"}, waitIdle{as: "a"}}, effortTurns("", "low", "high", "off")[1:]...),
 		},
 	})
 }

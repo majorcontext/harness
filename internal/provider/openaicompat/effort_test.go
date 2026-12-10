@@ -68,3 +68,25 @@ func TestEffortOffSendsLiteralOff(t *testing.T) {
 		t.Errorf("effort off: wire missing literal reasoning_effort off: %s", raw)
 	}
 }
+
+func TestEffortRaisesMaxTokensToTheFloorUnlessOff(t *testing.T) {
+	for _, c := range []struct {
+		effort    modelref.Effort
+		cap, want int
+	}{
+		{modelref.EffortUnset, 8192, 25000},
+		{modelref.EffortMinimal, 8192, 10000},
+		{modelref.EffortLow, 8192, 12000},
+		{modelref.EffortMedium, 8192, 18000},
+		{modelref.EffortHigh, 8192, 25000},
+		{modelref.EffortOff, 8192, 8192},
+		{modelref.EffortOff, 32, 32},
+		{modelref.EffortLow, 64000, 64000},
+	} {
+		req := baseRequest(message.Message{Role: message.RoleUser, Parts: message.Parts{&message.Text{Text: "hi"}}})
+		req.Effort, req.MaxTokens = c.effort, c.cap
+		if got := mustTranscode(t, req).MaxTokens; got != c.want {
+			t.Errorf("effort %q cap %d: max_tokens = %d, want %d", c.effort, c.cap, got, c.want)
+		}
+	}
+}

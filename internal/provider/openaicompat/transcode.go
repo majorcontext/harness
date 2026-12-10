@@ -127,6 +127,23 @@ type transcodeOptions struct {
 	noPromptCacheKey bool
 }
 
+// reasoningOutputFloor is the least max_tokens of a request that can reason.
+// Reasoning tokens count against max_tokens on upstreams such as Vertex Gemini.
+// An unset effort gets the high floor, as the upstream default can reason at
+// any level.
+func reasoningOutputFloor(e modelref.Effort) int {
+	switch e {
+	case modelref.EffortMinimal:
+		return 10000
+	case modelref.EffortLow:
+		return 12000
+	case modelref.EffortMedium:
+		return 18000
+	default:
+		return 25000
+	}
+}
+
 // transcodeRequest maps a canonical request to the chat-completions wire with
 // the default options.
 func transcodeRequest(req *provider.Request, family string) (*apiRequest, error) {
@@ -157,25 +174,20 @@ func transcodeRequestOpts(req *provider.Request, family string, opts transcodeOp
 	// (unset means "provider default", not "reasoning off"). Fireworks
 	// kimi-k3 through Bifrost has been observed to stream a full reasoning
 	// block by default when the field is absent; sending the literal "off"
-	// has been observed to fully suppress it. EffortUnset omits the field,
-	// exactly as before.
+	// has been observed to fully suppress it. EffortUnset omits the field.
 	//
-	// Unlike the anthropic and openai adapters, this one does NOT drop
-	// temperature/top_p or raise a max_tokens floor here. This is a generic
-	// openai-compatible gateway adapter: whether a reasoning model rejects
-	// temperature, and whether reasoning tokens count against max_tokens, is the
-	// GATEWAY's concern, and different openai-compat providers disagree (some
-	// accept temperature with reasoning). The gateway normalizes upstream.
-	// Bifrost's /chat/completions has been observed to accept
-	// reasoning_effort at low/medium/high with a small max_tokens and
-	// return reasoning without a "max_tokens must exceed budget" error —
-	// so no local adjustment is needed for the deployed route. A future
-	// non-normalizing gateway would need per-provider handling here.
+	// This adapter keeps temperature and top_p: openai-compat upstreams
+	// disagree on whether reasoning rejects them, and the gateway normalizes.
+	// Every effort but off raises max_tokens to a floor, because an upstream
+	// such as Vertex Gemini also reasons when the field is absent.
 	switch {
 	case req.Effort == modelref.EffortOff:
 		out.ReasoningEffort = "off"
 	case req.Effort.Reasoning():
 		out.ReasoningEffort = string(req.Effort)
+	}
+	if req.Effort != modelref.EffortOff {
+		out.MaxTokens = max(out.MaxTokens, reasoningOutputFloor(req.Effort))
 	}
 
 	// SessionKey, when set, becomes BOTH the wire "user" field and the wire

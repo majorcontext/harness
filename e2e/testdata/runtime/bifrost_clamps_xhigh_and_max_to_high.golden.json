@@ -3,6 +3,7 @@
     {
       "system_has_goal_evaluator": false,
       "model": "fireworks/accounts/fireworks/routers/firerouter",
+      "chat_max_tokens": 25000,
       "reasoning_effort": "high",
       "user": "ses:a",
       "prompt_cache_key": "ses:a",
@@ -45,6 +46,7 @@
     {
       "system_has_goal_evaluator": false,
       "model": "fireworks/accounts/fireworks/routers/firerouter",
+      "chat_max_tokens": 25000,
       "reasoning_effort": "high",
       "user": "ses:a",
       "prompt_cache_key": "ses:a",

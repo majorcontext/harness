@@ -78,7 +78,7 @@ func TestStreamAssembly(t *testing.T) {
 		Model:     modelref.ModelRef{Provider: "openrouter", Model: "some/model"},
 		System:    []string{"sys"},
 		Messages:  []message.Message{{Role: message.RoleUser, Parts: message.Parts{&message.Text{Text: "ls please"}}}},
-		MaxTokens: 1024,
+		MaxTokens: 30000,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -152,7 +152,7 @@ func TestStreamAssembly(t *testing.T) {
 		t.Errorf("usage = %+v", done.Usage)
 	}
 	if md := done.RequestMetadata; md == nil || md.ResponseID != "chatcmpl_1" || md.RequestBytes == 0 || md.InstructionsBytes == 0 || md.HistoryBytes == 0 ||
-		md.MaxOutputTokens != 1024 || md.ProviderUsage == nil || *md.ProviderUsage != (provider.RawUsage{Input: 100, Output: 42}) {
+		md.MaxOutputTokens != 30000 || md.ProviderUsage == nil || *md.ProviderUsage != (provider.RawUsage{Input: 100, Output: 42}) {
 		t.Errorf("request metadata = %+v, want response id, sizes, max tokens, and raw usage", md)
 	}
 

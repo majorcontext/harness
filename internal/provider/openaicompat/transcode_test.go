@@ -125,8 +125,8 @@ func TestTranscodeBasics(t *testing.T) {
 	if out.StreamOptions == nil || !out.StreamOptions.IncludeUsage {
 		t.Errorf("stream_options = %+v", out.StreamOptions)
 	}
-	if out.MaxTokens != 4096 {
-		t.Errorf("max_tokens = %d", out.MaxTokens)
+	if out.MaxTokens != 25000 {
+		t.Errorf("max_tokens = %d, want the unset-effort floor", out.MaxTokens)
 	}
 }
 

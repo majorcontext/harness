@@ -75,6 +75,7 @@ type normRequest struct {
 	ThinkingBudgetTokens   int              `json:"thinking_budget_tokens,omitempty"`
 	Effort                 string           `json:"effort,omitempty"`
 	AdaptiveMaxTokens      int              `json:"adaptive_max_tokens,omitempty"`
+	ChatMaxTokens          int              `json:"chat_max_tokens,omitempty"`
 	ServiceTier            string           `json:"service_tier,omitempty"`
 	ReasoningEffort        string           `json:"reasoning_effort,omitempty"`
 	User                   string           `json:"user,omitempty"`
@@ -300,9 +301,7 @@ func normalizeRun(reqs []harnesstest.Request, sessions map[string][]transcriptMe
 			User:                   n.id(r.User),
 			PromptCacheKey:         n.id(r.PromptCacheKey),
 			Tools:                  slices.Sorted(slices.Values(r.Tools)), DeferredTools: r.DeferredTools,
-		}
-		if r.ThinkingType == "adaptive" {
-			nr.AdaptiveMaxTokens = r.MaxTokens
+			AdaptiveMaxTokens: capIf(r.ThinkingType == "adaptive", r.MaxTokens), ChatMaxTokens: capIf(r.User != "" && r.MaxTokens != 8192, r.MaxTokens),
 		}
 		if len(r.Tools) == 0 {
 			nr.Tools = nil
