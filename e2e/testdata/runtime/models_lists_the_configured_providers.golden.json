@@ -318,6 +318,20 @@
         },
         {
           "context_window": 1000000,
+          "description": "OpenAI's flagship reasoning model for complex coding, visual design, research and professional work, with native audio understanding.",
+          "efforts": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "id": "codex/gpt-6.3-astra",
+          "name": "GPT-6.3 Astra",
+          "provider": "codex"
+        },
+        {
+          "context_window": 1000000,
           "description": "A frontier reasoning model for coding, computer use, and professional work such as slides, spreadsheets, and documents.",
           "efforts": [
             "low",

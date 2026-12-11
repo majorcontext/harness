@@ -67,6 +67,7 @@ var openaiContextWindows = map[string]int{
 	"gpt-6.2-astra-healthcare": 1050000,
 	"gpt-6.2-sol":              1050000,
 	"gpt-6.2-sol-healthcare":   1050000,
+	"gpt-6.3-astra":            1050000,
 	"gpt-daybreak-blue-latest": 1050000,
 	"gpt-daybreak-red-latest":  400000,
 	"o1":                       200000,
