@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/majorcontext/harness/internal/eventlog"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/eventlog"
+	"go.majorcontext.com/harness/protocol"
 )
 
 func TestStepEndAfterCancellation(t *testing.T) {

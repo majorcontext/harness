@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 var t0 = time.Date(2026, 10, 2, 12, 0, 0, 0, time.UTC)

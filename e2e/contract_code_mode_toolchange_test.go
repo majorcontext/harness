@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 const toolChangeBetaHeader = "mid-conversation-tool-changes-2026-07-01"

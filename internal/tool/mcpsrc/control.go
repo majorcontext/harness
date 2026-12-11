@@ -11,8 +11,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/majorcontext/harness/internal/turn"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/turn"
+	"go.majorcontext.com/harness/protocol"
 )
 
 const deferDescription = "Inspect this session's configured MCP servers, and run deferred MCP tools. " +

@@ -13,9 +13,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/claudeauth"
-	"github.com/majorcontext/harness/internal/codexauth"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/claudeauth"
+	"go.majorcontext.com/harness/internal/codexauth"
 )
 
 const loginUsage = "usage: harness login codex [--device] [--no-browser] [--status]\n       harness login claude-code [--console] [--sso] [--status]\n       harness logout codex\n       harness logout claude-code"

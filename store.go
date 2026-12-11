@@ -5,7 +5,7 @@ import (
 	"context"
 	"io"
 
-	"github.com/majorcontext/harness/internal/session"
+	"go.majorcontext.com/harness/internal/session"
 )
 
 // Store holds each session as an append-only log of opaque records.

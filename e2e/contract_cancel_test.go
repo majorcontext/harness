@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness/internal/testpoll"
+	"go.majorcontext.com/harness/internal/testpoll"
 )
 
 // fileHolds waits until the file in the work directory holds want.

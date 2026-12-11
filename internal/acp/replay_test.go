@@ -8,8 +8,8 @@ import (
 	"log/slog"
 	"testing"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/protocol"
 )
 
 type fakeReader struct{ msgs []protocol.Message }

@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // untrackedLargeCutoff matches the snapshot of opencode: an untracked file

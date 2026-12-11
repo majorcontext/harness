@@ -4,9 +4,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 
-	"github.com/majorcontext/harness/internal/turn"
+	"go.majorcontext.com/harness/internal/turn"
 )
 
 // liveMessage is one API response that stream events are streaming.

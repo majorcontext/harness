@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/internal/message"
+	"go.majorcontext.com/harness/internal/message"
 )
 
 // TestPromptCacheKeyDisabledOmitsFieldKeepsUser: a deployment whose upstream

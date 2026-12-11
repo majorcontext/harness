@@ -12,7 +12,7 @@ import (
 	"testing/synctest"
 	"time"
 
-	pub "github.com/majorcontext/harness/plugin"
+	pub "go.majorcontext.com/harness/plugin"
 )
 
 // This file is the specification for ONE property: a harness may keep

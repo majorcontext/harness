@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness/harnesstest"
-	"github.com/majorcontext/harness/internal/testpoll"
+	"go.majorcontext.com/harness/harnesstest"
+	"go.majorcontext.com/harness/internal/testpoll"
 )
 
 // nodeHostName names the Node wasm host in the subtests of the ACP table.

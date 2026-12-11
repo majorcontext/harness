@@ -5,7 +5,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 type lightEntry struct {

@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 // loginHost is a cliHost whose config names the scripted OAuth issuer. The

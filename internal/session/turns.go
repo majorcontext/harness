@@ -6,19 +6,19 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/majorcontext/harness/internal/testhook"
+	"go.majorcontext.com/harness/internal/testhook"
 	"slices"
 	"strings"
 	"time"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 
-	"github.com/majorcontext/harness/internal/eventlog"
-	"github.com/majorcontext/harness/internal/plugin"
-	"github.com/majorcontext/harness/internal/prompt"
-	"github.com/majorcontext/harness/internal/provider"
-	"github.com/majorcontext/harness/internal/tracing"
-	"github.com/majorcontext/harness/internal/turn"
+	"go.majorcontext.com/harness/internal/eventlog"
+	"go.majorcontext.com/harness/internal/plugin"
+	"go.majorcontext.com/harness/internal/prompt"
+	"go.majorcontext.com/harness/internal/provider"
+	"go.majorcontext.com/harness/internal/tracing"
+	"go.majorcontext.com/harness/internal/turn"
 )
 
 const (

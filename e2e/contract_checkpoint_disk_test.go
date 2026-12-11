@@ -16,8 +16,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/protocol"
-	"github.com/majorcontext/harness/store"
+	"go.majorcontext.com/harness/protocol"
+	"go.majorcontext.com/harness/store"
 )
 
 type diskCheckpoint struct{ first, child, bin string }

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 // browserTurn is the answer of one prompt that a tab ran.

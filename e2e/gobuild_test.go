@@ -20,7 +20,7 @@ func goBuild(root, outDir string) error {
 	}
 	builds := []build{{"./harnesstest/fakeclaude", "fakeclaude", nil}, {"./cmd/harness", "harness", nil}}
 	if os.Getenv("HARNESS_E2E_COVER") == "1" {
-		builds[1] = build{"./cmd/harness", "harness-covered", []string{"-cover", "-covermode=atomic", "-coverpkg=github.com/majorcontext/harness/..."}}
+		builds[1] = build{"./cmd/harness", "harness-covered", []string{"-cover", "-covermode=atomic", "-coverpkg=go.majorcontext.com/harness/..."}}
 		builds = append(builds, build{"./harnesstest/coverwrap", "harness", nil})
 	}
 	for _, b := range builds {

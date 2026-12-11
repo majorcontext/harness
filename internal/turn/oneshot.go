@@ -6,8 +6,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/majorcontext/harness/internal/toolresult"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/toolresult"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // The caps of a oneshot_call line keep its text near 73 KiB, so even with

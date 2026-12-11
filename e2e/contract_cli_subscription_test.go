@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 // subscriptionHost is a cliHost whose user config sets no model. The config holds the anthropic double and extra.

@@ -3,7 +3,7 @@ package eventlog
 import (
 	"errors"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 func (l *LightState) validateCheckpoint() error {

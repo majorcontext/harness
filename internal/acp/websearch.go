@@ -3,7 +3,7 @@ package acp
 import (
 	"encoding/json"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 type resourceLink struct {

@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	pub "github.com/majorcontext/harness/plugin"
+	pub "go.majorcontext.com/harness/plugin"
 )
 
 // TestTypeScriptSDKConformance exercises the TypeScript/JS plugin SDK

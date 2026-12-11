@@ -12,8 +12,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/storetest"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/storetest"
 )
 
 func TestImportDiskStore(t *testing.T) {

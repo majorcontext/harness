@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/majorcontext/harness/config"
+	"go.majorcontext.com/harness/config"
 )
 
 type nameValue struct {

@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 type accountProxyCapture struct {

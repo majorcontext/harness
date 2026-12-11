@@ -6,8 +6,8 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // SetMCPServers makes servers the live set of runtime MCP servers. Config.MCPServers is the set at the start of the

@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness/harnesstest"
-	"github.com/majorcontext/harness/internal/testpoll"
+	"go.majorcontext.com/harness/harnesstest"
+	"go.majorcontext.com/harness/internal/testpoll"
 )
 
 // putMCP sends PUT /mcp/servers. servers names the fixtures that the live set holds, and edit changes the entry of

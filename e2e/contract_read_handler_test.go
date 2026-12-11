@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/httpapi"
-	"github.com/majorcontext/harness/protocol"
-	"github.com/majorcontext/harness/store"
+	"go.majorcontext.com/harness/httpapi"
+	"go.majorcontext.com/harness/protocol"
+	"go.majorcontext.com/harness/store"
 )
 
 type waitingInputs map[string][]protocol.QueuedInput

@@ -15,7 +15,7 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/majorcontext/harness/internal/mcp"
+	"go.majorcontext.com/harness/internal/mcp"
 )
 
 func mcpTestSpec() MCPSpec {

@@ -11,13 +11,13 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 
-	"github.com/majorcontext/harness/internal/backend/modelapi"
-	"github.com/majorcontext/harness/internal/eventlog"
-	"github.com/majorcontext/harness/internal/message"
-	"github.com/majorcontext/harness/internal/provider"
-	"github.com/majorcontext/harness/internal/turn"
+	"go.majorcontext.com/harness/internal/backend/modelapi"
+	"go.majorcontext.com/harness/internal/eventlog"
+	"go.majorcontext.com/harness/internal/message"
+	"go.majorcontext.com/harness/internal/provider"
+	"go.majorcontext.com/harness/internal/turn"
 )
 
 // runOn runs session s1 on an Anthropic model served by p. Each compaction keeps one turn.

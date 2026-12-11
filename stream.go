@@ -6,8 +6,8 @@ import (
 	"iter"
 	"sync/atomic"
 
-	"github.com/majorcontext/harness/internal/session"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/session"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // Stream owns the lossless events of one input and must be closed when not consumed.

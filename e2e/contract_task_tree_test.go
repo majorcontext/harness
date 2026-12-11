@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 // grandchildren is the model script of a root that spawns a child, which

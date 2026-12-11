@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 // TestACPSessionNewRacesEndOfInput closes the input right after session/new.

@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness/harnesstest"
-	"github.com/majorcontext/harness/internal/modelmeta"
-	"github.com/majorcontext/harness/internal/modelref"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/harnesstest"
+	"go.majorcontext.com/harness/internal/modelmeta"
+	"go.majorcontext.com/harness/internal/modelref"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // readingTime is the record time of the newest context.measured record that measured tokens.

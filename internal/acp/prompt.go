@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/internal/acp/rpc"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/internal/acp/rpc"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // interruptBudget bounds the interrupt of a turn whose prompt the peer

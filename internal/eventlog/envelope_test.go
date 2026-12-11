@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 func TestEnvelopeWireShape(t *testing.T) {

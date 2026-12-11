@@ -12,7 +12,7 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 const devScript = "echo ready-line; echo second; sleep 100"

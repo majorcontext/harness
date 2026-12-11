@@ -18,10 +18,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness/internal/testpoll"
-	"github.com/majorcontext/harness/internal/workspace"
-	"github.com/majorcontext/harness/internal/workspace/workspacetest"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/testpoll"
+	"go.majorcontext.com/harness/internal/workspace"
+	"go.majorcontext.com/harness/internal/workspace/workspacetest"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // TestMain keeps every test off the home directory and the config of the

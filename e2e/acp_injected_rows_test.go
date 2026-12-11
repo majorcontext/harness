@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness/harnesstest"
-	"github.com/majorcontext/harness/internal/testpoll"
+	"go.majorcontext.com/harness/harnesstest"
+	"go.majorcontext.com/harness/internal/testpoll"
 )
 
 // fakeClock is the clock of the injected logins of the in-process host. A step moves it.

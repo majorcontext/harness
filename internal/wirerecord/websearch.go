@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/harness/internal/codexauth"
+	"go.majorcontext.com/harness/internal/codexauth"
 )
 
 const (

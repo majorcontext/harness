@@ -3,7 +3,7 @@ package e2e
 import (
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 var effortChatRows = map[string]runtimeRow{"bifrost_raises_max_tokens_unless_reasoning_is_off": sameAsServe()}

@@ -17,8 +17,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness/internal/testpoll"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/testpoll"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // fakeClaudePath is the harnesstest/fakeclaude binary that buildHarness

@@ -4,7 +4,7 @@ import (
 	"context"
 	"iter"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // Subscription owns a lossless live queue until Close or its context ends.

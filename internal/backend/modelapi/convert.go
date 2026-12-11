@@ -8,11 +8,11 @@ import (
 	"fmt"
 	"io/fs"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 
-	"github.com/majorcontext/harness/internal/admit"
-	"github.com/majorcontext/harness/internal/message"
-	"github.com/majorcontext/harness/internal/turn"
+	"go.majorcontext.com/harness/internal/admit"
+	"go.majorcontext.com/harness/internal/message"
+	"go.majorcontext.com/harness/internal/turn"
 )
 
 // toMessage maps m to the provider message. A blob part reads its bytes through req.Blob.

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/internal/acp"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/acp"
+	"go.majorcontext.com/harness/protocol"
 )
 
 func TestErrorCodesAgreeAcrossTheirSources(t *testing.T) {

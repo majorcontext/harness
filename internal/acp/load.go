@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"path/filepath"
 
-	"github.com/majorcontext/harness"
+	"go.majorcontext.com/harness"
 )
 
 // setupResult is the answer of session/load and session/resume.

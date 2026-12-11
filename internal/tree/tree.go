@@ -14,13 +14,13 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 
-	"github.com/majorcontext/harness/internal/eventlog"
-	"github.com/majorcontext/harness/internal/modelref"
-	"github.com/majorcontext/harness/internal/prompt"
-	"github.com/majorcontext/harness/internal/session"
-	"github.com/majorcontext/harness/internal/tracing"
+	"go.majorcontext.com/harness/internal/eventlog"
+	"go.majorcontext.com/harness/internal/modelref"
+	"go.majorcontext.com/harness/internal/prompt"
+	"go.majorcontext.com/harness/internal/session"
+	"go.majorcontext.com/harness/internal/tracing"
 )
 
 // Node is a session that the runtime runs, as the tree sees it.

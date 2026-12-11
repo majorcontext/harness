@@ -10,11 +10,11 @@ import (
 	"testing"
 	"testing/synctest"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/httpapi"
-	"github.com/majorcontext/harness/internal/command"
-	"github.com/majorcontext/harness/protocol"
-	"github.com/majorcontext/harness/store"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/httpapi"
+	"go.majorcontext.com/harness/internal/command"
+	"go.majorcontext.com/harness/protocol"
+	"go.majorcontext.com/harness/store"
 )
 
 func typed(id, s string) protocol.Input {

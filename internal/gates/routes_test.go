@@ -9,11 +9,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/httpapi"
-	"github.com/majorcontext/harness/internal/server"
-	"github.com/majorcontext/harness/protocol"
-	"github.com/majorcontext/harness/store"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/httpapi"
+	"go.majorcontext.com/harness/internal/server"
+	"go.majorcontext.com/harness/protocol"
+	"go.majorcontext.com/harness/store"
 )
 
 var probeMethods = []string{http.MethodGet, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete}

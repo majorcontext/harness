@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 
-	"github.com/majorcontext/harness"
+	"go.majorcontext.com/harness"
 )
 
 // closeSession cancels the work of a session as session/cancel does, waits for

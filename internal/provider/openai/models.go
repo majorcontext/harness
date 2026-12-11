@@ -10,8 +10,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/majorcontext/harness/internal/codexauth"
-	"github.com/majorcontext/harness/internal/modelmeta"
+	"go.majorcontext.com/harness/internal/codexauth"
+	"go.majorcontext.com/harness/internal/modelmeta"
 )
 
 // maxModelList bounds the body of a model list.

@@ -10,7 +10,7 @@ import (
 	"sort"
 	"sync"
 
-	"github.com/majorcontext/harness"
+	"go.majorcontext.com/harness"
 )
 
 // MemStore is an in-memory Store for tests.

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 // injectedEntry is the codex entry of a deployment whose server adds the credential.

@@ -17,6 +17,10 @@ First tagged release.
 - **Session titles** — the title model gets a title prompt that asks for sentence case, a noun phrase and not a question, three examples, and the message inside `<message>` tags. A title with a leading `Title:` label loses it, and an answer with `<`, `>`, a backtick, or more than 10 words gives no title, so the derived title applies. The Claude Code backend sends a one-shot call only its instructions as the system prompt, sets `CLAUDE_CODE_MAX_OUTPUT_TOKENS` from the call cap, and sets `CLAUDE_CODE_DISABLE_THINKING=1` for effort `off`.
 - **`oneshot_call` log line** (`internal/turn`) — every model call with no tools (a title call, a compaction summary, a goal evaluation, a plugin model call) logs one INFO line with the system prompt that the backend sent, the messages, and the raw answer, plus the model, duration, and token counts. A failed call adds `error`. Each text is masked like a tool result and capped (system 32 KiB, messages 32 KiB and 64 messages, answer 8 KiB, error 1 KiB). The line holds prompt text.
 
+### Changed
+
+- **Module path `go.majorcontext.com/harness`** — the Go module path changes from `github.com/majorcontext/harness`. Import `go.majorcontext.com/harness`, `go.majorcontext.com/harness/config`, and the other public packages under the new path, and run `go install go.majorcontext.com/harness/cmd/harness@latest`. The old path has no release. `examples/embed-server` moves to `go.majorcontext.com/gatekeeper` v0.42.0 and `go.majorcontext.com/keep` v0.8.0.
+
 ### Fixed
 
 - **Output cap of a reasoning model on `openai-compat`** — a request on an `openai-compat` entry raises `max_tokens` to 10000, 12000, 18000, or 25000 tokens for `minimal`, `low`, `medium`, or `high`, and to 25000 tokens when the effort is unset; `off` keeps the cap. Reasoning tokens count against the cap on upstreams such as Vertex Gemini through Bifrost, so a turn on `bifrost/vertex/gemini-4-neon` no longer fails with `stream_truncated` after the reasoning uses the 8192-token default.

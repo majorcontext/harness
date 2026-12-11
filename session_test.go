@@ -11,12 +11,12 @@ import (
 	"testing"
 	"testing/synctest"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/harnesstest"
-	"github.com/majorcontext/harness/internal/turn"
-	"github.com/majorcontext/harness/protocol"
-	"github.com/majorcontext/harness/store"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/harnesstest"
+	"go.majorcontext.com/harness/internal/turn"
+	"go.majorcontext.com/harness/protocol"
+	"go.majorcontext.com/harness/store"
 )
 
 // watch reads the events of s after seq after, submits in at the first

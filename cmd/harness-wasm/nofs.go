@@ -9,8 +9,8 @@ import (
 	"os"
 	"syscall"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/internal/acp"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/internal/acp"
 )
 
 // errNoFilesystem is the sentence for a host with no file system. wasm_exec.js then installs a stub whose every call

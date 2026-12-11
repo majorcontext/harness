@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // ImportSummary counts what ImportBatches applied.

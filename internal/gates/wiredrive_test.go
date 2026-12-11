@@ -18,7 +18,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 func post(t *testing.T, url string, header map[string]string, body string) (int, []byte) {

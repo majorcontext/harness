@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness/harnesstest"
-	"github.com/majorcontext/harness/internal/testpoll"
+	"go.majorcontext.com/harness/harnesstest"
+	"go.majorcontext.com/harness/internal/testpoll"
 )
 
 const termGrace = 10 * time.Second

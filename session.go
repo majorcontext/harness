@@ -6,7 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/majorcontext/harness/internal/tool/mcpsrc"
+	"go.majorcontext.com/harness/internal/tool/mcpsrc"
 	"io"
 	"io/fs"
 	"iter"
@@ -14,15 +14,15 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/admit"
-	"github.com/majorcontext/harness/internal/eventlog"
-	"github.com/majorcontext/harness/internal/modelmeta"
-	"github.com/majorcontext/harness/internal/modelref"
-	"github.com/majorcontext/harness/internal/session"
-	"github.com/majorcontext/harness/internal/storecheck"
-	"github.com/majorcontext/harness/internal/turn"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/admit"
+	"go.majorcontext.com/harness/internal/eventlog"
+	"go.majorcontext.com/harness/internal/modelmeta"
+	"go.majorcontext.com/harness/internal/modelref"
+	"go.majorcontext.com/harness/internal/session"
+	"go.majorcontext.com/harness/internal/storecheck"
+	"go.majorcontext.com/harness/internal/turn"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // Session is a shared handle on a running session; it stops for good at Done.

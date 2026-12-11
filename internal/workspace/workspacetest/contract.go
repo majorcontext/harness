@@ -14,8 +14,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/internal/workspace"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/workspace"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // Fixture is one engine and the way to make and measure its work trees.

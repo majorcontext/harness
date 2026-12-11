@@ -4,8 +4,8 @@ package main
 import (
 	"log"
 
-	"github.com/majorcontext/harness/examples/guardrail/internal/guard"
-	"github.com/majorcontext/harness/plugin"
+	"go.majorcontext.com/harness/examples/guardrail/internal/guard"
+	"go.majorcontext.com/harness/plugin"
 )
 
 func main() {

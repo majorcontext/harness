@@ -3,7 +3,7 @@ package turn
 import (
 	"slices"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // Pin is one message of engine context that the model reads after the first

@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/harness/internal/tracing"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/tracing"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // summaryInstruction ends the request with a user message: some models

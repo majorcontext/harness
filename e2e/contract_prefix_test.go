@@ -11,10 +11,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/harnesstest"
-	"github.com/majorcontext/harness/protocol"
-	"github.com/majorcontext/harness/store"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/harnesstest"
+	"go.majorcontext.com/harness/protocol"
+	"go.majorcontext.com/harness/store"
 )
 
 // expectToolDescription checks that the description of tool in request req holds has, and its input schema holds schema.

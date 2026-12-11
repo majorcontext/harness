@@ -3,8 +3,8 @@ package anthropic
 import (
 	"testing"
 
-	"github.com/majorcontext/harness/internal/message"
-	"github.com/majorcontext/harness/internal/modelref"
+	"go.majorcontext.com/harness/internal/message"
+	"go.majorcontext.com/harness/internal/modelref"
 )
 
 // TestEffortEnablesThinking: a non-off effort level sets a thinking block with

@@ -5,9 +5,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 
-	"github.com/majorcontext/harness/internal/session"
+	"go.majorcontext.com/harness/internal/session"
 )
 
 // The bounds of the log action. Its reply stays in the context of the

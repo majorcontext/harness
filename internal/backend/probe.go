@@ -1,10 +1,10 @@
 package backend
 
 import (
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/injectedauth"
-	"github.com/majorcontext/harness/internal/provider/anthropic"
-	responses "github.com/majorcontext/harness/internal/provider/openai"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/injectedauth"
+	"go.majorcontext.com/harness/internal/provider/anthropic"
+	responses "go.majorcontext.com/harness/internal/provider/openai"
 )
 
 // ProbeOf returns the status probe of the entry name with auth injected: the model list request of its wire. ok is false for

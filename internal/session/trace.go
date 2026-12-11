@@ -7,8 +7,8 @@ import (
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/trace"
 
-	"github.com/majorcontext/harness/internal/tracing"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/tracing"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // startSpan starts the span of turn id. A turn that starts from one input

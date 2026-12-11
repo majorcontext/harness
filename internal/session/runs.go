@@ -6,10 +6,10 @@ import (
 
 	"go.opentelemetry.io/otel/trace"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 
-	"github.com/majorcontext/harness/internal/prompt"
-	"github.com/majorcontext/harness/internal/turn"
+	"go.majorcontext.com/harness/internal/prompt"
+	"go.majorcontext.com/harness/internal/turn"
 )
 
 // runKind names what the actor runs: a turn, a compaction, or a goal

@@ -6,8 +6,8 @@ import (
 	"encoding/json"
 	"path/filepath"
 
-	"github.com/majorcontext/harness/internal/turn"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/turn"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // Names are the names of the tools that Tools returns.

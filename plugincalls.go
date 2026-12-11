@@ -5,10 +5,10 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/majorcontext/harness/internal/modelref"
-	"github.com/majorcontext/harness/internal/selftool"
-	"github.com/majorcontext/harness/internal/turn"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/modelref"
+	"go.majorcontext.com/harness/internal/selftool"
+	"go.majorcontext.com/harness/internal/turn"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // bound returns ctx joined with the start of Close and holds one unit of

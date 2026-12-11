@@ -13,10 +13,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/process"
-	"github.com/majorcontext/harness/internal/turn"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/process"
+	"go.majorcontext.com/harness/internal/turn"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // NewManager returns the Manager of the configured processes, which run in workDir.

@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/majorcontext/harness/internal/process"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/process"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // boxHandlers returns the handlers of the routes of the box that hosts the

@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	pub "github.com/majorcontext/harness/plugin"
+	pub "go.majorcontext.com/harness/plugin"
 )
 
 // A Host built with ServeURL and RunToken passes them to the plugin through

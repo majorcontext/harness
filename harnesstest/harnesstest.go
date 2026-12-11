@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness/internal/prompt"
+	"go.majorcontext.com/harness/internal/prompt"
 )
 
 // Step is one scripted reply and the requests it answers.

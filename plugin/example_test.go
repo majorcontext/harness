@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/plugin"
-	"github.com/majorcontext/harness/store"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/plugin"
+	"go.majorcontext.com/harness/store"
 )
 
 var guard = &plugin.Plugin{

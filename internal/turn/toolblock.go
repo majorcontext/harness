@@ -2,7 +2,7 @@ package turn
 
 import (
 	"bytes"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // ToolBlockSink receives tool block lifecycle notifications.

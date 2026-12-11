@@ -14,7 +14,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/majorcontext/harness"
+	"go.majorcontext.com/harness"
 )
 
 // DiskStore keeps each session under <root>/<session>: records in log.jsonl,

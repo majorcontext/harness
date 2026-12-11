@@ -9,9 +9,9 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/majorcontext/harness/internal/prompt"
-	"github.com/majorcontext/harness/internal/turn"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/prompt"
+	"go.majorcontext.com/harness/internal/turn"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // maxDeclarationBytes bounds a declaration blob so that its sync batch fits protocol.MaxSyncBatchBytes.

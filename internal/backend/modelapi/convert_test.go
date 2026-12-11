@@ -8,10 +8,10 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 
-	"github.com/majorcontext/harness/internal/message"
-	"github.com/majorcontext/harness/internal/turn"
+	"go.majorcontext.com/harness/internal/message"
+	"go.majorcontext.com/harness/internal/turn"
 )
 
 func TestRequestMapsABlobPartToItsBytes(t *testing.T) {

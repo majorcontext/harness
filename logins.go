@@ -1,6 +1,6 @@
 package harness
 
-import "github.com/majorcontext/harness/internal/injectedauth"
+import "go.majorcontext.com/harness/internal/injectedauth"
 
 // Logins holds the sign-in state of the injected providers of a host. Only the hosts of this module make one; nil makes each runtime build its own.
 type Logins struct{ l *injectedauth.Logins }

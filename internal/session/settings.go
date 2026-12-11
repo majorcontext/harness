@@ -5,9 +5,9 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 
-	"github.com/majorcontext/harness/internal/eventlog"
+	"go.majorcontext.com/harness/internal/eventlog"
 )
 
 // Update appends settings and title changes after validation.

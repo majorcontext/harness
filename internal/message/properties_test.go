@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness/internal/modelref"
+	"go.majorcontext.com/harness/internal/modelref"
 	"pgregory.net/rapid"
 )
 

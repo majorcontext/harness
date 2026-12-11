@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness/internal/gates"
-	"github.com/majorcontext/harness/internal/server"
+	"go.majorcontext.com/harness/internal/gates"
+	"go.majorcontext.com/harness/internal/server"
 )
 
 const (

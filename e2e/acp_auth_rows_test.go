@@ -17,11 +17,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/harnesstest"
-	"github.com/majorcontext/harness/internal/acp"
-	"github.com/majorcontext/harness/internal/acp/acpauth"
-	"github.com/majorcontext/harness/internal/testpoll"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/harnesstest"
+	"go.majorcontext.com/harness/internal/acp"
+	"go.majorcontext.com/harness/internal/acp/acpauth"
+	"go.majorcontext.com/harness/internal/testpoll"
 )
 
 // acpLoginSpec scripts the logins of an ACP row.

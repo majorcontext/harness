@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/internal/backend/external"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/backend/external"
+	"go.majorcontext.com/harness/protocol"
 )
 
 func TestServeToolsRefusesACallWithNoToolUseID(t *testing.T) {

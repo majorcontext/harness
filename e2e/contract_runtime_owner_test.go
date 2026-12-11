@@ -10,10 +10,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/httpsync"
-	"github.com/majorcontext/harness/protocol"
-	"github.com/majorcontext/harness/store"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/httpsync"
+	"go.majorcontext.com/harness/protocol"
+	"go.majorcontext.com/harness/store"
 )
 
 // newWired builds a Runtime as cmd/harness does: the Owner and the Sync come

@@ -14,9 +14,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/majorcontext/harness/internal/process"
-	"github.com/majorcontext/harness/internal/workspace"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/process"
+	"go.majorcontext.com/harness/internal/workspace"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // Blob is the bytes of an attachment, its media type, and the size that its

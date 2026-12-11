@@ -9,10 +9,10 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/majorcontext/harness/internal/eventlog"
-	"github.com/majorcontext/harness/internal/session"
-	"github.com/majorcontext/harness/internal/storecheck"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/eventlog"
+	"go.majorcontext.com/harness/internal/session"
+	"go.majorcontext.com/harness/internal/storecheck"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // Anchor names one message of the conversation of a View: the seq of the record that holds its text, its ID, and its place among the messages that share both. It is opaque; the zero Anchor is the start. Two messages with one ID have two Anchors.

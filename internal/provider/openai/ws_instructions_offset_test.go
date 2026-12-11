@@ -3,7 +3,7 @@ package openai
 import (
 	"testing"
 
-	"github.com/majorcontext/harness/internal/provider"
+	"go.majorcontext.com/harness/internal/provider"
 )
 
 func TestWebSocketInstructionsRefusalReportsFirstDifferingOffset(t *testing.T) {

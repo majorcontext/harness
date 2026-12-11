@@ -7,9 +7,9 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/majorcontext/harness/internal/prompt"
-	"github.com/majorcontext/harness/internal/session"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/prompt"
+	"go.majorcontext.com/harness/internal/session"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // promptReader returns the function that reads the system prompt of session id as a new session would: the default

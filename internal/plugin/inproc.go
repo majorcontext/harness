@@ -4,7 +4,7 @@ import (
 	"io"
 	"net"
 
-	pub "github.com/majorcontext/harness/plugin"
+	pub "go.majorcontext.com/harness/plugin"
 )
 
 // InProcess returns the Spec of p, served in this process over an in-memory

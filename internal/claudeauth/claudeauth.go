@@ -8,7 +8,7 @@ import (
 	"os/exec"
 	"time"
 
-	"github.com/majorcontext/harness/internal/process"
+	"go.majorcontext.com/harness/internal/process"
 )
 
 // LoginCommand is the command that signs in to the Claude Code CLI.

@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"log/slog"
 
-	pub "github.com/majorcontext/harness/plugin"
+	pub "go.majorcontext.com/harness/plugin"
 
-	"github.com/majorcontext/harness/internal/plugin/wire"
+	"go.majorcontext.com/harness/internal/plugin/wire"
 )
 
 func (h *Host) clientHandler(name string) wire.Handler {

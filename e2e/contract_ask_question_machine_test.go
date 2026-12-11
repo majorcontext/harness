@@ -3,7 +3,7 @@ package e2e
 import (
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 // sendFrom posts text as an input of source while a question is open.

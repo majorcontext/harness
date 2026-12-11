@@ -7,10 +7,10 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/majorcontext/harness/internal/prompt"
-	"github.com/majorcontext/harness/internal/session"
-	"github.com/majorcontext/harness/internal/turn"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/prompt"
+	"go.majorcontext.com/harness/internal/session"
+	"go.majorcontext.com/harness/internal/turn"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // SessionInfoName is the name of the session_info tool.

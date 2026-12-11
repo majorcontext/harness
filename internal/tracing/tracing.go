@@ -13,10 +13,10 @@ import (
 	"go.opentelemetry.io/otel/trace"
 	"go.opentelemetry.io/otel/trace/noop"
 
-	"github.com/majorcontext/harness/internal/modelref"
+	"go.majorcontext.com/harness/internal/modelref"
 )
 
-const scope = "github.com/majorcontext/harness"
+const scope = "go.majorcontext.com/harness"
 
 // maxTracestate is the longest tracestate that the W3C Trace Context allows.
 const maxTracestate = 512

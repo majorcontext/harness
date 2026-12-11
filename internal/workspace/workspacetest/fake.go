@@ -10,8 +10,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/majorcontext/harness/internal/workspace"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/workspace"
+	"go.majorcontext.com/harness/protocol"
 )
 
 const stateFile = ".fake-workspace.json"

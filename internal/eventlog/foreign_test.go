@@ -3,7 +3,7 @@ package eventlog
 import (
 	"testing"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 func TestForeignCountsOnlyMessagesAfterTheLastTurnOfTheProvider(t *testing.T) {

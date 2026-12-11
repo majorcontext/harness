@@ -5,7 +5,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 const commandAccepted = "accepted"

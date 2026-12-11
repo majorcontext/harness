@@ -3,7 +3,7 @@ package modelmeta
 import (
 	"testing"
 
-	"github.com/majorcontext/harness/internal/modelref"
+	"go.majorcontext.com/harness/internal/modelref"
 )
 
 func TestContextWindowAnthropic(t *testing.T) {

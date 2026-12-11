@@ -7,13 +7,13 @@ import (
 	"fmt"
 	"strconv"
 
-	"github.com/majorcontext/harness/internal/message"
-	"github.com/majorcontext/harness/internal/modelref"
-	"github.com/majorcontext/harness/internal/plugin"
-	"github.com/majorcontext/harness/internal/toolresult"
-	"github.com/majorcontext/harness/internal/turn"
-	pub "github.com/majorcontext/harness/plugin"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/message"
+	"go.majorcontext.com/harness/internal/modelref"
+	"go.majorcontext.com/harness/internal/plugin"
+	"go.majorcontext.com/harness/internal/toolresult"
+	"go.majorcontext.com/harness/internal/turn"
+	pub "go.majorcontext.com/harness/plugin"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // MCPCall runs tool of an MCP server of the config with args.

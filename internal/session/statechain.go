@@ -9,10 +9,10 @@ import (
 	"fmt"
 	"hash"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 
-	"github.com/majorcontext/harness/internal/eventlog"
-	"github.com/majorcontext/harness/internal/turn"
+	"go.majorcontext.com/harness/internal/eventlog"
+	"go.majorcontext.com/harness/internal/turn"
 )
 
 // stateChunkBytes bounds one chunk of backend state. A chunk with its record

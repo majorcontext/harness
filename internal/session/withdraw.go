@@ -3,7 +3,7 @@ package session
 import (
 	"context"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // Withdraw appends input.withdrawn for input inputID when it is still queued.

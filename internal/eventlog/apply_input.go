@@ -4,7 +4,7 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 func (s *State) inputIs(id string, want inputState) error {

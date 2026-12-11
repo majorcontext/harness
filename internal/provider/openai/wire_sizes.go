@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"slices"
 
-	"github.com/majorcontext/harness/internal/provider"
+	"go.majorcontext.com/harness/internal/provider"
 )
 
 // wireSizes are the serialized byte sizes of a request and of its parts.

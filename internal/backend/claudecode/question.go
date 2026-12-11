@@ -5,8 +5,8 @@ import (
 	"errors"
 	"sync"
 
-	"github.com/majorcontext/harness/internal/turn"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/turn"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // errAsked ends a drive after a question call opened its request.

@@ -2,7 +2,7 @@
 
 A zero-dependency Node.js ESM SDK for writing [harness](../../README.md)
 plugins. It is the JavaScript counterpart of the Go package
-`github.com/majorcontext/harness/plugin`; both speak exactly the same wire
+`go.majorcontext.com/harness/plugin`; both speak exactly the same wire
 protocol, documented in [`internal/plugin/PROTOCOL.md`](../../internal/plugin/PROTOCOL.md).
 
 - **Zero npm dependencies.** `harness-plugin.mjs` uses only Node.js
@@ -200,7 +200,7 @@ encoding: a plain JS array of objects with a `type` discriminator, e.g.:
 [{ type: 'text', text: 'hello' }]
 ```
 
-See `github.com/majorcontext/harness/internal/message` for the full set of part
+See `go.majorcontext.com/harness/internal/message` for the full set of part
 types (`text`, `blob`, `tool_call`, `tool_result`, `reasoning`).
 
 ## Protocol version

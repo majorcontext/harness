@@ -14,10 +14,10 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/command"
-	"github.com/majorcontext/harness/internal/tracing"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/command"
+	"go.majorcontext.com/harness/internal/tracing"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // Session is a session that the Runtime runs.

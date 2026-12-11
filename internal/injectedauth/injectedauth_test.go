@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/injectedauth"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/injectedauth"
 )
 
 const catalogURL = "https://models.example/models"

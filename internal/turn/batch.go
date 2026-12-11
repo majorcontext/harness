@@ -4,7 +4,7 @@ import (
 	"context"
 	"sync"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // MaxParallel bounds the tool calls of one model call that run at once.

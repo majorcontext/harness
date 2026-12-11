@@ -3,9 +3,9 @@ package harness
 import (
 	"context"
 
-	"github.com/majorcontext/harness/internal/prompt"
-	"github.com/majorcontext/harness/internal/selftool"
-	"github.com/majorcontext/harness/internal/turn"
+	"go.majorcontext.com/harness/internal/prompt"
+	"go.majorcontext.com/harness/internal/selftool"
+	"go.majorcontext.com/harness/internal/turn"
 )
 
 // SkillSource supplies the embedded skills of a session, for example from a database.

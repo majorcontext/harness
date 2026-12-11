@@ -1,4 +1,4 @@
-module github.com/majorcontext/harness
+module go.majorcontext.com/harness
 
 go 1.27.4
 

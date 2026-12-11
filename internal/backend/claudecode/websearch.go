@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // searchTool is the CLI built-in that searches the web. The CLI runs it in its

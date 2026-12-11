@@ -8,7 +8,7 @@ import (
 
 	"github.com/invopop/jsonschema"
 
-	"github.com/majorcontext/harness/internal/server"
+	"go.majorcontext.com/harness/internal/server"
 )
 
 func render() (openapiJSON, ts []byte, err error) {

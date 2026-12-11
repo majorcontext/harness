@@ -5,9 +5,9 @@ import (
 	"context"
 	"testing"
 
-	"github.com/majorcontext/harness/internal/backend"
-	"github.com/majorcontext/harness/internal/command"
-	"github.com/majorcontext/harness/internal/turn"
+	"go.majorcontext.com/harness/internal/backend"
+	"go.majorcontext.com/harness/internal/command"
+	"go.majorcontext.com/harness/internal/turn"
 )
 
 // NewWithBackend returns a Runtime whose provider fake runs every turn on b.

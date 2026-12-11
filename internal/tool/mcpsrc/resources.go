@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/majorcontext/harness/internal/mcp"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/mcp"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // maxResources caps the listing of one server, so a large server cannot

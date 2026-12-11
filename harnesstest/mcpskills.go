@@ -12,8 +12,8 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/majorcontext/harness/internal/mcp"
-	"github.com/majorcontext/harness/internal/skill"
+	"go.majorcontext.com/harness/internal/mcp"
+	"go.majorcontext.com/harness/internal/skill"
 )
 
 // MCPSkill is one scripted skill at RootURI, or skill://<Path> when RootURI is empty. Files maps each path under the skill root to its

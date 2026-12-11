@@ -1,6 +1,6 @@
 package eventlog
 
-import "github.com/majorcontext/harness/protocol"
+import "go.majorcontext.com/harness/protocol"
 
 // Check reports the first of events that would break an invariant if it were
 // appended after s. It leaves s unchanged.

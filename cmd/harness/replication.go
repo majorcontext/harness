@@ -3,9 +3,9 @@ package main
 import (
 	"cmp"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/httpsync"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/httpsync"
 )
 
 // replication builds the Owner and the Sync that the config keys owner_epoch

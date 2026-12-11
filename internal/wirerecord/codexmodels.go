@@ -11,8 +11,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/majorcontext/harness/internal/codexauth"
-	"github.com/majorcontext/harness/internal/wirescrub"
+	"go.majorcontext.com/harness/internal/codexauth"
+	"go.majorcontext.com/harness/internal/wirescrub"
 )
 
 const (

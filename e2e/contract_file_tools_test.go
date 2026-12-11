@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 func assistantTurns(n int) harnesstest.Matcher {

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/internal/admit"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/admit"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // png is a 1x1 PNG.

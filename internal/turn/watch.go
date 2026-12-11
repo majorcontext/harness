@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // watch calls b once. With a positive idle, a call that reports nothing to

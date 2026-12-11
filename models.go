@@ -4,12 +4,12 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/backend"
-	"github.com/majorcontext/harness/internal/modelref"
-	"github.com/majorcontext/harness/internal/session"
-	"github.com/majorcontext/harness/internal/turn"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/backend"
+	"go.majorcontext.com/harness/internal/modelref"
+	"go.majorcontext.com/harness/internal/session"
+	"go.majorcontext.com/harness/internal/turn"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // ErrModelUnavailable reports a model that no configured provider serves.

@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/majorcontext/harness/internal/tracing"
+	"go.majorcontext.com/harness/internal/tracing"
 )
 
 // Transport configures how a Client connects to an MCP server.

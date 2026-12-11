@@ -5,7 +5,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/majorcontext/harness"
+	"go.majorcontext.com/harness"
 )
 
 type invalidTailStore struct {

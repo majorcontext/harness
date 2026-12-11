@@ -3,9 +3,9 @@ package store_test
 import (
 	"testing"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/store"
-	"github.com/majorcontext/harness/storetest"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/store"
+	"go.majorcontext.com/harness/storetest"
 )
 
 func TestMemStore(t *testing.T) {

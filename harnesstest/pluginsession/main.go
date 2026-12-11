@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/majorcontext/harness/plugin"
+	"go.majorcontext.com/harness/plugin"
 )
 
 func main() {

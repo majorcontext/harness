@@ -3,8 +3,8 @@
 package harness
 
 import (
-	"github.com/majorcontext/harness/internal/tool/webfetch"
-	"github.com/majorcontext/harness/internal/turn"
+	"go.majorcontext.com/harness/internal/tool/webfetch"
+	"go.majorcontext.com/harness/internal/turn"
 )
 
 // webOptions configure the web_fetch tool of the sessions of a runtime.

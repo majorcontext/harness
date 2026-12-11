@@ -13,10 +13,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/process"
-	"github.com/majorcontext/harness/internal/testpoll"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/process"
+	"go.majorcontext.com/harness/internal/testpoll"
+	"go.majorcontext.com/harness/protocol"
 )
 
 func TestCloseEndsAStartAtTheReadyGateAndStopsItsProcess(t *testing.T) {

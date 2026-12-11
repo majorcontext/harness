@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // liveBuffer bounds the ephemeral frames that wait for one subscriber.

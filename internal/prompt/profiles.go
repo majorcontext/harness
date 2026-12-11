@@ -10,7 +10,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/majorcontext/harness/internal/skill"
+	"go.majorcontext.com/harness/internal/skill"
 )
 
 // GeneralPurpose names the built-in profile, which allows every tool.

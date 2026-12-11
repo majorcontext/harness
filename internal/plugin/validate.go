@@ -3,9 +3,9 @@ package plugin
 import (
 	"encoding/json"
 
-	"github.com/majorcontext/harness/internal/message"
-	"github.com/majorcontext/harness/internal/modelref"
-	pub "github.com/majorcontext/harness/plugin"
+	"go.majorcontext.com/harness/internal/message"
+	"go.majorcontext.com/harness/internal/modelref"
+	pub "go.majorcontext.com/harness/plugin"
 )
 
 // The response types below decode like their public types and also reject

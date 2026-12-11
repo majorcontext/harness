@@ -20,7 +20,7 @@ The proving case is a guardrail. It blocks `git push --force`, `rm -rf` on broad
 
 ## Goals
 
-1. A public package `github.com/majorcontext/harness/plugin` with the author-facing API: the plugin value, its hooks, its tools, the client handle, and `Serve`.
+1. A public package `go.majorcontext.com/harness/plugin` with the author-facing API: the plugin value, its hooks, its tools, the client handle, and `Serve`.
 2. `harness.Options.Plugins` registers plugin values in-process.
 3. The same hook rules apply in both modes: config order, the dispatch deadline, fail open by default, and deny-on-failure when marked.
 4. A per-hook deny-on-failure flag, set by the author, carried in the manifest. It is valid only on `tool.execute.before`.

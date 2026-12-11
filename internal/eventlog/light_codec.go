@@ -39,7 +39,7 @@ func CheckpointVersion() string {
 	if !ok {
 		return ""
 	}
-	const module = "github.com/majorcontext/harness"
+	const module = "go.majorcontext.com/harness"
 	if info.Main.Path != module {
 		for _, dep := range info.Deps {
 			if dep.Path != module {

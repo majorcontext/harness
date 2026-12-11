@@ -14,9 +14,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/skill"
-	"github.com/majorcontext/harness/internal/turn"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/skill"
+	"go.majorcontext.com/harness/internal/turn"
 )
 
 // The budget keeps baseBehaviorGuidance a short floor, not a style guide.

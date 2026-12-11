@@ -17,10 +17,10 @@ import (
 	"os"
 	"strconv"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/examples/internal/login"
-	"github.com/majorcontext/harness/protocol"
-	"github.com/majorcontext/harness/store"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/examples/internal/login"
+	"go.majorcontext.com/harness/protocol"
+	"go.majorcontext.com/harness/store"
 )
 
 // rollDice is a harness.Tool: a spec for the model and a function to run.

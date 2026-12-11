@@ -3,7 +3,7 @@ package selftool
 import (
 	"context"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // Sessions is the runtime that runs the sessions of the tools.

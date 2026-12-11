@@ -14,10 +14,10 @@ import (
 	"os"
 	"sync"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/acp"
-	"github.com/majorcontext/harness/internal/injectedauth"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/acp"
+	"go.majorcontext.com/harness/internal/injectedauth"
 )
 
 // Options holds what the host injects.

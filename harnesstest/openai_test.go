@@ -10,10 +10,10 @@ import (
 	"testing"
 
 	"github.com/coder/websocket"
-	"github.com/majorcontext/harness/internal/message"
-	"github.com/majorcontext/harness/internal/modelref"
-	"github.com/majorcontext/harness/internal/provider"
-	"github.com/majorcontext/harness/internal/provider/openai"
+	"go.majorcontext.com/harness/internal/message"
+	"go.majorcontext.com/harness/internal/modelref"
+	"go.majorcontext.com/harness/internal/provider"
+	"go.majorcontext.com/harness/internal/provider/openai"
 )
 
 var (

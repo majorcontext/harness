@@ -6,8 +6,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/acp"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/acp"
 )
 
 // This platform starts no process, so it offers no Claude Code login and reads no login status.

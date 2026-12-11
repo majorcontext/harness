@@ -15,11 +15,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/acp"
-	"github.com/majorcontext/harness/internal/claudeauth"
-	"github.com/majorcontext/harness/internal/codexauth"
-	"github.com/majorcontext/harness/internal/injectedauth"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/acp"
+	"go.majorcontext.com/harness/internal/claudeauth"
+	"go.majorcontext.com/harness/internal/codexauth"
+	"go.majorcontext.com/harness/internal/injectedauth"
 )
 
 // Method ids.

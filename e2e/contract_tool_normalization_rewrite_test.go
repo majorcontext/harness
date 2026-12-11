@@ -6,10 +6,10 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/harnesstest"
-	"github.com/majorcontext/harness/plugin"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/harnesstest"
+	"go.majorcontext.com/harness/plugin"
+	"go.majorcontext.com/harness/protocol"
 )
 
 type rewriteNormalizationTool struct {

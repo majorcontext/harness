@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/majorcontext/harness/internal/acp/rpc"
+	"go.majorcontext.com/harness/internal/acp/rpc"
 )
 
 // Method is one authentication method that the host offers.

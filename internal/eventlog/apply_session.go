@@ -5,7 +5,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 func (s *State) applyCreated(e protocol.SessionCreated, t time.Time) error {

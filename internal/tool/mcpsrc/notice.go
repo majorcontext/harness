@@ -8,8 +8,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/majorcontext/harness/internal/turn"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/turn"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // The kinds of the notices of a Source.

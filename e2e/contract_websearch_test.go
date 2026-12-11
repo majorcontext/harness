@@ -8,11 +8,11 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/harnesstest"
-	"github.com/majorcontext/harness/protocol"
-	"github.com/majorcontext/harness/store"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/harnesstest"
+	"go.majorcontext.com/harness/protocol"
+	"go.majorcontext.com/harness/store"
 )
 
 // goSearch is a search that the provider runs inside the model call. StepInput is the input of its steps in the recorded stream: 10750 tokens at message_delta against 2229 at message_start.

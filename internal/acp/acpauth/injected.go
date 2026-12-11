@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/acp"
-	"github.com/majorcontext/harness/internal/injectedauth"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/acp"
+	"go.majorcontext.com/harness/internal/injectedauth"
 )
 
 // elicitMessage is what the client shows with the sign-in URL of an injected entry.

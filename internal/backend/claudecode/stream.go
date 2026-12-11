@@ -12,9 +12,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/majorcontext/harness/internal/backend/external"
-	"github.com/majorcontext/harness/internal/turn"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/backend/external"
+	"go.majorcontext.com/harness/internal/turn"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // run is one CLI run: it maps the frames of the CLI to items of the turn.

@@ -7,9 +7,9 @@ import (
 	"log/slog"
 	"slices"
 
-	"github.com/majorcontext/harness/internal/process"
-	"github.com/majorcontext/harness/internal/workspace"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/process"
+	"go.majorcontext.com/harness/internal/workspace"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // Health returns the body of GET /health.

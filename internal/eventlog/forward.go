@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // ForwardPlan is a run of messages of the conversation of Transcript and the source records that render it.

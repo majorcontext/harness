@@ -15,8 +15,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/harness"
-	"github.com/majorcontext/harness/config"
+	"go.majorcontext.com/harness"
+	"go.majorcontext.com/harness/config"
 )
 
 var version = "0.1.0-dev"

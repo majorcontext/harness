@@ -8,8 +8,8 @@ import (
 	"net/http"
 	"sync/atomic"
 
-	"github.com/majorcontext/harness/internal/plugin/wire"
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/internal/plugin/wire"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // Client is the handle of a plugin to the harness. Its calls to the host run

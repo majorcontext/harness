@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 func importLines(t *testing.T, n int) []string {

@@ -1,7 +1,7 @@
 package store
 
 import (
-	"github.com/majorcontext/harness/internal/storecheck"
+	"go.majorcontext.com/harness/internal/storecheck"
 )
 
 // CheckName reports a session ID or blob key that a Store must refuse.

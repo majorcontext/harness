@@ -12,8 +12,8 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/majorcontext/harness/internal/plugin/wire"
-	"github.com/majorcontext/harness/plugin"
+	"go.majorcontext.com/harness/internal/plugin/wire"
+	"go.majorcontext.com/harness/plugin"
 )
 
 func TestServeConnAnswersAPanicWithAnError(t *testing.T) {

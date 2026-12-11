@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 type stepBoundaryStream struct{}

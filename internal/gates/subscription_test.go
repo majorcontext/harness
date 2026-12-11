@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/modelmeta"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/modelmeta"
 )
 
 func TestSubscriptionDefaultModelsAreListed(t *testing.T) {

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/harness/internal/backoff"
+	"go.majorcontext.com/harness/internal/backoff"
 )
 
 // ParseRetryAfter reads the Retry-After header of h: a number of seconds in

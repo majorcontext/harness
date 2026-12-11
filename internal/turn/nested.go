@@ -4,7 +4,7 @@ import (
 	"context"
 	"slices"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 // Nested lets a tool run calls of the other tools of its model call. A nested call applies the allowed tools

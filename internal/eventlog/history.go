@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/majorcontext/harness/protocol"
+	"go.majorcontext.com/harness/protocol"
 )
 
 type provenance struct{ source, id, label string }

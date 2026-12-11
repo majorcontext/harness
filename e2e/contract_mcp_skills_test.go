@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/majorcontext/harness/harnesstest"
+	"go.majorcontext.com/harness/harnesstest"
 )
 
 const refundsSkillMD = "---\nname: refunds\ndescription: Process refund requests per company policy\n---\n\n" +

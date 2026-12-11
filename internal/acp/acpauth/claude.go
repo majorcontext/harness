@@ -9,10 +9,10 @@ import (
 	"os/exec"
 	"time"
 
-	"github.com/majorcontext/harness/config"
-	"github.com/majorcontext/harness/internal/acp"
-	"github.com/majorcontext/harness/internal/claudeauth"
-	"github.com/majorcontext/harness/internal/process"
+	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/acp"
+	"go.majorcontext.com/harness/internal/claudeauth"
+	"go.majorcontext.com/harness/internal/process"
 )
 
 const (

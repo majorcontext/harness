@@ -1,6 +1,6 @@
 package protocol
 
-import "github.com/majorcontext/harness/config"
+import "go.majorcontext.com/harness/config"
 
 // MCPServerSet is the body of PUT /mcp/servers: the whole live set of runtime MCP servers, each value an
 // entry of the config key mcp_servers. A missing mcp_servers is invalid; an empty object removes every server.
