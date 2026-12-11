@@ -123,6 +123,7 @@ func sessionsImportCmd(args []string, in io.Reader, out io.Writer) error {
 		err = st.Flush(context.Background())
 	}
 	if err != nil {
+		st.Discard()
 		return fmt.Errorf("sessions import: %w", err)
 	}
 	_, err = fmt.Fprintf(out, "imported %d sessions, %d records, %d blobs into %s\n", sum.Sessions, sum.Records, sum.Blobs, dir)

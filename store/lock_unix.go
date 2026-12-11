@@ -43,3 +43,13 @@ func lockFile(ctx context.Context, f *os.File, shared bool) error {
 		wait = min(2*wait, lockPollMax)
 	}
 }
+
+// unlockFile releases a lock of f that lockFile took.
+func unlockFile(f *os.File) error {
+	for {
+		err := syscall.Flock(int(f.Fd()), syscall.LOCK_UN)
+		if !errors.Is(err, syscall.EINTR) {
+			return err
+		}
+	}
+}
