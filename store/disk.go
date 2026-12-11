@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"sort"
 	"sync"
+	"sync/atomic"
 
 	"github.com/majorcontext/harness"
 )
@@ -21,14 +22,24 @@ import (
 // flock does not exist, only the instance fences its appends.
 type DiskStore struct {
 	root  string
-	fsync func(*os.File) error
+	fsync func(f *os.File, path string) error
 
 	mu       sync.Mutex
 	sessions map[string]*diskSession
 	durable  map[string]bool
 	// pending maps each path that a write of an import store left unsynced
-	// to whether it is a directory. It is nil in a store of NewDiskStore.
-	pending map[string]bool
+	// to its entry. It is nil in a store of NewDiskStore. held counts the
+	// entries that own an open file.
+	pending           map[string]pendingEntry
+	held              int
+	maxHeld           int
+	workers           int
+	closeBeforeRename bool
+
+	sem     chan struct{}
+	syncing sync.WaitGroup
+	discard atomic.Bool
+	syncErr error
 }
 
 // indexStride is the count of lines between two entries of the offset index.
@@ -51,15 +62,16 @@ type diskSession struct {
 
 // NewDiskStore returns a DiskStore rooted at root. It creates root on first write.
 func NewDiskStore(root string) *DiskStore {
-	return &DiskStore{root: filepath.Clean(root), fsync: (*os.File).Sync, sessions: map[string]*diskSession{}, durable: map[string]bool{}}
+	return &DiskStore{root: filepath.Clean(root), fsync: func(f *os.File, _ string) error { return f.Sync() }, sessions: map[string]*diskSession{}, durable: map[string]bool{}}
 }
 
 // NewImportDiskStore returns a DiskStore for the fill of an empty root that
-// nothing reads until Flush returns. Its writes make no fsync call, and Flush
-// fsyncs each file and directory that they changed.
+// nothing reads until Flush returns. See Flush for how it syncs its writes.
 func NewImportDiskStore(root string) *DiskStore {
 	d := NewDiskStore(root)
-	d.pending = map[string]bool{}
+	d.pending = map[string]pendingEntry{}
+	d.budget(descriptorLimit())
+	d.closeBeforeRename = !renameOpenFile
 	return d
 }
 
@@ -88,6 +100,13 @@ func (d *DiskStore) lock(session string) (*diskSession, error) {
 // the scan never reads bytes that a failed append cuts again. It never
 // writes: a reader may share the directory with a live writer.
 func (d *DiskStore) headLocked(ctx context.Context, session string, s *diskSession) (uint64, error) {
+	if f := d.heldFile(d.logPath(session)); f != nil {
+		if err := lockFile(ctx, f, true); err != nil {
+			return 0, err
+		}
+		defer func() { _ = unlockFile(f) }()
+		return d.scanHead(session, s)
+	}
 	f, err := os.Open(d.logPath(session))
 	if errors.Is(err, fs.ErrNotExist) {
 		return d.scanHead(session, s)
@@ -218,11 +237,15 @@ func (d *DiskStore) writeLocked(ctx context.Context, session string, s *diskSess
 	if err := d.mkdirSynced(dir); err != nil {
 		return err
 	}
-	f, err := os.OpenFile(path, os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0o644)
-	if err != nil {
-		return err
+	f := d.heldFile(path)
+	held := f != nil
+	if !held {
+		var err error
+		if f, err = os.OpenFile(path, os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0o644); err != nil {
+			return err
+		}
 	}
-	err = lockFile(ctx, f, false)
+	err := lockFile(ctx, f, false)
 	var head uint64
 	if err == nil {
 		head, err = d.scanHead(session, s)
@@ -238,6 +261,18 @@ func (d *DiskStore) writeLocked(ctx context.Context, session string, s *diskSess
 	}
 	if err == nil {
 		s.head += uint64(len(records))
+	}
+	return d.releaseLog(f, path, held, err)
+}
+
+// releaseLog ends a write to the log. The log of an import store stays open,
+// unlocked, until Flush; any other log is closed, which unlocks it.
+func (d *DiskStore) releaseLog(f *os.File, path string, held bool, err error) error {
+	if held || err == nil && d.hold(path, f) {
+		if uerr := unlockFile(f); err == nil {
+			err = uerr
+		}
+		return err
 	}
 	if cerr := f.Close(); err == nil {
 		err = cerr
@@ -263,7 +298,7 @@ func (d *DiskStore) appendSynced(f *os.File, s *diskSession, records [][]byte) e
 	}
 	if err != nil {
 		_ = f.Truncate(s.size)
-		_ = d.fsync(f)
+		_ = d.fsync(f, f.Name())
 		return err
 	}
 	off := s.size
@@ -401,6 +436,9 @@ func (d *DiskStore) PutBlob(ctx context.Context, session, key string, r io.Reade
 	if err != nil {
 		return err
 	}
+	if d.pending != nil {
+		return d.putImported(dir, path, tmp, r)
+	}
 	defer func() { _ = os.Remove(tmp.Name()) }()
 	_, err = io.Copy(tmp, r)
 	if err == nil {
@@ -416,6 +454,45 @@ func (d *DiskStore) PutBlob(ctx context.Context, session, key string, r io.Reade
 		err = d.syncDir(dir)
 	}
 	return err
+}
+
+// putImported writes a blob of an import store. No write changes the file
+// after the rename, so a background fsync covers it while the import goes on.
+// When that pool is full, the store keeps the file open and Flush fsyncs it by
+// this descriptor, so Flush does not open it again. Where a file cannot be
+// renamed while it is open, the store closes it first, and Flush opens it.
+func (d *DiskStore) putImported(dir, path string, tmp *os.File, r io.Reader) error {
+	name := tmp.Name()
+	_, err := io.Copy(tmp, r)
+	open := true
+	if err == nil && d.closeBeforeRename {
+		err, open = tmp.Close(), false
+	}
+	if err == nil {
+		err = os.Rename(name, path)
+	}
+	if err != nil {
+		if open {
+			_ = tmp.Close()
+		}
+		_ = os.Remove(name)
+		return err
+	}
+	if !open {
+		d.keep(path, false)
+		return d.syncDir(dir)
+	}
+	if d.syncLater(path, tmp) {
+		d.forget(path)
+		return d.syncDir(dir)
+	}
+	d.keep(path, false)
+	if !d.hold(path, tmp) {
+		if err := tmp.Close(); err != nil {
+			return err
+		}
+	}
+	return d.syncDir(dir)
 }
 
 // GetBlob implements Store.
