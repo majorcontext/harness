@@ -112,3 +112,35 @@ func ResetHint(unix int64) string {
 	}
 	return time.Unix(unix, 0).UTC().Format("2006-01-02 15:04 UTC")
 }
+
+// WireError carries the facts of a failed call that the provider sent besides
+// its text: the type and code of its error, and the id that the upstream gave
+// the request. Each is "" when the provider sent none.
+type WireError struct {
+	Err                   error
+	Type, Code, RequestID string
+}
+
+func (e *WireError) Error() string { return e.Err.Error() }
+
+// Unwrap exposes the original error to errors.Is/errors.As.
+func (e *WireError) Unwrap() error { return e.Err }
+
+// MarkWire wraps err with the wire facts of its call. A fact that is "" keeps
+// the value that err already carries. It returns err when err is nil or every fact is "".
+func MarkWire(err error, typ, code, requestID string) error {
+	if err == nil || typ == "" && code == "" && requestID == "" {
+		return err
+	}
+	t, c, r := WireOf(err)
+	return &WireError{Err: err, Type: cmp.Or(typ, t), Code: cmp.Or(code, c), RequestID: cmp.Or(requestID, r)}
+}
+
+// WireOf returns the wire facts that err carries.
+func WireOf(err error) (typ, code, requestID string) {
+	var we *WireError
+	if errors.As(err, &we) {
+		return we.Type, we.Code, we.RequestID
+	}
+	return "", "", ""
+}

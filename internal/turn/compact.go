@@ -92,13 +92,21 @@ func ask(ctx context.Context, b Backend, req Request, lim Limits) (_ string, _ p
 	ctx, a.rec = begin(ctx, lim, b, req, ownsLoop)
 	defer func() { a.rec.end(req, a.items, err) }()
 	err = watch(ctx, b, req, &a, lim.Idle)
-	a.rec.attempt(1, err)
-	for n := 1; n <= lim.Retries && a.text.Len() == 0 && retryable(err); n++ {
-		if err = sleep(ctx, retryDelay(n, err)); err == nil {
-			a.rec.retry(n)
-			err = watch(ctx, b, req, &a, lim.Idle)
-			a.rec.attempt(n+1, err)
+	for n := 1; ; n++ {
+		var d time.Duration
+		again := n <= lim.Retries && a.text.Len() == 0 && retryable(err)
+		if again {
+			d = retryDelay(n, err)
 		}
+		a.rec.attempt(n-1, err, a.take(), d)
+		if !again {
+			break
+		}
+		if err = sleep(ctx, d); err != nil {
+			break
+		}
+		a.rec.retry(n)
+		err = watch(ctx, b, req, &a, lim.Idle)
 	}
 	logOneShot(cmp.Or(lim.Log, slog.Default()), req, system, a.text.String(), a.usage, err, time.Since(start))
 	if err != nil {
@@ -113,6 +121,7 @@ type answer struct {
 	items []protocol.LogMessage
 	usage protocol.Usage
 	rec   *recorder
+	measured
 }
 
 func (a *answer) Item(m protocol.LogMessage) error {

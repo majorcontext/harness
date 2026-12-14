@@ -94,6 +94,25 @@ func wantPurposeFields(t *testing.T, lines []map[string]any, sessionID string) {
 	}
 }
 
+// wantRetriedAttempts checks the model_attempt lines of call, which a 429 failed once.
+func wantRetriedAttempts(t *testing.T, d interface{ Stderr() string }, id string, call any) {
+	t.Helper()
+	var attempts []map[string]any
+	for _, rec := range awaitLogLines(t, d, "model_attempt", 3) {
+		if rec["call_id"] == call {
+			attempts = append(attempts, rec)
+		}
+	}
+	if len(attempts) != 2 {
+		t.Fatalf("model_attempt lines of the retried call = %d, want 2\n%v", len(attempts), attempts)
+	}
+	wantFields(t, "failed attempt", attempts[0], map[string]any{"session_id": id, "provider": "anthropic", "attempt": 0.0, "outcome": "error",
+		"retryable": true, "error_class": "rate_limited", "ttft_ms": -1.0, "input_tokens": 0.0})
+	wantFields(t, "retried attempt", attempts[1], map[string]any{"attempt": 1.0, "outcome": "ok", "retryable": false, "retry_wait_ms": 0.0,
+		"stop_reason": "tool_use", "input_tokens": 11.0, "output_tokens": 7.0})
+	wantNumbers(t, "attempt", attempts[0], "retry_wait_ms", "stream_ms", "max_gap_ms", "keepalive_only_ms", "call_seq")
+}
+
 func TestContractTurnMetricsLineOfEachModelCall(t *testing.T) {
 	skipShort(t)
 	t.Parallel()
@@ -141,6 +160,7 @@ func TestContractTurnMetricsLineOfEachModelCall(t *testing.T) {
 	wantFields(t, "first call", turnCalls[0], map[string]any{"retry": 1.0, "input_tokens": 11.0, "output_tokens": 7.0, "cache_read_tokens": 0.0, "cache_write_tokens": 0.0})
 	wantFields(t, "second call", turnCalls[1], map[string]any{"retry": 0.0, "input_tokens": 13.0, "output_tokens": 5.0, "cache_read_tokens": 0.0, "cache_write_tokens": 0.0,
 		"stop_reason": "end_turn", "provider_input_tokens": 13.0, "provider_output_tokens": 5.0})
+	wantRetriedAttempts(t, d, id, turnCalls[0]["call_id"])
 	for _, rec := range initial {
 		if rec["purpose"] != "turn" {
 			continue

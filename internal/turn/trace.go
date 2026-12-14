@@ -103,18 +103,6 @@ func identAttrs(id callIdent) []attribute.KeyValue {
 // retry names the attempt that follows a failed one.
 func (r *recorder) retry(n int) { r.call.retry = n }
 
-// attempt adds the end of an attempt to the span.
-func (r *recorder) attempt(n int, err error) {
-	if r.span == nil {
-		return
-	}
-	attrs := []attribute.KeyValue{attribute.Int("attempt", n)}
-	if err != nil {
-		attrs = append(attrs, attribute.String("error.type", errorType(err)))
-	}
-	r.span.AddEvent("attempt", trace.WithAttributes(attrs...))
-}
-
 // record logs the turn_metrics line of a completed attempt and sets its facts on the span.
 func (r *recorder) record(t Telemetry) {
 	owns := r.span == nil

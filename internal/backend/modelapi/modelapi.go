@@ -119,7 +119,8 @@ func (b *Backend) effortControl(ref modelref.ModelRef) (modelmeta.EffortControl,
 
 // Run makes one model call on the history of req and reports its assistant item.
 // A response that the output cap cut off records no item and fails as a retryable error.
-func (b *Backend) Run(ctx context.Context, req turn.Request, out turn.Sink) error {
+// A Sink that implements turn.AttemptSink gets the measure of the call when it ends.
+func (b *Backend) Run(ctx context.Context, req turn.Request, out turn.Sink) (err error) {
 	if req.RetryAllowed != nil {
 		ctx = provider.WithRetryPermission(ctx, req.RetryAllowed)
 	}
@@ -127,13 +128,15 @@ func (b *Backend) Run(ctx context.Context, req turn.Request, out turn.Sink) erro
 	if err != nil {
 		return err
 	}
-	sentAt := time.Now()
+	a := newAttempt()
+	if as, ok := out.(turn.AttemptSink); ok {
+		defer func() { as.Attempt(a.metrics(err)) }()
+	}
 	st, err := b.client.Stream(ctx, preq)
 	if err != nil {
 		return classify(err)
 	}
 	defer func() { _ = st.Close() }()
-	var firstAt time.Time
 	for {
 		// A truncated stream wraps io.EOF, so only the bare sentinel is a clean end.
 		ev, err := st.Next()
@@ -143,9 +146,7 @@ func (b *Backend) Run(ctx context.Context, req turn.Request, out turn.Sink) erro
 		if err != nil {
 			return classify(err)
 		}
-		if firstAt.IsZero() && ev.Type != provider.EventActivity {
-			firstAt = time.Now()
-		}
+		a.event(ev)
 		switch ev.Type {
 		case provider.EventTextDelta:
 			out.Delta(ev.ID, turn.Delta{Type: protocol.LogPartText, Text: ev.Text})
@@ -167,7 +168,7 @@ func (b *Backend) Run(ctx context.Context, req turn.Request, out turn.Sink) erro
 		case provider.EventDone:
 			cut := incomplete(ev, req.AcceptCut)
 			tel := b.telemetry(req.Model, ev.Usage, ev.Prompt, ev.SubscriptionUsage)
-			tel.Call = callMetrics(sentAt, firstAt, time.Now(), ev, cut)
+			tel.Call = callMetrics(a.sent, a.first, time.Now(), ev, cut)
 			out.Telemetry(tel)
 			if cut != nil {
 				err := classify(cut)
