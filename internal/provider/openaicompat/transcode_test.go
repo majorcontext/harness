@@ -398,12 +398,12 @@ func TestWireCallID(t *testing.T) {
 		t.Errorf("passthrough = %q", got)
 	}
 	a := wireCallID("call with spaces!")
-	b := wireCallID("call with spaces!")
-	if a != b {
-		t.Error("derivation not deterministic")
+	if a != wireCallID("call with spaces!") || !strings.HasPrefix(a, "call_") || len(a) > 64 {
+		t.Errorf("derived id = %q, want a deterministic call_ id of at most 64 bytes", a)
 	}
-	if !strings.HasPrefix(a, "call_") || len(a) > 64 {
-		t.Errorf("derived id = %q", a)
+	signed := "call_abc_ts_" + strings.Repeat("Ab3-_", 120)
+	if got := wireCallID(signed); got != signed || len(wireCallID(strings.Repeat("a", 5000))) > 64 {
+		t.Errorf("long wire-safe id = %q, want it unchanged; an id over the cap must still be derived", got)
 	}
 }
 
