@@ -662,6 +662,7 @@ export interface StatusFrame {
   turn_id: string;
   attempt?: number;
   next_at?: string;
+  error?: string;
 }
 
 export interface StepEnded {

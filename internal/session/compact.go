@@ -16,6 +16,9 @@ import (
 // ErrBusy reports a Compact while a turn or a compaction runs, or inputs wait.
 var ErrBusy = &protocol.Error{Code: protocol.CodeSessionBusy, Message: "harness: session busy"}
 
+// emptySummaryError is the reason of a compaction_failed frame after the summary came back empty twice.
+const emptySummaryError = "compaction failed: the model returned an empty summary"
+
 // ErrKeepTurns reports a keep count for a backend that owns its context.
 var ErrKeepTurns = errors.New("keep_turns does not apply to a backend that owns its context")
 
@@ -82,8 +85,8 @@ func (a *Actor) autoCompact() bool {
 // window of the session model, or of the window of the newest reading when the
 // model reports none, for a backend that does not own its context. The context
 // is the newest reading, or an estimate of the history when a turn has ended and
-// the newest turn recorded no reading. After an automatic compaction applied, or paid
-// for an empty summary, the context must fall below the threshold once before
+// the newest turn recorded no reading. After an automatic compaction applied, or its
+// summary came back empty twice, the context must fall below the threshold once before
 // another one is due: the pressure sits in the kept turns. A summary that failed
 // inside a turn makes none due for the rest of that turn, and the next turn tries again.
 func (a *Actor) compactDue() bool {
@@ -227,10 +230,13 @@ func (a *Actor) compacted(r *running, c protocol.CompactionApplied, runErr error
 	if runErr != nil {
 		appendErr = a.recordUsage(c.Usage)
 	}
-	status := protocol.StatusIdle
+	f := protocol.StatusFrame{Status: protocol.StatusIdle, TurnID: r.id}
 	if runErr != nil || appendErr != nil {
-		status = compactionOutcome(protocol.StatusCompactionFailed, cause)
+		f.Status = compactionOutcome(protocol.StatusCompactionFailed, cause)
 	}
-	a.frame(protocol.KindStatus, protocol.StatusFrame{Status: status, TurnID: r.id})
+	if f.Status == protocol.StatusCompactionFailed && errors.Is(runErr, turn.ErrEmptySummary) {
+		f.Error = emptySummaryError
+	}
+	a.frame(protocol.KindStatus, f)
 	a.finishRun(r, runErr, appendErr, func() error { return a.settle(false) })
 }

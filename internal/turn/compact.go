@@ -10,6 +10,8 @@ import (
 	"strings"
 	"time"
 
+	"go.opentelemetry.io/otel/trace"
+
 	"go.majorcontext.com/harness/internal/tracing"
 	"go.majorcontext.com/harness/protocol"
 )
@@ -50,30 +52,93 @@ func SummaryRequest(ctx context.Context, b Backend, req Request, src Source) (Re
 	return call, nil
 }
 
-// Summarize makes one model call of req, from SummaryRequest, that ends with the
+// Summarize makes a model call of req, from SummaryRequest, that ends with the
 // question for a summary, and returns the plain summary and the usage of the
-// calls. A response with no text is ErrEmptySummary. lim bounds the silence and
-// the retries of a call, as it does for a turn.
+// calls. A response with no text is asked once more with the same request, as
+// a thinking model can spend the cap on reasoning; a second one is
+// ErrEmptySummary. lim bounds the silence and the retries of each call, as it
+// does for a turn.
 func Summarize(ctx context.Context, b Backend, req Request, lim Limits) (string, protocol.Usage, error) {
 	req.History = append(slices.Clone(req.History), protocol.LogMessage{Role: protocol.RoleUser,
 		Parts: []protocol.LogPart{{Type: protocol.LogPartText, Text: summaryInstruction}}})
-	text, usage, err := ask(ctx, b, req, lim)
+	var (
+		total     protocol.Usage
+		reasoning int
+		text      string
+		err       error
+		calls     int
+	)
+	for calls < 2 {
+		calls++
+		var o oneShot
+		o, err = ask(ctx, b, req, lim)
+		total, reasoning, text = total.Add(o.usage), reasoning+o.reasoning, o.text
+		if err == nil && strings.TrimSpace(text) == "" {
+			err = ErrEmptySummary
+		}
+		if !errors.Is(err, ErrEmptySummary) {
+			break
+		}
+	}
+	logSummary(ctx, lim, req, summaryOutcome(err, calls), calls, total, reasoning)
 	if err != nil {
-		return "", usage, err
+		return "", total, err
 	}
-	if strings.TrimSpace(text) == "" {
-		return "", usage, ErrEmptySummary
-	}
-	return text, usage, nil
+	return text, total, nil
 }
+
+// summaryOutcome names how the summary calls of a compaction ended: ok,
+// empty_retry_ok (an empty first summary, then a summary), empty_twice, or error.
+func summaryOutcome(err error, calls int) string {
+	switch {
+	case err == nil && calls == 1:
+		return "ok"
+	case err == nil:
+		return "empty_retry_ok"
+	case errors.Is(err, ErrEmptySummary):
+		return "empty_twice"
+	}
+	return "error"
+}
+
+// logSummary logs the compaction_summary line, which holds no content, and adds
+// its event to the span of ctx.
+func logSummary(ctx context.Context, lim Limits, req Request, outcome string, calls int, u protocol.Usage, reasoning int) {
+	args := []any{"session_id", req.SessionID}
+	if req.TurnID != "" {
+		args = append(args, "turn_id", req.TurnID)
+	}
+	args = append(args,
+		"model", req.Model,
+		"outcome", outcome,
+		"calls", calls,
+		"output_tokens", u.OutputTokens,
+		"reasoning_tokens", reasoning,
+	)
+	cmp.Or(lim.Log, slog.Default()).Info("compaction_summary", args...)
+	span := trace.SpanFromContext(ctx)
+	if span.IsRecording() {
+		span.AddEvent("compaction_summary", trace.WithAttributes(tracing.Pairs("harness.compaction.", args, summarySkip)...))
+	}
+}
+
+var summarySkip = map[string]bool{"session_id": true, "turn_id": true, "model": true}
 
 // Ask makes a model call of req with no tools and returns its text and usage.
 func Ask(ctx context.Context, b Backend, req Request, lim Limits) (string, protocol.Usage, error) {
 	req.Tools, req.Call = nil, nil
-	return ask(ctx, b, req, lim)
+	o, err := ask(ctx, b, req, lim)
+	return o.text, o.usage, err
 }
 
-func ask(ctx context.Context, b Backend, req Request, lim Limits) (_ string, _ protocol.Usage, err error) {
+// oneShot is the outcome of ask: the text, the usage, and the reasoning tokens that the attempts measured.
+type oneShot struct {
+	text      string
+	usage     protocol.Usage
+	reasoning int
+}
+
+func ask(ctx context.Context, b Backend, req Request, lim Limits) (_ oneShot, err error) {
 	req.Input, req.Steered = nil, nil
 	req.AcceptCut, req.OneShot = true, true
 	ownsLoop := b.Capabilities(req.Model).OwnsLoop
@@ -94,13 +159,16 @@ func ask(ctx context.Context, b Backend, req Request, lim Limits) (_ string, _ p
 	err = watch(ctx, b, req, &a, lim.Idle)
 	var st stalls
 	st.add(err)
+	reasoning := 0
 	for n := 1; ; n++ {
 		var d time.Duration
 		again := n <= lim.Retries && !st.spent() && a.text.Len() == 0 && retryable(err)
 		if again {
 			d = retryDelay(n, err)
 		}
-		a.rec.attempt(n-1, err, a.take(), d)
+		m := a.take()
+		reasoning += m.ReasoningTokens
+		a.rec.attempt(n-1, err, m, d)
 		if !again {
 			break
 		}
@@ -114,9 +182,9 @@ func ask(ctx context.Context, b Backend, req Request, lim Limits) (_ string, _ p
 	err = st.end(err)
 	logOneShot(cmp.Or(lim.Log, slog.Default()), req, system, a.text.String(), a.usage, err, time.Since(start))
 	if err != nil {
-		return "", a.usage, err
+		return oneShot{usage: a.usage, reasoning: reasoning}, err
 	}
-	return a.text.String(), a.usage, nil
+	return oneShot{a.text.String(), a.usage, reasoning}, nil
 }
 
 // answer is the Sink of ask. It keeps the text and the usage.

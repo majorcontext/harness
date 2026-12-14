@@ -382,11 +382,13 @@ type ToolBlockFrame struct {
 // StatusFrame is the data of a status frame. A retrying turn waits until
 // NextAt before its attempt number Attempt; an item that the failed attempt started never completes.
 // A compacting frame, and the frame that ends it, carry the ID of the compaction in TurnID.
+// Error is the reason of a compaction_failed frame in words for a person, or empty.
 type StatusFrame struct {
 	Status  Status    `json:"status"`
 	TurnID  string    `json:"turn_id"`
 	Attempt int       `json:"attempt,omitempty"`
 	NextAt  time.Time `json:"next_at,omitzero"`
+	Error   string    `json:"error,omitempty"`
 }
 
 // ListSessions selects a page of sessions in creation order, or newest first when Newest is true. A non-empty Parents lists only the children of those sessions. After names the last session of the previous page in the same order.
