@@ -27,10 +27,15 @@ type sseTransport []sseLine
 
 func (f sseTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 	pr, pw := io.Pipe()
+	context.AfterFunc(r.Context(), func() { _ = pw.CloseWithError(context.Cause(r.Context())) })
 	go func() {
 		for _, l := range f {
 			if l.after > 0 {
-				<-time.NewTimer(l.after).C
+				select {
+				case <-time.NewTimer(l.after).C:
+				case <-r.Context().Done():
+					return
+				}
 			}
 			if _, err := io.WriteString(pw, l.line+"\n\n"); err != nil {
 				return
@@ -57,13 +62,16 @@ func TestModelAttemptLineMeasuresEachEnding(t *testing.T) {
 		{"ok", sseTransport{{time.Second, sseText}, {time.Second, sseFinish}, {0, sseDone}},
 			map[string]any{"outcome": "ok", "ttft_ms": 1000.0, "max_gap_ms": 1000.0, "keepalive_only_ms": 0.0, "retryable": false,
 				"stop_reason": "end_turn", "reasoning_tokens": 3.0, "output_tokens": 4.0, "upstream_request_id": "req_1"}},
-		{"stall then server error", sseTransport{{9500 * time.Millisecond, sseText},
+		{"stall ends at the data bound", sseTransport{{9500 * time.Millisecond, sseText},
 			{120 * time.Second, `data: {"error":{"type":"server_error","code":"server_error","message":"x"}}`}},
-			map[string]any{"outcome": "error", "ttft_ms": 9500.0, "max_gap_ms": 120000.0, "keepalive_only_ms": 0.0, "retryable": true,
+			map[string]any{"outcome": "idle_timeout", "ttft_ms": 9500.0, "max_gap_ms": 90000.0, "keepalive_only_ms": 0.0, "retryable": true}},
+		{"server error", sseTransport{{9500 * time.Millisecond, sseText},
+			{60 * time.Second, `data: {"error":{"type":"server_error","code":"server_error","message":"x"}}`}},
+			map[string]any{"outcome": "error", "ttft_ms": 9500.0, "max_gap_ms": 60000.0, "keepalive_only_ms": 0.0, "retryable": true,
 				"error_class": "server_error", "wire_error_type": "server_error", "wire_error_code": "server_error", "upstream_request_id": "req_1"}},
 		{"gateway budget error", sseTransport{{time.Second, sseText},
 			{time.Second, `data: {"is_bifrost_error":true,"status_code":400,"error":{"type":"invalid_request_error","code":"output_budget_exhausted","message":"x"}}`}},
-			map[string]any{"outcome": "error", "max_gap_ms": 1000.0, "keepalive_only_ms": 0.0, "retryable": false,
+			map[string]any{"outcome": "budget_exhausted", "max_gap_ms": 1000.0, "keepalive_only_ms": 0.0, "retryable": false,
 				"error_class": "other", "wire_error_type": "invalid_request_error", "wire_error_code": "output_budget_exhausted"}},
 		{"keepalives then data", sseTransport{{10 * time.Second, sseKeepalive}, {20 * time.Second, sseKeepalive}, {30 * time.Second, sseKeepalive},
 			{5 * time.Second, sseText}, {0, sseFinish}, {0, sseDone}},

@@ -65,6 +65,9 @@ type Reply struct {
 	// chat-completions server (NewChat), and as a signed thinking block by the
 	// Anthropic server.
 	Reasoning string
+	// StreamError is a JSON error object that the chat-completions server sends as a data frame after Reasoning. The
+	// stream then ends with no [DONE], as a gateway ends it.
+	StreamError string
 	// ErrorCode is the error.code of an HTTPStatus reply, for example
 	// "context_length_exceeded". The chat and Responses servers send it.
 	ErrorCode string

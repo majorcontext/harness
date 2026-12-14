@@ -65,3 +65,4 @@ internal/session/declare_test.go the size bound needs a catalog above 8 MiB; no 
 internal/session/warm_test.go the 15 second warm-up deadline needs a fake clock; no contract row advances it
 sync_test.go the import row needs a recording Sync and two Go API runtimes at different owner epochs on one directory; the serve binary has no Sync recorder seam
 store/import_unix_test.go the fsync calls and the open files of DiskStore pass through unexported state; a binary cannot count descriptors or fail an fsync
+internal/backend/modelapi/stall_test.go the 90 s data bound and the stall budget need a synctest bubble with a fake clock and an in-memory SSE gateway; a contract row runs in real time and cannot wait 90 s for each attempt

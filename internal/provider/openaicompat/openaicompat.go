@@ -508,6 +508,9 @@ func (s *stream) handle(data []byte) error {
 		// chunk fell through the no-choices return below and the turn
 		// ended silently, indistinguishable from success — so a mid-stream
 		// overload never engaged the goal loop's retryable backoff.
+		if string(chunk.Error.Code) == `"output_budget_exhausted"` {
+			return provider.MarkPermanent(provider.MarkWire(provider.ErrOutputBudgetExhausted, chunk.Error.Type, wireCode(chunk.Error.Code), s.requestID))
+		}
 		err := provider.MarkWire(fmt.Errorf("openaicompat(%s): stream error: %s (type=%q code=%s)",
 			s.family, chunk.Error.Message, chunk.Error.Type, chunk.Error.Code), chunk.Error.Type, wireCode(chunk.Error.Code), s.requestID)
 		if class, ok := classifyWireCode(chunk.Error.Code); ok {

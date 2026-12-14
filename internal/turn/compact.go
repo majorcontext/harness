@@ -92,9 +92,11 @@ func ask(ctx context.Context, b Backend, req Request, lim Limits) (_ string, _ p
 	ctx, a.rec = begin(ctx, lim, b, req, ownsLoop)
 	defer func() { a.rec.end(req, a.items, err) }()
 	err = watch(ctx, b, req, &a, lim.Idle)
+	var st stalls
+	st.add(err)
 	for n := 1; ; n++ {
 		var d time.Duration
-		again := n <= lim.Retries && a.text.Len() == 0 && retryable(err)
+		again := n <= lim.Retries && !st.spent() && a.text.Len() == 0 && retryable(err)
 		if again {
 			d = retryDelay(n, err)
 		}
@@ -107,7 +109,9 @@ func ask(ctx context.Context, b Backend, req Request, lim Limits) (_ string, _ p
 		}
 		a.rec.retry(n)
 		err = watch(ctx, b, req, &a, lim.Idle)
+		st.add(err)
 	}
+	err = st.end(err)
 	logOneShot(cmp.Or(lim.Log, slog.Default()), req, system, a.text.String(), a.usage, err, time.Since(start))
 	if err != nil {
 		return "", a.usage, err

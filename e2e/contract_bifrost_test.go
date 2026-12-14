@@ -147,6 +147,33 @@ func TestContractBifrostProviderErrors(t *testing.T) {
 	oneTurn := []action{create{as: "a"}, submit{as: "a", text: "go"}, waitIdle{as: "a"}}
 	runScenarios(t, []scenario{
 		{
+			name: "bifrost_reasoning_only_answer_cut_at_the_output_cap_fails_without_a_resend",
+			chat: true,
+			model: []harnesstest.Step{
+				{Name: "thinking", Reply: harnesstest.Reply{Reasoning: "weighing it", StopReason: "max_tokens"}},
+			},
+			actions: append(append([]action{}, oneTurn...), getSession{as: "a"}),
+		},
+		{
+			name: "bifrost_output_budget_frame_fails_the_turn_without_a_resend",
+			chat: true,
+			model: []harnesstest.Step{
+				{Name: "budget", Reply: harnesstest.Reply{Reasoning: "weighing it", StreamError: `{"is_bifrost_error":true,"status_code":400,"error":{"type":"invalid_request_error","code":"output_budget_exhausted","message":"output budget exhausted"}}`}},
+			},
+			actions: append(append([]action{}, oneTurn...), getSession{as: "a"}),
+		},
+		{
+			name:   "bifrost_stalled_stream_fails_the_turn_after_three_attempts",
+			chat:   true,
+			config: map[string]any{"stream_idle_timeout_s": 1},
+			model: []harnesstest.Step{
+				{Name: "stall_1", Reply: harnesstest.Reply{Text: "partial", Block: true}},
+				{Name: "stall_2", Reply: harnesstest.Reply{Text: "partial", Block: true}},
+				{Name: "stall_3", Reply: harnesstest.Reply{Text: "partial", Block: true}},
+			},
+			actions: append(append([]action{}, oneTurn...), getSession{as: "a"}),
+		},
+		{
 			name: "bifrost_429_then_ok",
 			chat: true,
 			model: []harnesstest.Step{
