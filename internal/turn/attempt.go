@@ -105,15 +105,17 @@ func attemptArgs(c callInfo, n int, err error, m AttemptMetrics, wait time.Durat
 	return args
 }
 
-// attemptOutcome names how an attempt ended: ok, truncated (the output cap or an incomplete response),
-// idle_timeout (the stall watchdog), cancelled, or error.
+// attemptOutcome names how an attempt ended: ok, budget_exhausted (the output cap with no answer), truncated (the
+// output cap or an incomplete response), idle_timeout (a stall), cancelled, or error.
 func attemptOutcome(err error, stop string) string {
 	switch {
+	case errors.Is(err, ErrBudgetExhausted):
+		return "budget_exhausted"
 	case stop == "max_tokens" || stop == "incomplete":
 		return "truncated"
 	case err == nil:
 		return "ok"
-	case errors.Is(err, errStalled):
+	case errors.Is(err, ErrStalled):
 		return "idle_timeout"
 	case errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded):
 		return "cancelled"

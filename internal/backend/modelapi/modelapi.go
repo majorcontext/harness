@@ -10,6 +10,7 @@ import (
 	"io"
 	"log/slog"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 
@@ -33,6 +34,12 @@ var errPaused = fmt.Errorf("incomplete response returned, reason: %s", "pause_tu
 
 // errFiltered is a response that the provider refused or filtered. The turn retries it, as the Codex CLI retries a content filter.
 var errFiltered = errors.New("response refused or filtered by the provider")
+
+// dataIdle bounds the wait for the next data event once a call has streamed its first one. A keep-alive does not reset it.
+const dataIdle = 90 * time.Second
+
+// errDataIdle ends a call whose stream sent no data event for dataIdle.
+var errDataIdle = fmt.Errorf("%w: %w: no data for %s", turn.ErrRetryable, turn.ErrStalled, dataIdle)
 
 // defaultContextWindow is the window, in tokens, of a model that has no
 // configured window and no entry in the modelmeta table.
@@ -118,7 +125,8 @@ func (b *Backend) effortControl(ref modelref.ModelRef) (modelmeta.EffortControl,
 }
 
 // Run makes one model call on the history of req and reports its assistant item.
-// A response that the output cap cut off records no item and fails as a retryable error.
+// A response that the output cap cut off records no item and fails: as a retryable error when it has text or a tool call,
+// else as a permanent one. A stream that sends no data for dataIdle after its first data event fails as a stall.
 // A Sink that implements turn.AttemptSink gets the measure of the call when it ends.
 func (b *Backend) Run(ctx context.Context, req turn.Request, out turn.Sink) (err error) {
 	if req.RetryAllowed != nil {
@@ -132,6 +140,10 @@ func (b *Backend) Run(ctx context.Context, req turn.Request, out turn.Sink) (err
 	if as, ok := out.(turn.AttemptSink); ok {
 		defer func() { as.Attempt(a.metrics(err)) }()
 	}
+	ctx, cancel := context.WithCancelCause(ctx)
+	defer cancel(nil)
+	bound := &dataBound{cancel: cancel}
+	defer bound.stop()
 	st, err := b.client.Stream(ctx, preq)
 	if err != nil {
 		return classify(err)
@@ -144,9 +156,10 @@ func (b *Backend) Run(ctx context.Context, req turn.Request, out turn.Sink) (err
 			return nil
 		}
 		if err != nil {
-			return classify(err)
+			return failed(ctx, err)
 		}
 		a.event(ev)
+		bound.event(ev)
 		switch ev.Type {
 		case provider.EventTextDelta:
 			out.Delta(ev.ID, turn.Delta{Type: protocol.LogPartText, Text: ev.Text})
@@ -344,12 +357,59 @@ func (b *Backend) request(ctx context.Context, req turn.Request) (*provider.Requ
 	return preq, nil
 }
 
-// incomplete returns the retryable error of a response that did not finish, or nil.
+// failed classifies the error that ended a stream. A stream that the data bound ended fails as a stall, and a response
+// that spent its output cap on reasoning keeps the stop reason max_tokens.
+func failed(ctx context.Context, err error) error {
+	if errors.Is(context.Cause(ctx), errDataIdle) {
+		return errDataIdle
+	}
+	if errors.Is(err, provider.ErrOutputBudgetExhausted) {
+		return &turn.FinishError{Reason: string(provider.StopMaxTokens), Err: budgetExhausted{err}}
+	}
+	return classify(err)
+}
+
+// dataBound cancels a call with errDataIdle when no data event follows its last one for dataIdle. It starts at the
+// first data event, and a keep-alive does not reset it.
+type dataBound struct {
+	t      *time.Timer
+	cancel context.CancelCauseFunc
+}
+
+func (d *dataBound) event(ev provider.Event) {
+	switch {
+	case ev.Keepalive:
+	case d.t == nil:
+		d.t = time.AfterFunc(dataIdle, func() { d.cancel(errDataIdle) })
+	default:
+		d.t.Reset(dataIdle)
+	}
+}
+
+func (d *dataBound) stop() {
+	if d.t != nil {
+		d.t.Stop()
+	}
+}
+
+// budgetExhausted is a response that spent the output cap on reasoning. It keeps the message of its error.
+type budgetExhausted struct{ error }
+
+func (budgetExhausted) Is(target error) bool { return target == turn.ErrBudgetExhausted }
+
+func (e budgetExhausted) Unwrap() error { return e.error }
+
+// incomplete returns the error of a response that did not finish, or nil. A cut response with no text and no tool call
+// is not retryable: the same request spends the cap on reasoning again.
 func incomplete(ev provider.Event, acceptCut bool) error {
 	switch ev.StopReason {
 	case provider.StopMaxTokens:
 		if !acceptCut {
-			return provider.MarkStreamTruncated(noUsage(ev.RequestMetadata, errIncomplete))
+			err := noUsage(ev.RequestMetadata, errIncomplete)
+			if err == errIncomplete && !answered(ev.Message) {
+				return budgetExhausted{provider.MarkPermanent(provider.ErrOutputBudgetExhausted)}
+			}
+			return provider.MarkStreamTruncated(err)
 		}
 	case provider.StopRefusal:
 		return provider.MarkRetryable(errFiltered, provider.RetryableContentFilter)
@@ -357,6 +417,24 @@ func incomplete(ev provider.Event, acceptCut bool) error {
 		return provider.MarkStreamTruncated(noUsage(ev.RequestMetadata, fmt.Errorf("incomplete response returned, reason: %s", ev.IncompleteReason)))
 	}
 	return nil
+}
+
+// answered reports whether m has visible text or a tool call.
+func answered(m *message.Message) bool {
+	if m == nil {
+		return false
+	}
+	for _, p := range m.Parts {
+		switch p := p.(type) {
+		case *message.Text:
+			if strings.TrimSpace(p.Text) != "" {
+				return true
+			}
+		case *message.ToolCall:
+			return true
+		}
+	}
+	return false
 }
 
 // noUsage returns err, or a message that names the likely cause when the provider answered an incomplete response with no usage.

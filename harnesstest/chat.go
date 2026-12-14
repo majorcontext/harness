@@ -250,6 +250,11 @@ func (s *Server) chatStream(w http.ResponseWriter, r *http.Request, n int, name 
 	if rep.Reasoning != "" {
 		chunk(obj{"reasoning_content": rep.Reasoning}, nil)
 	}
+	if rep.StreamError != "" {
+		_, _ = fmt.Fprintf(w, "data: %s\n\n", rep.StreamError)
+		f.Flush()
+		return
+	}
 	gate := rep.Block && rep.Text == ""
 	if rep.Text != "" || len(rep.ToolCalls) == 0 {
 		chunk(obj{"content": rep.Text}, nil)

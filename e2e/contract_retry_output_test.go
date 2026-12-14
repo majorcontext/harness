@@ -2,6 +2,7 @@ package e2e
 
 import (
 	"context"
+	"maps"
 	"net/http/httptest"
 	"testing"
 
@@ -31,6 +32,10 @@ func TestContractRetryAfterOutput(t *testing.T) {
 	var rows []scenario
 	for _, mode := range []string{"before_visible_text", "after_reasoning_only", "after_tool_only", "after_visible_text", "across_model_calls", "across_transport_errors", "default"} {
 		first := harnesstest.Reply{StopReason: "max_tokens"}
+		stall := mode == "before_visible_text" || mode == "after_reasoning_only"
+		if stall {
+			first = harnesstest.Reply{Block: true}
+		}
 		if mode == "after_reasoning_only" {
 			first.Reasoning = "thinking"
 		}
@@ -72,6 +77,9 @@ func TestContractRetryAfterOutput(t *testing.T) {
 			actions: []action{create{as: "a"}, submit{as: "a", text: "go"}, waitIdle{as: "a"}, retryOutputCalls{want: wantCalls}, recordLastTurn{as: "a"}}}
 		if mode != "default" {
 			row.driver = retryOutputDriver
+		}
+		if stall {
+			row.driver = retryOutputStallDriver
 		}
 		rows = append(rows, row)
 	}
@@ -125,16 +133,23 @@ func retryOutputPauseRows() []scenario {
 }
 
 func retryOutputDriver(t *testing.T, h host, modelURL string) driver {
-	return retryOutputConfiguredDriver(t, h, modelURL, false)
+	return retryOutputConfiguredDriver(t, h, modelURL, map[string]any{"web": map[string]any{"search": false}})
 }
 
 func retryOutputPauseDriver(t *testing.T, h host, modelURL string) driver {
-	return retryOutputConfiguredDriver(t, h, modelURL, true)
+	return retryOutputConfiguredDriver(t, h, modelURL, map[string]any{"web": map[string]any{"search": true}})
 }
 
-func retryOutputConfiguredDriver(t *testing.T, h host, modelURL string, search bool) driver {
+// retryOutputStallDriver ends a model call that streams nothing for 1 s with a stall, which is retryable.
+func retryOutputStallDriver(t *testing.T, h host, modelURL string) driver {
+	return retryOutputConfiguredDriver(t, h, modelURL, map[string]any{"web": map[string]any{"search": false}, "stream_idle_timeout_s": 1})
+}
+
+func retryOutputConfiguredDriver(t *testing.T, h host, modelURL string, extra map[string]any) driver {
 	t.Helper()
-	d := h.newDriver(t, modelURL, map[string]any{"stream_max_retries": 1, "request_max_retries": 1, "web": map[string]any{"search": search}}).(*runtimeDriver)
+	config := map[string]any{"stream_max_retries": 1, "request_max_retries": 1}
+	maps.Copy(config, extra)
+	d := h.newDriver(t, modelURL, config).(*runtimeDriver)
 	d.stop(t, context.Background())
 	rt, err := newWired(t, harness.Options{Store: store.NewDiskStore(d.store), Config: d.cfg, WorkDir: d.workDir, Version: runtimeVersion,
 		Getenv: d.getenv, DisableRetryAfterOutput: true})

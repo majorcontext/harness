@@ -9,6 +9,9 @@ import (
 	"unicode"
 )
 
+// ErrOutputBudgetExhausted is a response that spent its whole output cap on reasoning, with no text and no tool call.
+var ErrOutputBudgetExhausted = errors.New("the model used its whole output budget on thinking and gave no answer")
+
 // HTTPError reports a status and a bounded excerpt of an unshaped response body.
 func HTTPError(name string, status int, body []byte) error {
 	truncated := len(body) > 512

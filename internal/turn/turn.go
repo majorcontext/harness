@@ -28,7 +28,7 @@ var ErrExhausted = errors.New("turn: provider usage limit reached")
 var ErrStepLimit = errors.New("turn: model request limit reached")
 
 // errStalled ends a model call that reports nothing for Limits.Idle.
-var errStalled = fmt.Errorf("%w: turn: the model stream stalled", ErrRetryable)
+var errStalled = fmt.Errorf("%w: %w", ErrRetryable, ErrStalled)
 
 // ErrHandoff is the cause of a turn context that a handoff ended. The next
 // owner resumes the turn.
@@ -533,15 +533,17 @@ func callModel(ctx context.Context, b Backend, req Request, s *sink, lim Limits,
 		s.early.abort(err)
 	}()
 	err = watch(ctx, b, req, s, lim.Idle)
+	var st stalls
+	st.add(err)
 	for n := 0; ; n++ {
 		var d time.Duration
-		again := n < lim.Retries && s.fresh() && retryable(err)
+		again := n < lim.Retries && !st.spent() && s.fresh() && retryable(err)
 		if again {
 			d = retryDelay(n+1, err)
 		}
 		s.rec.attempt(n, err, s.take(), d)
 		if !again {
-			return err
+			return st.end(err)
 		}
 		s.Discard("")
 		if err = s.wait(ctx, n, d); err != nil {
@@ -549,6 +551,7 @@ func callModel(ctx context.Context, b Backend, req Request, s *sink, lim Limits,
 		}
 		s.rec.retry(n + 1)
 		err = watch(ctx, b, req, s, lim.Idle)
+		st.add(err)
 	}
 }
 

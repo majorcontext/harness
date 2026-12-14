@@ -53,7 +53,7 @@
     "last_turn.a": {
       "status": 200,
       "body": {
-        "error": "[retryable:stream_truncated] provider stream ended before completion: incomplete response returned, reason: max_tokens",
+        "error": "the model provider stopped sending data; try again",
         "stop_reason": "failed"
       }
     }

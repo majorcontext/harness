@@ -71,26 +71,24 @@ const (
 	specGoalFailed              = "An error the user must fix yields `failed`."
 	specNoParkedGoal            = "no-deferred-goal"
 
-	specStatusFollows = "status-line-follows"
-	specBadFileSkip   = "A file that cannot be read, is empty, or is not UTF-8 is skipped"
-	specBlankJoin     = "The runtime joins them with a blank line."
-	specMCPNoLeak     = "An error that is not the server's own RPC error names a reason, never the endpoint URL or a response body."
-	specRetainBound   = "`read_tool_result` reads the blob back by line window or literal search, bounded by `max_bytes`."
-	specNoReader      = "A turn whose allowed tools omit `read_tool_result` retains nothing, so a preview never names a tool that the model cannot call."
-	specRetainIndex   = "Each compaction record holds an index of the newest 32 retained results in its `index` field, and the model of the harness loop reads it after the summary, so a handle stays reachable after its preview folds. A backend that owns the context compacts on its own and never reads that index, so after its compaction a handle is reachable only when its own summary keeps it."
-	specFileCap       = "A file-size cap of 20 MiB bounds one file:"
-	specToolImages    = "shows no blob."
-	specProfileSkip   = "is skipped with a WARN log line"
-	specProfileFail   = "Any other file that is not valid, such as one with no `name`, fails the load, and the error names the file"
-	specProfileModel  = "`model` (a ref or an alias; omitted or `inherit` keeps the model of the parent)"
-	specProfileColor  = "`color` is read and ignored"
-	specProfileSwap   = "beside the built-in profiles, which a file of the same name replaces"
-	specFileSkipped   = "A file that cannot be read, is empty, or is not UTF-8 is skipped, and so is a skill that is not valid or repeats a name."
-
-	specListOrder     = "list in creation order"
-	specStatusRoute   = "no-status-routes"
-	specAnswerReceipt = "an answer replies 202 {seq, status}, a dismissal 204"
-
+	specStatusFollows  = "status-line-follows"
+	specBadFileSkip    = "A file that cannot be read, is empty, or is not UTF-8 is skipped"
+	specBlankJoin      = "The runtime joins them with a blank line."
+	specMCPNoLeak      = "An error that is not the server's own RPC error names a reason, never the endpoint URL or a response body."
+	specRetainBound    = "`read_tool_result` reads the blob back by line window or literal search, bounded by `max_bytes`."
+	specNoReader       = "A turn whose allowed tools omit `read_tool_result` retains nothing, so a preview never names a tool that the model cannot call."
+	specRetainIndex    = "Each compaction record holds an index of the newest 32 retained results in its `index` field, and the model of the harness loop reads it after the summary, so a handle stays reachable after its preview folds. A backend that owns the context compacts on its own and never reads that index, so after its compaction a handle is reachable only when its own summary keeps it."
+	specFileCap        = "A file-size cap of 20 MiB bounds one file:"
+	specToolImages     = "shows no blob."
+	specProfileSkip    = "is skipped with a WARN log line"
+	specProfileFail    = "Any other file that is not valid, such as one with no `name`, fails the load, and the error names the file"
+	specProfileModel   = "`model` (a ref or an alias; omitted or `inherit` keeps the model of the parent)"
+	specProfileColor   = "`color` is read and ignored"
+	specProfileSwap    = "beside the built-in profiles, which a file of the same name replaces"
+	specFileSkipped    = "A file that cannot be read, is empty, or is not UTF-8 is skipped, and so is a skill that is not valid or repeats a name."
+	specListOrder      = "list in creation order"
+	specStatusRoute    = "no-status-routes"
+	specAnswerReceipt  = "an answer replies 202 {seq, status}, a dismissal 204"
 	specStopped        = "Keep the partial; unfinished tool calls get `interrupted` results; the next queued input runs"
 	specInterrupt      = "An interrupt while the goal is `active` ends the goal"
 	specSameBody       = "| Same id, same body | `200` with the original receipt |"
@@ -173,8 +171,7 @@ func sameAsServe() runtimeRow { return runtimeRow{kind: rowSame} }
 // reGolden gives each reason or finding that decides a difference of the row.
 func reGolden(cites ...string) runtimeRow { return runtimeRow{kind: rowRegolden, cites: cites} }
 
-// runtimeOnly marks a row that only the runtime host runs, for the reason id that its determinism needs
-// an in-process seam. The row has a contract golden that the runtime host matches.
+// runtimeOnly marks a row that only the runtime host runs, for the reason id of the in-process seam it needs.
 func runtimeOnly(reason string) runtimeRow {
 	return runtimeRow{kind: rowRuntimeOnly, cites: []string{reason}}
 }
@@ -602,6 +599,9 @@ var runtimeRows = withRows(stepBoundaryRows, promptStreamAdmissionRows, promptSt
 	"plugin_sees_the_model_of_each_call":                                                    reGolden(specUpdate),
 	"plugin_segment_that_changes_keeps_only_its_newest_version_after_a_compaction":          sameAsServe(),
 	"restart_lets_a_running_tool_finish_and_cuts_the_next_alone_call":                       reGolden(specView, specHandoff),
+	"bifrost_reasoning_only_answer_cut_at_the_output_cap_fails_without_a_resend":            sameAsServe(),
+	"bifrost_output_budget_frame_fails_the_turn_without_a_resend":                           sameAsServe(),
+	"bifrost_stalled_stream_fails_the_turn_after_three_attempts":                            sameAsServe(),
 	"bifrost_max_tokens_cut_response_is_retried":                                            sameAsServe(),
 	"max_tokens_cut_response_fails_the_turn_after_stream_max_retries":                       sameAsServe(),
 	"max_tokens_cut_after_a_tool_call_started_is_not_retried":                               sameAsServe(),
