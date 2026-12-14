@@ -11,7 +11,6 @@ import (
 	"sync/atomic"
 	"time"
 
-	"go.majorcontext.com/harness/internal/backoff"
 	"go.majorcontext.com/harness/internal/tracing"
 	"go.majorcontext.com/harness/protocol"
 )
@@ -534,68 +533,32 @@ func callModel(ctx context.Context, b Backend, req Request, s *sink, lim Limits,
 		s.early.abort(err)
 	}()
 	err = watch(ctx, b, req, s, lim.Idle)
-	s.rec.attempt(1, err)
-	for n := 0; n < lim.Retries && s.fresh() && retryable(err); n++ {
-		s.Discard("")
-		if err = s.wait(ctx, n, err); err == nil {
-			s.rec.retry(n + 1)
-			err = watch(ctx, b, req, s, lim.Idle)
-			s.rec.attempt(n+2, err)
+	for n := 0; ; n++ {
+		var d time.Duration
+		again := n < lim.Retries && s.fresh() && retryable(err)
+		if again {
+			d = retryDelay(n+1, err)
 		}
+		s.rec.attempt(n, err, s.take(), d)
+		if !again {
+			return err
+		}
+		s.Discard("")
+		if err = s.wait(ctx, n, d); err != nil {
+			return err
+		}
+		s.rec.retry(n + 1)
+		err = watch(ctx, b, req, s, lim.Idle)
 	}
-	return err
 }
 
-func (s *sink) wait(ctx context.Context, attempt int, cause error) error {
-	d := retryDelay(attempt+1, cause)
+func (s *sink) wait(ctx context.Context, attempt int, d time.Duration) error {
 	s.Status(protocol.StatusFrame{Status: protocol.StatusRetrying, Attempt: attempt + 1, NextAt: time.Now().Add(d)})
 	if err := sleep(ctx, d); err != nil {
 		return err
 	}
 	s.Status(protocol.StatusFrame{Status: protocol.StatusRunning})
 	return nil
-}
-
-// advice is what a provider error says about its retry.
-type advice interface {
-	RetryAfter() (time.Duration, bool)
-	AdviceOnly() bool
-}
-
-// retryable reports whether a model call runs again after err. An error that
-// the provider retries only on advice is not retryable without it.
-func retryable(err error) bool {
-	if !errors.Is(err, ErrRetryable) {
-		return false
-	}
-	var a advice
-	if errors.As(err, &a) {
-		_, advised := a.RetryAfter()
-		return advised || !a.AdviceOnly()
-	}
-	return true
-}
-
-// retryDelay is the wait before retry number n: the advice of the provider, else backoff.Delay.
-func retryDelay(n int, cause error) time.Duration {
-	var a advice
-	if errors.As(cause, &a) {
-		if after, ok := a.RetryAfter(); ok {
-			return after
-		}
-	}
-	return backoff.Delay(n)
-}
-
-func sleep(ctx context.Context, d time.Duration) error {
-	t := time.NewTimer(d)
-	defer t.Stop()
-	select {
-	case <-t.C:
-		return nil
-	case <-ctx.Done():
-		return context.Cause(ctx)
-	}
 }
 
 // sink collects the items of one model call and reports the rest to its Turn.
@@ -611,6 +574,7 @@ type sink struct {
 	toolBlocks map[string]bool
 	// rec reports the model call in flight.
 	rec *recorder
+	measured
 	// early starts each tool call when the stream delivers it. nil: none starts early.
 	early        *batch
 	normalizeCtx context.Context

@@ -194,6 +194,8 @@ const (
 // event, before the adapter splits it into the disjoint parts of Usage.
 type RawUsage struct {
 	Input, Output, Cached int
+	// Reasoning is the part of Output that the model spent on reasoning, 0 when the wire reports none.
+	Reasoning int
 }
 
 // RequestMetadata contains non-secret facts for one completed provider call:
@@ -247,6 +249,8 @@ type RequestMetadata struct {
 	ResponseID       string    `json:"response_id,omitempty"`
 	IncompleteReason string    `json:"incomplete_reason,omitempty"`
 	ProviderUsage    *RawUsage `json:"provider_usage,omitempty"`
+	// RequestID is the id that the upstream gave the request in a response header. It goes to no store.
+	RequestID string `json:"-"`
 
 	// The byte sizes of the request that the wire sent and of its parts.
 	// MaxOutputTokens is 0 when the request set none.
@@ -270,8 +274,10 @@ type Event struct {
 	// EventDone's own Message.CreatedAt carries — never a fresh Now() at
 	// assemble time, which would disagree with what a delta already sent.
 	// Zero before it arrives, exactly when ID is empty.
-	CreatedAt  time.Time
-	Text       string
+	CreatedAt time.Time
+	Text      string
+	// Keepalive marks an EventActivity that a heartbeat with no data caused, such as an SSE comment.
+	Keepalive  bool
 	ToolCall   *message.ToolCall
 	Message    *message.Message
 	StopReason StopReason

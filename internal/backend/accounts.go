@@ -209,6 +209,12 @@ func (s accountSink) ToolBlockAvailable(c protocol.ToolCall) {
 	}
 }
 
+func (s accountSink) Attempt(m turn.AttemptMetrics) {
+	if out, ok := s.Sink.(turn.AttemptSink); ok {
+		out.Attempt(m)
+	}
+}
+
 func (s accountSink) Telemetry(t turn.Telemetry) {
 	if t.SubscriptionUsage != nil {
 		u := *t.SubscriptionUsage

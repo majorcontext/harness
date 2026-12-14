@@ -11,6 +11,7 @@ package openaicompat
 import (
 	"bufio"
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -109,6 +110,7 @@ func (c *Client) Stream(ctx context.Context, req *provider.Request) (provider.St
 		return nil, apiError(c.Family, resp)
 	}
 	return &stream{
+		requestID:       requestID(resp.Header),
 		body:            resp.Body,
 		r:               bufio.NewReader(resp.Body),
 		model:           req.Model,
@@ -134,22 +136,48 @@ func measureBody(body []byte, maxTokens int) *provider.RequestMetadata {
 	return md
 }
 
+// requestID is the id that the upstream or the gateway gave the request.
+func requestID(h http.Header) string {
+	return cmp.Or(h.Get("X-Request-Id"), h.Get("X-Bifrost-Request-Id"))
+}
+
+// wireCode renders a wire error code, a string or a number, as text.
+func wireCode(raw json.RawMessage) string {
+	var code string
+	if json.Unmarshal(raw, &code) == nil {
+		return code
+	}
+	var n json.Number
+	if json.Unmarshal(raw, &n) == nil {
+		return n.String()
+	}
+	return ""
+}
+
 func apiError(family string, resp *http.Response) error {
 	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	var body struct {
 		Error struct {
-			Message string `json:"message"`
-			Type    string `json:"type"`
-			Code    string `json:"code"`
+			Message string          `json:"message"`
+			Type    string          `json:"type"`
+			Code    json.RawMessage `json:"code"`
 		} `json:"error"`
 	}
+	if json.Unmarshal(raw, &body) != nil {
+		body.Error.Message = ""
+	}
+	code := wireCode(body.Error.Code)
+	return provider.MarkWire(apiErrorOf(family, resp, raw, body.Error.Message, body.Error.Type, code), body.Error.Type, code, requestID(resp.Header))
+}
+
+func apiErrorOf(family string, resp *http.Response, raw []byte, message, typ, code string) error {
 	var err error
-	if json.Unmarshal(raw, &body) == nil && body.Error.Message != "" {
-		msg := fmt.Sprintf("openaicompat(%s): %s (%s, HTTP %d)", family, body.Error.Message, body.Error.Type, resp.StatusCode)
+	if message != "" {
+		msg := fmt.Sprintf("openaicompat(%s): %s (%s, HTTP %d)", family, message, typ, resp.StatusCode)
 		// Context overflow is deterministic and disjoint from the retryable
 		// statuses below — classify it first so it never reaches the
 		// retryable mark.
-		if promptTokens, limit, ok := parseContextOverflow(resp.StatusCode, body.Error.Code, body.Error.Message); ok {
+		if promptTokens, limit, ok := parseContextOverflow(resp.StatusCode, code, message); ok {
 			return &provider.Error{
 				Kind:         provider.ErrKindContextOverflow,
 				Raw:          msg,
@@ -284,10 +312,12 @@ func (tc *assembledToolCall) toolCall() *message.ToolCall {
 // delivered with EventDone once [DONE] is seen (or once usage/finish_reason
 // close the response out).
 type stream struct {
-	body   io.Closer
-	r      *bufio.Reader
-	model  modelref.ModelRef
-	family string
+	// requestID is the id that the upstream gave the request, or "".
+	requestID string
+	body      io.Closer
+	r         *bufio.Reader
+	model     modelref.ModelRef
+	family    string
 	// requestMetadata holds the sizes of the request of the call.
 	requestMetadata *provider.RequestMetadata
 
@@ -338,15 +368,15 @@ func (s *stream) Next() (provider.Event, error) {
 			// normal end-of-iteration io.EOF) — so any read failure here
 			// is the stream dying mid-response: transient, classified
 			// retryable.
-			return provider.Event{}, provider.MarkStreamTruncated(err)
+			return provider.Event{}, provider.MarkWire(provider.MarkStreamTruncated(err), "", "", s.requestID)
 		}
 		if line == nil {
 			// readDataLine's comment marker: a keepalive heartbeat, wire
 			// activity with no payload — never handed to handle.
-			return provider.Event{Type: provider.EventActivity}, nil
+			return provider.Event{Type: provider.EventActivity, Keepalive: true}, nil
 		}
 		if err := s.handle(line); err != nil {
-			return provider.Event{}, err
+			return provider.Event{}, provider.MarkWire(err, "", "", s.requestID)
 		}
 		if len(s.queue) == 0 && !s.done {
 			// Handled but queued nothing consumer-visible (a chunk whose
@@ -457,6 +487,9 @@ type wireChunk struct {
 		PromptTokensDetails struct {
 			CachedTokens int `json:"cached_tokens"`
 		} `json:"prompt_tokens_details"`
+		CompletionTokensDetails struct {
+			ReasoningTokens int `json:"reasoning_tokens"`
+		} `json:"completion_tokens_details"`
 	} `json:"usage"`
 }
 
@@ -475,8 +508,8 @@ func (s *stream) handle(data []byte) error {
 		// chunk fell through the no-choices return below and the turn
 		// ended silently, indistinguishable from success — so a mid-stream
 		// overload never engaged the goal loop's retryable backoff.
-		err := fmt.Errorf("openaicompat(%s): stream error: %s (type=%q code=%s)",
-			s.family, chunk.Error.Message, chunk.Error.Type, chunk.Error.Code)
+		err := provider.MarkWire(fmt.Errorf("openaicompat(%s): stream error: %s (type=%q code=%s)",
+			s.family, chunk.Error.Message, chunk.Error.Type, chunk.Error.Code), chunk.Error.Type, wireCode(chunk.Error.Code), s.requestID)
 		if class, ok := classifyWireCode(chunk.Error.Code); ok {
 			return provider.MarkRetryable(err, class)
 		}
@@ -492,7 +525,8 @@ func (s *stream) handle(data []byte) error {
 		cached := min(max(chunk.Usage.PromptTokensDetails.CachedTokens, 0), chunk.Usage.PromptTokens)
 		s.usage.InputTokens = chunk.Usage.PromptTokens - cached
 		s.usage.CacheReadTokens = cached
-		s.rawUsage = provider.RawUsage{Input: chunk.Usage.PromptTokens, Output: chunk.Usage.CompletionTokens, Cached: chunk.Usage.PromptTokensDetails.CachedTokens}
+		s.rawUsage = provider.RawUsage{Input: chunk.Usage.PromptTokens, Output: chunk.Usage.CompletionTokens, Cached: chunk.Usage.PromptTokensDetails.CachedTokens,
+			Reasoning: chunk.Usage.CompletionTokensDetails.ReasoningTokens}
 		s.usage.OutputTokens = chunk.Usage.CompletionTokens
 		s.haveUsage = true
 	}
@@ -601,7 +635,7 @@ func (s *stream) finish() {
 	if s.requestMetadata != nil {
 		md = *s.requestMetadata
 	}
-	md.ResponseID = s.id
+	md.ResponseID, md.RequestID = s.id, s.requestID
 	if s.haveUsage {
 		raw := s.rawUsage
 		md.ProviderUsage = &raw

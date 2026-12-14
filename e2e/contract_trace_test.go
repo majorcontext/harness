@@ -176,6 +176,10 @@ func traceRowSpans(t *testing.T, h host) {
 			t.Errorf("request %d traceparent = %q, want %q", i, got, want)
 		}
 		wantFields(t, "turn_metrics", lines[i], map[string]any{"turn_id": turnID, "call_seq": float64(i + 1), "call_id": c.Attrs["harness.call_id"]})
+		if n := slices.IndexFunc(c.Events, func(e harnesstest.SpanEvent) bool { return e.Name == "attempt" }); n < 0 ||
+			c.Events[n].Attrs["attempt"] != int64(1) || c.Events[n].Attrs["harness.outcome"] != "ok" {
+			t.Errorf("chat %d events = %+v, want an attempt event with attempt 1 and harness.outcome ok", i, c.Events)
+		}
 	}
 	wantAttrs(t, "first chat", chats[0], map[string]any{"gen_ai.usage.input_tokens": int64(11), "gen_ai.usage.output_tokens": int64(7)})
 	if tools[0].Name != "execute_tool bash" || tools[0].ParentSpanID != turn[0].SpanID {
