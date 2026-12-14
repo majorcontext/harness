@@ -157,7 +157,7 @@ func TestContractSessionAutoCompactionGuards(t *testing.T) {
 			config:       overThreshold,
 			model: []harnesstest.Step{
 				text("one", 5), text("two", 900),
-				{Name: "summary", Match: summaryRequest, Reply: harnesstest.Reply{Text: " "}},
+				{Name: "summary", Match: summaryRequest, Reply: harnesstest.Reply{Text: " "}, Repeat: true},
 				text("three", 900), text("four", 5),
 			},
 			actions: withActions(twoTurns,
@@ -165,6 +165,27 @@ func TestContractSessionAutoCompactionGuards(t *testing.T) {
 				submit{as: "a", text: "four"}, waitIdle{as: "a"},
 				getSession{as: "a"},
 			),
+		},
+	})
+}
+
+var emptySummaryRetryRows = map[string]runtimeRow{
+	"an_empty_summary_is_asked_again_and_the_second_summary_compacts": sameAsServe(),
+}
+
+func TestContractSessionEmptySummaryRetry(t *testing.T) {
+	runScenarios(t, []scenario{
+		{
+			name:         "an_empty_summary_is_asked_again_and_the_second_summary_compacts",
+			prefixBreaks: compactionBreak(),
+			config:       overThreshold,
+			model: []harnesstest.Step{
+				usedText("one", 5), usedText("two", 900),
+				{Name: "empty summary", Match: summaryRequest, Reply: harnesstest.Reply{Text: " "}},
+				{Name: "summary", Match: summaryRequest, Reply: harnesstest.Reply{Text: "gist"}},
+				usedText("three", 5),
+			},
+			actions: withActions(twoTurns, submit{as: "a", text: "three"}, waitIdle{as: "a"}, getSession{as: "a"}),
 		},
 	})
 }
@@ -267,6 +288,7 @@ var midTurnCompactionRows = map[string]runtimeRow{
 	"context_overflow_in_a_single_turn_folds_the_turn_and_calls_the_model_again":       sameAsServe(),
 	"a_summary_that_overflows_is_retried_without_its_oldest_message_after_the_first":   sameAsServe(),
 	"a_failed_summary_in_a_turn_is_not_retried_in_that_turn_and_the_next_turn_retries": sameAsServe(),
+	"a_summary_empty_twice_in_a_turn_waits_for_the_reading_to_fall":                    sameAsServe(),
 }
 
 func TestContractSessionMidTurnCompaction(t *testing.T) {
@@ -314,6 +336,15 @@ func TestContractSessionMidTurnCompaction(t *testing.T) {
 				{Name: "summary", Match: summaryRequest, Reply: harnesstest.Reply{Text: "gist"}},
 				{Name: "next", Match: func(r harnesstest.Request) bool { return !summaryRequest(r) && harnesstest.LastUserText("next")(r) }, Reply: harnesstest.Reply{Text: "ok", Usage: harnesstest.Usage{Input: 5, Output: 1}}}},
 			actions: append([]action{create{as: "a"}, submit{as: "a", text: "pre"}, waitIdle{as: "a"}, submit{as: "a", text: "go"}, waitIdle{as: "a"}}, submit{as: "a", text: "next"}, waitIdle{as: "a"}, getSession{as: "a"}),
+		},
+		{
+			name: "a_summary_empty_twice_in_a_turn_waits_for_the_reading_to_fall", prefixBreaks: summaryQuestionBreak(),
+			config: overThreshold,
+			model: []harnesstest.Step{echo(0, "toolu_1", "one", 10), echo(1, "toolu_2", "two", 900),
+				{Name: "empty summary", Match: summaryRequest, Reply: harnesstest.Reply{Text: " "}, Repeat: true},
+				echo(2, "toolu_3", "three", 900),
+				{Name: "done", Match: func(r harnesstest.Request) bool { return !summaryRequest(r) && assistantTurns(3)(r) }, Reply: harnesstest.Reply{Text: "done"}}},
+			actions: oneTurn,
 		},
 		{
 			name: "context_overflow_in_a_single_turn_folds_the_turn_and_calls_the_model_again", prefixBreaks: compactionBreak(),

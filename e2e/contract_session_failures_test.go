@@ -90,6 +90,7 @@ func TestContractSessionUsage(t *testing.T) {
 		model: []harnesstest.Step{
 			used("one", "one", 1), used("two", "two", 900),
 			{Name: "empty_summary", Match: summaryRequest, Reply: harnesstest.Reply{Usage: harnesstest.Usage{Input: 20, Output: 20}}},
+			{Name: "empty_summary_again", Match: summaryRequest, Reply: harnesstest.Reply{Usage: harnesstest.Usage{Input: 20, Output: 20}}},
 			used("three", "three", 1),
 			used("alpha", "alpha", 1), used("bravo", "bravo", 1),
 			{Name: "overflow", Match: harnesstest.LastUserText("charlie"), Reply: harnesstest.Reply{HTTPStatus: 400, ErrorMessage: harnesstest.ContextOverflowMessage}},

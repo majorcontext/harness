@@ -93,3 +93,37 @@ func TestCompactionSendsNothingWithoutTheCapability(t *testing.T) {
 		t.Errorf("sent %v, want nothing", c.sent)
 	}
 }
+
+func TestCompactionFailedFrameOfAnOlderShapeEndsOnlyAStartedCompaction(t *testing.T) {
+	c := newCompactionHarness(true)
+	c.event(t, 0, protocol.KindStatus, json.RawMessage(`{"status":"compaction_failed","turn_id":"turn_1"}`))
+	c.event(t, 0, protocol.KindStatus, json.RawMessage(`{"status":"compacting","turn_id":"cmp_1"}`))
+	c.event(t, 0, protocol.KindStatus, json.RawMessage(`{"status":"compaction_failed","turn_id":"cmp_1"}`))
+	if got, want := c.lifecycle(), []string{"cmp_1:in_progress", "cmp_1:failed"}; !slices.Equal(got, want) {
+		t.Errorf("lifecycle = %v, want %v", got, want)
+	}
+	if _, ok := c.sent[1]["error"]; ok {
+		t.Errorf("failed update %v has an error, want none for a frame without one", c.sent[1])
+	}
+}
+
+func TestCompactionFailedFrameWithAnErrorSendsTheErrorAndFailsAnUnstartedCompaction(t *testing.T) {
+	c := newCompactionHarness(true)
+	c.event(t, 0, protocol.KindStatus, protocol.StatusFrame{Status: protocol.StatusCompactionFailed, TurnID: "turn_1", Error: "the reason"})
+	if got, want := c.lifecycle(), []string{"turn_1:failed"}; !slices.Equal(got, want) {
+		t.Fatalf("lifecycle = %v, want %v", got, want)
+	}
+	if c.sent[0]["error"] != "the reason" {
+		t.Errorf("failed update = %v, want the error of the frame", c.sent[0])
+	}
+}
+
+func TestStatusFrameWithoutAnErrorEncodesNoErrorField(t *testing.T) {
+	b, err := json.Marshal(protocol.StatusFrame{Status: protocol.StatusCompactionFailed, TurnID: "cmp_1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := string(b), `{"status":"compaction_failed","turn_id":"cmp_1"}`; got != want {
+		t.Errorf("frame = %s, want %s", got, want)
+	}
+}

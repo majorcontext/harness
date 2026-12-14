@@ -17,7 +17,9 @@ const (
 
 // compactionStatus starts or fails the compaction that a status frame names.
 // A frame with idle or running ends nothing: the summary of a compaction of the
-// Claude Code CLI follows its running frame.
+// Claude Code CLI follows its running frame. A compaction_failed frame with an
+// error and no started compaction is a compaction inside a turn that failed, and
+// sends one failed entity.
 func (h *held) compactionStatus(e protocol.Event, st *pumpState) error {
 	if !h.compaction {
 		return nil
@@ -34,9 +36,12 @@ func (h *held) compactionStatus(e protocol.Event, st *pumpState) error {
 		st.compaction = uniqueCompactionID(st, f.TurnID)
 		return h.compactionUpdate(st.compaction, compactionInProgress, nil)
 	case protocol.StatusCompactionFailed:
-		return h.endCompaction(st, compactionFailed)
+		if st.compaction == "" && f.Error != "" {
+			st.compaction = uniqueCompactionID(st, f.TurnID)
+		}
+		return h.endCompaction(st, compactionFailed, f.Error)
 	case protocol.StatusCompactionCanceled:
-		return h.endCompaction(st, compactionCancelled)
+		return h.endCompaction(st, compactionCancelled, "")
 	}
 	return nil
 }
@@ -70,13 +75,16 @@ func (h *held) compactionApplied(e protocol.Event, st *pumpState) error {
 	return h.compactionUpdate(id, compactionCompleted, nil)
 }
 
-func (h *held) endCompaction(st *pumpState, status string) error {
+func (h *held) endCompaction(st *pumpState, status, errText string) error {
 	id := st.compaction
 	if id == "" {
 		return nil
 	}
 	st.compaction = ""
-	return h.compactionUpdate(id, status, nil)
+	if errText == "" {
+		return h.compactionUpdate(id, status, nil)
+	}
+	return h.update(map[string]any{"sessionUpdate": "compaction_update", "compactionId": id, "status": status, "error": errText})
 }
 
 // compactionUpdate sends a compaction_update. A non-nil summary replaces the

@@ -2324,6 +2324,9 @@
           "next_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "error": {
+            "type": "string"
           }
         },
         "type": "object",

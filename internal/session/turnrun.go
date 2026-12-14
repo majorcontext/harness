@@ -313,8 +313,8 @@ func (t *turnRun) CompactTurn(ctx context.Context) ([]protocol.LogMessage, int, 
 }
 
 // AutoCompact compacts as CompactTurn does when the context passes the
-// threshold. A summary that fails or comes back empty leaves the turn on its
-// history, with no error.
+// threshold. A summary that fails or comes back empty twice leaves the turn on
+// its history, with no error; an empty one also sends a compaction_failed frame.
 func (t *turnRun) AutoCompact(ctx context.Context) ([]protocol.LogMessage, int, bool, error) {
 	due, err := callRun(ctx, t.a, func(reply func(bool, error)) {
 		if t.a.run != t.r {
@@ -360,6 +360,9 @@ func (t *turnRun) compactRunning(ctx context.Context, soft bool) ([]protocol.Log
 				a.latched = ok && errors.Is(err, turn.ErrEmptySummary)
 				if ok && soft && !a.latched {
 					a.summaryFailedTurn = r.id
+				}
+				if a.latched && soft {
+					a.frame(protocol.KindStatus, protocol.StatusFrame{Status: protocol.StatusCompactionFailed, TurnID: r.id, Error: emptySummaryError})
 				}
 				reply(struct{}{}, recordErr)
 				return
