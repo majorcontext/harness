@@ -249,7 +249,9 @@ type Actor struct {
 	retryStop  context.CancelFunc
 	// titleCancel stops the title call, if one runs.
 	titleCancel context.CancelFunc
-	retryAt     time.Time
+	// titling is true while a title call runs.
+	titling bool
+	retryAt time.Time
 	// pins holds the engine context that the model reads inside the history.
 	pins turn.Pins
 	// declMu orders the calls of declare. decl is the decoded blob of the newest declaration, read once for each process.

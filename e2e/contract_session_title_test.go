@@ -28,6 +28,7 @@ var sessionTitleRows = map[string]runtimeRow{
 	"session_title_model_of_a_long_prompt_sees_its_head_and_its_end":                 sameAsServe(),
 	"session_title_model_prompt_names_the_request_and_not_a_link":                    sameAsServe(),
 	"session_title_of_a_prompt_that_starts_with_a_link_skips_the_link":               sameAsServe(),
+	"session_title_model_asks_again_once_after_an_account_change":                    sameAsServe(),
 }
 
 func isTitleRequest(r harnesstest.Request) bool {
@@ -64,6 +65,18 @@ func (a titleRequest) run(t *testing.T, r *run) {
 		}
 	}
 	t.Fatal("no title request reached the model server")
+}
+
+// awaitDerivedRecord polls the journal of the session until it holds the derived title record.
+type awaitDerivedRecord struct{ as string }
+
+func (a awaitDerivedRecord) run(t *testing.T, r *run) {
+	t.Helper()
+	id := r.id(t, a.as)
+	testpoll.Until(t, waitBound, "the journal has no derived title record", func() bool {
+		data, _ := json.Marshal(r.drv.JournalPage(t, id, 0, 0).Body)
+		return strings.Contains(string(data), `"source":"derived"`)
+	})
 }
 
 // noTitleRequest fails when a model server saw a title request.
@@ -376,6 +389,40 @@ func TestContractSessionTitleModelInput(t *testing.T) {
 				titleRequest{as: "a", has: "Never use a URL, an email address, or a subject line as the title"},
 				release{step: "title"},
 				awaitTitle{as: "a", title: "Review of a forwarded change"},
+			},
+		},
+	})
+}
+
+func TestContractSessionTitleRetry(t *testing.T) {
+	turn := harnesstest.Step{Name: "turn", Match: notTitleRequest, Reply: harnesstest.Reply{Text: "ok"}, Repeat: true}
+	runScenarios(t, []scenario{
+		{
+			name:       "session_title_model_asks_again_once_after_an_account_change",
+			concurrent: true,
+			config:     map[string]any{"title_model": "anthropic/title-model"},
+			model: []harnesstest.Step{
+				turn,
+				{Name: "empty", Match: isTitleRequest, Reply: harnesstest.Reply{Text: "", Block: true}},
+				{Name: "title", Match: isTitleRequest, Reply: harnesstest.Reply{Text: "Flaky login test", Block: true, Usage: harnesstest.Usage{Input: 11, Output: 7}}},
+			},
+			actions: []action{
+				create{as: "a"},
+				submit{as: "a", text: "please look at why login is flaky"},
+				waitIdle{as: "a"},
+				awaitRequests{n: 2},
+				release{step: "empty"},
+				awaitDerivedRecord{as: "a"},
+				setAccounts{as: "a", accounts: map[string]string{"anthropic": "acct_second"}},
+				awaitRequests{n: 3},
+				setAccounts{as: "a", accounts: map[string]string{"anthropic": "acct_third"}},
+				release{step: "title"},
+				awaitTitle{as: "a", title: "Flaky login test"},
+				setAccounts{as: "a", accounts: map[string]string{"anthropic": "acct_fourth"}},
+				submit{as: "a", text: "second prompt"},
+				waitIdle{as: "a"},
+				getSession{as: "a"},
+				journalPage{as: "a"},
 			},
 		},
 	})

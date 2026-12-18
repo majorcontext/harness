@@ -78,6 +78,22 @@ func TitleInput(parts []protocol.LogPart) string {
 	return ""
 }
 
+// RetitleInput returns the text of the input that gave the derived title while
+// no person and no model titled the session, else "".
+func (s *State) RetitleInput() string {
+	if s.renamed != "" || s.modeled != "" {
+		return ""
+	}
+	var text string
+	first := uint64(0)
+	for _, in := range s.inputs {
+		if t := TitleInput(in.event.Parts); t != "" && (first == 0 || in.seq < first) {
+			text, first = t, in.seq
+		}
+	}
+	return text
+}
+
 // ModelTitle cleans the answer of a title model: its first non-empty line without
 // surrounding quotes, a leading "Title:" label in any case, and a trailing period,
 // cut at the last space before the byte cap. It is empty for no title: no line,

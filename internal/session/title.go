@@ -23,7 +23,7 @@ const (
 	titleInputBytes = 2048
 	titleHeadBytes  = 512
 	titleElision    = "\n[…]\n"
-	titleMaxTokens  = 32
+	titleMaxTokens  = 64
 	titleTimeout    = 15 * time.Second
 )
 
@@ -39,9 +39,20 @@ func (a *Actor) startTitle(events []protocol.Payload) {
 			continue
 		}
 		if text := eventlog.TitleInput(in.Parts); text != "" {
-			a.askTitle(titleText(text))
+			a.askTitle(titleText(text), false)
 			return
 		}
+	}
+}
+
+// retitle asks once more for the title of a root session that has only a
+// derived title, after its accounts changed. A call in flight is not repeated.
+func (a *Actor) retitle() {
+	if a.cfg.TitleModel == "" || a.state.Summary().ParentID != "" || a.titling {
+		return
+	}
+	if text := a.state.RetitleInput(); text != "" {
+		a.askTitle(titleText(text), true)
 	}
 }
 
@@ -69,9 +80,9 @@ func (a *Actor) appendDerivedTitle() {
 	}
 }
 
-func (a *Actor) askTitle(text string) {
+func (a *Actor) askTitle(text string, retry bool) {
 	ctx, cancel := context.WithTimeout(a.cfg.Base, titleTimeout)
-	a.titleCancel = cancel
+	a.titleCancel, a.titling = cancel, true
 	req := turn.Request{SessionID: a.cfg.ID, TurnID: newID("title"), Model: a.cfg.TitleModel, Purpose: turn.PurposeTitle, Instructions: titlePrompt,
 		Settings: protocol.Settings{Effort: evaluatorEffort, Accounts: a.state.Settings().Accounts}, MaxTokens: titleMaxTokens,
 		History: []protocol.LogMessage{{Role: protocol.RoleUser, Parts: []protocol.LogPart{{Type: protocol.LogPartText, Text: "<message>\n" + text + "\n</message>"}}}}}
@@ -79,19 +90,21 @@ func (a *Actor) askTitle(text string) {
 		defer cancel()
 		answer, usage, err := turn.Ask(ctx, a.cfg.Backend, req, a.cfg.Limits)
 		_, _ = callRun(context.Background(), a, func(reply func(struct{}, error)) {
-			a.titled(answer, usage, err)
+			a.titled(answer, usage, err, retry)
 			reply(struct{}{}, nil)
 		})
 	})
 }
 
 // titled records the title that a model wrote, and the usage of the call. A
-// failed or empty answer logs one line and records the derived title.
-func (a *Actor) titled(answer string, usage protocol.Usage, err error) {
+// failed or empty answer logs one line and records the derived title, except
+// for a retry, whose first call recorded it.
+func (a *Actor) titled(answer string, usage protocol.Usage, err error, retry bool) {
+	a.titling = false
 	title := eventlog.ModelTitle(answer)
 	if err != nil || title == "" {
-		a.log().Warn("harness: session title call", "session", a.cfg.ID, "model", a.cfg.TitleModel, "err", err, "empty", title == "")
-		if a.state.Renamed() == "" {
+		a.log().Warn("harness: session title call", "session", a.cfg.ID, "model", a.cfg.TitleModel, "err", err, "empty", title == "", "retry", retry)
+		if a.state.Renamed() == "" && !retry {
 			a.appendDerivedTitle()
 		}
 		_ = a.recordUsage(usage)
