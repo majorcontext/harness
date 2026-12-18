@@ -437,6 +437,9 @@ func TestSessionTitle(t *testing.T) {
 	}{
 		{"no input gives no title", base, ""},
 		{"the first line is cut to 8 words", with(base, in("a", text("\n  one  two three four five six seven eight nine\nsecond"))), "one two three four five six seven eight"},
+		{"leading links are skipped for the words after them", with(base, in("a", text("https://example.com/pull/12\n\nhttps://example.com/pull/13 review both changes\nnext"))), "review both changes"},
+		{"a link inside a line stays", with(base, in("a", text("open https://example.com/pull/12 now"))), "open https://example.com/pull/12 now"},
+		{"a prompt of only links keeps its first line", with(base, in("a", text("https://example.com/a\nhttps://example.com/b"))), "https://example.com/a"},
 		{"a slash input gives no title and the next input does", with(base, in("a", text(" /compact")), in("b", text("hello there"))), "hello there"},
 		{"an image-only input gives no title and the next input does", with(base, in("a", image), in("b", text("hello"))), "hello"},
 		{"a title never changes", with(base, in("a", text("first")), in("b", text("second"))), "first"},

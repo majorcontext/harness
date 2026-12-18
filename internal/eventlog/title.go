@@ -16,7 +16,7 @@ const (
 )
 
 // DerivedTitle is the title that an input gives: the first line of its first
-// text part, cut to a few words. A slash command and an input with no text give none.
+// text part that has a word after its leading links, cut to a few words. A slash command and an input with no text give none.
 func DerivedTitle(parts []protocol.LogPart) string {
 	for _, p := range parts {
 		if p.Type != protocol.LogPartText {
@@ -31,11 +31,26 @@ func DerivedTitle(parts []protocol.LogPart) string {
 	return ""
 }
 
-// cutTitle cuts the first line of text to the words and bytes of a derived title.
+// cutTitle cuts the first line of text that has a word after its leading links
+// to the words and bytes of a derived title. Text of only links gives its first line.
 func cutTitle(text string) string {
-	line, _, _ := strings.Cut(text, "\n")
-	words := strings.FieldsFunc(line, func(r rune) bool { return unicode.IsSpace(r) || unicode.IsControl(r) })
+	first, _, _ := strings.Cut(text, "\n")
+	words := titleWords(first)
+	for line := range strings.SplitSeq(text, "\n") {
+		w := titleWords(line)
+		for len(w) > 0 && strings.Contains(w[0], "://") {
+			w = w[1:]
+		}
+		if len(w) > 0 {
+			words = w
+			break
+		}
+	}
 	return capTitleBytes(strings.Join(words[:min(len(words), derivedTitleWords)], " "))
+}
+
+func titleWords(line string) []string {
+	return strings.FieldsFunc(line, func(r rune) bool { return unicode.IsSpace(r) || unicode.IsControl(r) })
 }
 
 // capTitleBytes cuts title to the byte cap on a UTF-8 boundary.
