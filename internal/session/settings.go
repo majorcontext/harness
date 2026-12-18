@@ -90,6 +90,9 @@ func (a *Actor) applySettings(ctx context.Context, ch protocol.SettingsChanged, 
 	if err := a.appendCtx(ctx, events...); err != nil {
 		return err
 	}
+	if ch.Accounts != nil {
+		a.retitle()
+	}
 	if ch.Model != nil && a.cfg.Backend.Capabilities(*ch.Model).ContextWindow != a.cfg.Backend.Capabilities(prev).ContextWindow {
 		a.latched = false
 	}
