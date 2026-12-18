@@ -21,6 +21,8 @@ First tagged release.
 
 ### Changed
 
+- **Session titles of long and quoted prompts** — a first prompt over 2048 bytes sends the title model its first 512 bytes, a `[…]` line, and its end, so a request after quoted material reaches the model. The title prompt asks to name what a message asks after quoted or forwarded material, and never to use a URL, an email address, or a subject line as the title. The derived title skips leading links: it is the first line that holds a word after them.
+
 - **Module path `go.majorcontext.com/harness`** — the Go module path changes from `github.com/majorcontext/harness`. Import `go.majorcontext.com/harness`, `go.majorcontext.com/harness/config`, and the other public packages under the new path, and run `go install go.majorcontext.com/harness/cmd/harness@latest`. The old path has no release. `examples/embed-server` moves to `go.majorcontext.com/gatekeeper` v0.42.0 and `go.majorcontext.com/keep` v0.8.0.
 
 ### Fixed

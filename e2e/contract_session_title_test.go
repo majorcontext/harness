@@ -25,6 +25,9 @@ var sessionTitleRows = map[string]runtimeRow{
 	"session_title_model_that_answers_empty_keeps_the_derived_title":                 sameAsServe(),
 	"session_title_without_a_title_model_sends_no_title_request":                     sameAsServe(),
 	"session_title_model_on_a_model_that_runs_its_own_agent_loop_writes_the_title":   sameAsServe(),
+	"session_title_model_of_a_long_prompt_sees_its_head_and_its_end":                 sameAsServe(),
+	"session_title_model_prompt_names_the_request_and_not_a_link":                    sameAsServe(),
+	"session_title_of_a_prompt_that_starts_with_a_link_skips_the_link":               sameAsServe(),
 }
 
 func isTitleRequest(r harnesstest.Request) bool {
@@ -43,6 +46,24 @@ func (a awaitTitle) run(t *testing.T, r *run) {
 		body, _ := r.drv.GetSession(t, id).Body.(map[string]any)
 		return body["title"] == a.title
 	})
+}
+
+// titleRequest records the system prompt and the user text of the title request,
+// and fails when the two together do not hold has.
+type titleRequest struct{ as, has string }
+
+func (a titleRequest) run(t *testing.T, r *run) {
+	t.Helper()
+	for _, req := range r.fake.Requests() {
+		if isTitleRequest(req) {
+			if !strings.Contains(req.System+"\n"+req.LastUserText(), a.has) {
+				t.Fatalf("the title request does not hold %q:\nsystem: %s\ntext: %s", a.has, req.System, req.LastUserText())
+			}
+			r.record(t, "title_request", a.as, callResult{Status: http.StatusOK, Body: map[string]any{"system": req.System, "text": req.LastUserText()}})
+			return
+		}
+	}
+	t.Fatal("no title request reached the model server")
 }
 
 // noTitleRequest fails when a model server saw a title request.
@@ -93,6 +114,20 @@ func TestContractSessionTitle(t *testing.T) {
 				waitIdle{as: "a"},
 				getSession{as: "a"},
 				journalPage{as: "a"},
+			},
+		},
+		{
+			name:  "session_title_of_a_prompt_that_starts_with_a_link_skips_the_link",
+			model: []harnesstest.Step{rest},
+			actions: []action{
+				create{as: "a"},
+				submit{as: "a", text: "https://example.com/pull/12\n\nhttps://example.com/pull/13 review both of these changes"},
+				waitIdle{as: "a"},
+				getSession{as: "a"},
+				create{as: "b"},
+				submit{as: "b", text: "https://example.com/pull/12\nhttps://example.com/pull/13"},
+				waitIdle{as: "b"},
+				getSession{as: "b"},
 			},
 		},
 		{
@@ -292,6 +327,55 @@ func TestContractSessionTitleModelLong(t *testing.T) {
 				awaitTitle{as: "a", title: "Jev classifier for repo and project routing on every box"},
 				awaitUsage{as: "a", input: 16},
 				getSession{as: "a"},
+			},
+		},
+	})
+}
+
+func TestContractSessionTitleModelInput(t *testing.T) {
+	turn := harnesstest.Step{Name: "turn", Match: notTitleRequest, Reply: harnesstest.Reply{Text: "ok"}, Repeat: true}
+	var quoted strings.Builder
+	quoted.WriteString("Quoted thread:\n")
+	for i := range 40 {
+		fmt.Fprintf(&quoted, "- earlier note %02d about the weekly status of the team\n", i)
+	}
+	quoted.WriteString("Current request:\nrename the flaky login test and rerun it")
+	runScenarios(t, []scenario{
+		{
+			name:       "session_title_model_of_a_long_prompt_sees_its_head_and_its_end",
+			concurrent: true,
+			config:     map[string]any{"title_model": "anthropic/title-model"},
+			model: []harnesstest.Step{
+				turn,
+				{Name: "title", Match: isTitleRequest, Reply: harnesstest.Reply{Text: "Rename the flaky login test", Block: true}},
+			},
+			actions: []action{
+				create{as: "a"},
+				submit{as: "a", text: quoted.String()},
+				waitIdle{as: "a"},
+				awaitRequests{n: 2},
+				titleRequest{as: "a", has: "Quoted thread:\n- earlier note 00"},
+				titleRequest{as: "a", has: "Current request:\nrename the flaky login test and rerun it\n</message>"},
+				release{step: "title"},
+				awaitTitle{as: "a", title: "Rename the flaky login test"},
+			},
+		},
+		{
+			name:       "session_title_model_prompt_names_the_request_and_not_a_link",
+			concurrent: true,
+			config:     map[string]any{"title_model": "anthropic/title-model"},
+			model: []harnesstest.Step{
+				turn,
+				{Name: "title", Match: isTitleRequest, Reply: harnesstest.Reply{Text: "Review of a forwarded change", Block: true}},
+			},
+			actions: []action{
+				create{as: "a"},
+				submit{as: "a", text: "Subject: Fwd: change\nplease review the forwarded change"},
+				waitIdle{as: "a"},
+				awaitRequests{n: 2},
+				titleRequest{as: "a", has: "Never use a URL, an email address, or a subject line as the title"},
+				release{step: "title"},
+				awaitTitle{as: "a", title: "Review of a forwarded change"},
 			},
 		},
 	})
