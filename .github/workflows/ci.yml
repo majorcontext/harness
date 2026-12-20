@@ -6,10 +6,17 @@ on:
     branches: [main]
   pull_request: {}
 
+permissions:
+  contents: read
+
 jobs:
   static:
     name: Static
     runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      # golangci-lint-action reads the pull request diff for only-new-issues.
+      pull-requests: read
     steps:
       - uses: actions/checkout@v5
         with:
