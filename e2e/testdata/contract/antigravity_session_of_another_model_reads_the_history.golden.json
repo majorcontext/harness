@@ -1,0 +1,176 @@
+{
+  "requests": [
+    {
+      "system_has_goal_evaluator": false,
+      "model": "claude-sonnet-4-5",
+      "tools": [
+        "bash",
+        "edit_file",
+        "glob",
+        "goal",
+        "grep",
+        "ls",
+        "model",
+        "process",
+        "read_file",
+        "read_tool_result",
+        "session_info",
+        "task",
+        "write_file"
+      ],
+      "messages": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "kind": "text",
+              "text": "run it"
+            },
+            {
+              "kind": "text",
+              "text": "\u003charness-engine-context\u003e\n[engine: harness \u003cversion\u003e · session started \u003ctime\u003e]\n\u003c/harness-engine-context\u003e"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sessions": {
+    "a": [
+      {
+        "id": "msg#1",
+        "role": "user",
+        "parts": [
+          {
+            "type": "text",
+            "text": "run it"
+          }
+        ]
+      },
+      {
+        "id": "msg#2",
+        "role": "assistant",
+        "parts": [
+          {
+            "type": "text",
+            "text": "hello"
+          }
+        ]
+      },
+      {
+        "id": "msg#3",
+        "role": "user",
+        "parts": [
+          {
+            "type": "text",
+            "text": "again"
+          }
+        ]
+      },
+      {
+        "id": "msg#4",
+        "role": "assistant",
+        "parts": [
+          {
+            "type": "reasoning",
+            "text": "Look first."
+          },
+          {
+            "type": "text",
+            "text": "Let me check."
+          },
+          {
+            "type": "tool_call",
+            "call_id": "call#1",
+            "name": "run_command",
+            "arguments": {
+              "CommandLine": "ls"
+            }
+          }
+        ]
+      },
+      {
+        "id": "msg#5",
+        "role": "tool",
+        "parts": [
+          {
+            "type": "tool_result",
+            "call_id": "call#1",
+            "content": "a.txt\n"
+          }
+        ]
+      },
+      {
+        "id": "msg#6",
+        "role": "assistant",
+        "parts": [
+          {
+            "type": "text",
+            "text": "All done."
+          }
+        ]
+      }
+    ]
+  },
+  "calls": {
+    "agy_frames.a": {
+      "status": 200,
+      "body": [
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "session/new",
+          "reads_history": true,
+          "servers": [
+            "harness"
+          ],
+          "system": true
+        },
+        {
+          "method": "session/prompt",
+          "prompt": [
+            {
+              "text": "again",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "outcome": {
+            "optionId": "allow",
+            "outcome": "selected"
+          }
+        }
+      ]
+    },
+    "set_model.a": {
+      "status": 200,
+      "body": {
+        "context": {
+          "tokens": 5,
+          "window": 0
+        },
+        "created_at": "\u003ctime\u003e",
+        "head_seq": 12,
+        "id": "ses:a",
+        "last_turn": {
+          "stop_reason": "completed",
+          "turn_id": "turn#1"
+        },
+        "model": "agy/gemini-helium",
+        "origin": "",
+        "status": "idle",
+        "subscription_usage": null,
+        "synced_seq": 0,
+        "title": "run it",
+        "updated_at": "\u003ctime\u003e",
+        "usage": {
+          "input_tokens": 5,
+          "output_tokens": 3
+        },
+        "work_dir": "\u003cworkdir\u003e"
+      }
+    }
+  }
+}

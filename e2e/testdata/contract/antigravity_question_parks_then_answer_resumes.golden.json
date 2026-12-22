@@ -1,0 +1,179 @@
+{
+  "requests": null,
+  "sessions": {
+    "a": [
+      {
+        "id": "msg#1",
+        "role": "user",
+        "parts": [
+          {
+            "type": "text",
+            "text": "run it"
+          }
+        ]
+      },
+      {
+        "id": "msg#2",
+        "role": "assistant",
+        "parts": [
+          {
+            "type": "text",
+            "text": "One question."
+          },
+          {
+            "type": "tool_call",
+            "call_id": "call#1",
+            "name": "ask_user_question",
+            "arguments": {
+              "questions": [
+                {
+                  "header": "DB",
+                  "multiSelect": false,
+                  "options": [
+                    {
+                      "description": "server",
+                      "label": "Postgres"
+                    },
+                    {
+                      "description": "file",
+                      "label": "SQLite"
+                    }
+                  ],
+                  "question": "Which database?"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "msg#3",
+        "role": "tool",
+        "parts": [
+          {
+            "type": "tool_result",
+            "call_id": "call#1",
+            "content": "User has answered your questions: \"Which database?\"=\"SQLite\". You can now continue with the user's answers in mind."
+          }
+        ]
+      },
+      {
+        "id": "msg#4",
+        "role": "assistant",
+        "parts": [
+          {
+            "type": "text",
+            "text": "Got it."
+          }
+        ]
+      }
+    ]
+  },
+  "calls": {
+    "agy_frames.a": {
+      "status": 200,
+      "body": [
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "session/new",
+          "reads_history": false,
+          "servers": [
+            "harness"
+          ],
+          "system": true
+        },
+        {
+          "method": "session/prompt",
+          "prompt": [
+            {
+              "text": "run it",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "outcome": {
+            "optionId": "allow",
+            "outcome": "selected"
+          }
+        },
+        {
+          "method": "session/cancel"
+        },
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "session/resume",
+          "reads_history": false,
+          "servers": [
+            "harness"
+          ],
+          "session": "fake-session-1",
+          "system": true
+        },
+        {
+          "method": "session/prompt",
+          "prompt": [
+            {
+              "text": "User has answered your questions: \"Which database?\"=\"SQLite\". You can now continue with the user's answers in mind.",
+              "type": "text"
+            }
+          ]
+        }
+      ]
+    },
+    "answer_question.a": {
+      "status": 202,
+      "body": {
+        "seq": 11,
+        "status": "started"
+      }
+    },
+    "get_session.a": {
+      "status": 200,
+      "body": {
+        "context": {
+          "compact_at": 838860,
+          "tokens": 170,
+          "window": 1048576
+        },
+        "created_at": "\u003ctime\u003e",
+        "head_seq": 10,
+        "id": "ses:a",
+        "last_turn": {
+          "stop_reason": "awaiting_input",
+          "turn_id": "turn#1"
+        },
+        "model": "agy/gemini-helium",
+        "origin": "",
+        "status": "waiting",
+        "subscription_usage": null,
+        "synced_seq": 0,
+        "title": "run it",
+        "updated_at": "\u003ctime\u003e",
+        "usage": {
+          "cache_read_tokens": 50,
+          "input_tokens": 100,
+          "output_tokens": 20
+        },
+        "work_dir": "\u003cworkdir\u003e"
+      }
+    },
+    "turn_ends.a": {
+      "status": 200,
+      "body": [
+        {
+          "stop_reason": "awaiting_input",
+          "turn_id": "turn#1"
+        },
+        {
+          "stop_reason": "completed",
+          "turn_id": "turn#2"
+        }
+      ]
+    }
+  }
+}

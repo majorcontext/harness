@@ -100,6 +100,28 @@ var ClaudeCodeWire = Wire{
 	MapPaths: []string{"modelUsage", "rate_limit_info.unifiedWindows", "subagent_stats.by_type"},
 }
 
+// AntigravityWire is the Agent Client Protocol output of the Antigravity CLI.
+// A response names no method, so its kind is the field that tells it apart.
+var AntigravityWire = Wire{
+	Name: "antigravity",
+	Kind: func(ev map[string]any) string {
+		if _, ok := ev["error"]; ok {
+			return "error"
+		}
+		if m := str(ev, "method"); m != "" {
+			return m + ":" + str(ev, "params", "update", "sessionUpdate")
+		}
+		result, _ := ev["result"].(map[string]any)
+		for _, field := range []string{"protocolVersion", "stopReason", "sessionId"} {
+			if _, ok := result[field]; ok {
+				return "result:" + field
+			}
+		}
+		return "result:options"
+	},
+	FreeForm: []string{"rawInput", "rawOutput"},
+}
+
 // ParserRead is one field that a parser reads from the events of a kind. Kind
 // is the event kind without its sub-kind, or "*" for any kind.
 type ParserRead struct {
@@ -170,7 +192,12 @@ func ParserReads(fsys fs.FS) ([]ParserRead, error) {
 	}
 	out = append(out, readsOf("chat", []string{"chunk"}, "", chunk)...)
 	cc, err := claudeCodeReads(fsys)
-	return append(out, cc...), err
+	if err != nil {
+		return nil, err
+	}
+	out = append(out, cc...)
+	agy, err := TypeReads(fsys, "internal/backend/antigravity", "frame")
+	return append(out, readsOf("antigravity", []string{"*"}, "", agy)...), err
 }
 
 func claudeCodeReads(fsys fs.FS) ([]ParserRead, error) {

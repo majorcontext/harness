@@ -1,0 +1,46 @@
+{
+  "requests": null,
+  "sessions": {
+    "a": [
+      {
+        "id": "msg#1",
+        "role": "user",
+        "parts": [
+          {
+            "type": "text",
+            "text": "run it"
+          }
+        ]
+      }
+    ]
+  },
+  "calls": {
+    "agy_frames.a": {
+      "status": 200,
+      "body": [
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "session/new",
+          "reads_history": false,
+          "servers": [
+            "harness"
+          ],
+          "system": true
+        }
+      ]
+    },
+    "turn_ends.a": {
+      "status": 200,
+      "body": [
+        {
+          "error": "not logged in to Antigravity; run `\u003cfakeagy\u003e acp --login`",
+          "error_class": "login_required",
+          "stop_reason": "failed",
+          "turn_id": "turn#1"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "requests": null,
+  "sessions": {
+    "a": [
+      {
+        "id": "msg#1",
+        "role": "user",
+        "parts": [
+          {
+            "type": "text",
+            "text": "run it"
+          }
+        ]
+      }
+    ]
+  },
+  "calls": {
+    "turn_ends.a": {
+      "status": 200,
+      "body": [
+        {
+          "stop_reason": "step_limit",
+          "turn_id": "turn#1"
+        }
+      ]
+    }
+  }
+}

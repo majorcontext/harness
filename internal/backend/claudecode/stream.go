@@ -9,7 +9,6 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
-	"sync"
 	"time"
 
 	"go.majorcontext.com/harness/internal/backend/external"
@@ -34,9 +33,8 @@ type run struct {
 	allowed map[string]bool
 	bridged map[string]string
 	// blobs holds the blobs of the bridge results by call ID until the result frame arrives.
-	blobMu sync.Mutex
-	blobs  map[string][]protocol.Blob
-	names  map[string]string
+	blobs external.Blobs
+	names map[string]string
 	// unlisted holds the name of each call to a tool the run may not call, by call ID, until its result arrives.
 	unlisted map[string]string
 	// searches holds the query of each WebSearch call that waits for its result. The result records the search as one item.
@@ -587,7 +585,7 @@ func (r *run) toolResults(env envelope) error {
 // record stores the results of a frame, also when a built-in tool ran, so the
 // log keeps every real result.
 func (r *run) record(env envelope, parts []protocol.LogPart) error {
-	if err := r.attachBlobs(parts); err != nil {
+	if err := r.blobs.Attach(r.out, parts); err != nil {
 		return err
 	}
 	r.owed = false
@@ -701,40 +699,4 @@ func (r *run) resultUsage(env envelope) protocol.Usage {
 func callMetrics(env envelope) *turn.CallMetrics {
 	ttft := time.Duration(env.TTFTMillis) * time.Millisecond
 	return &turn.CallMetrics{TTFT: ttft, Stream: max(0, time.Duration(env.DurationMillis)*time.Millisecond-ttft)}
-}
-
-// keepBlobs remembers the blobs of the result of call id, for the result frame
-// that the CLI prints after the bridge call.
-func (r *run) keepBlobs(id string, blobs []protocol.Blob) {
-	r.blobMu.Lock()
-	defer r.blobMu.Unlock()
-	if r.blobs == nil {
-		r.blobs = map[string][]protocol.Blob{}
-	}
-	r.blobs[id] = blobs
-}
-
-// attachBlobs stores the blobs of each bridge result and adds their parts to
-// the result part, so the log holds the image that the CLI saw.
-func (r *run) attachBlobs(parts []protocol.LogPart) error {
-	a, ok := r.out.(turn.Attacher)
-	if !ok {
-		return nil
-	}
-	r.blobMu.Lock()
-	defer r.blobMu.Unlock()
-	for i, p := range parts {
-		for _, b := range r.blobs[p.CallID] {
-			if len(b.Data) == 0 {
-				continue
-			}
-			bp, err := a.Attach(b.MediaType, b.Data)
-			if err != nil {
-				return err
-			}
-			parts[i].Blobs = append(parts[i].Blobs, bp)
-		}
-		delete(r.blobs, p.CallID)
-	}
-	return nil
 }

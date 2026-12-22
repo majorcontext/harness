@@ -25,6 +25,9 @@ const TypeOpenAI = "openai"
 // TypeClaudeCodeCLI selects the Claude Code CLI backend, which runs the `claude` binary as a child process and needs no BaseURL.
 const TypeClaudeCodeCLI = "claude-code-cli"
 
+// TypeAntigravityCLI selects the Antigravity CLI backend, which runs `agy acp` as a child process and needs no BaseURL.
+const TypeAntigravityCLI = "antigravity-cli"
+
 // nativeProviderKeys are the only providers map keys allowed an empty Type with no further
 // defaulting: the built-in adapters that the runtime wires by name. Each maps to the variable that holds
 // its API key when the entry sets no api_key_env.
@@ -86,7 +89,7 @@ func (p Provider) KeyEnv(name string) string {
 }
 
 // WithProxyBase returns a copy of c in which every request goes to base: the native providers and each
-// providers entry that sets no BaseURL get it. A Claude Code CLI entry keeps no base URL. An empty base
+// providers entry that sets no BaseURL get it. An entry that runs a CLI keeps no base URL. An empty base
 // returns c unchanged.
 func (c Config) WithProxyBase(base string) Config {
 	if base == "" {
@@ -102,7 +105,7 @@ func (c Config) WithProxyBase(base string) Config {
 		}
 	}
 	for name, p := range providers {
-		if p.BaseURL == "" && p.Type != TypeClaudeCodeCLI {
+		if p.BaseURL == "" && p.Type != TypeClaudeCodeCLI && p.Type != TypeAntigravityCLI {
 			p.BaseURL = base
 			providers[name] = p
 		}
@@ -121,9 +124,9 @@ func (p Provider) HasCredentialHeader() bool {
 	return false
 }
 
-// HasCredentials reports a key, configured auth, a credential header, a Claude CLI entry, or explicit keyless behavior without probing a login.
+// HasCredentials reports a key, configured auth, a credential header, an entry that runs a CLI, or explicit keyless behavior without probing a login.
 func (p Provider) HasCredentials(name string, getenv func(string) string) bool {
-	if p.Keyless() || p.Auth != "" || p.UsesClaudeCLI() || p.HasCredentialHeader() {
+	if p.Keyless() || p.Auth != "" || p.UsesClaudeCLI() || p.UsesAntigravityCLI() || p.HasCredentialHeader() {
 		return true
 	}
 	env := p.KeyEnv(name)
@@ -170,13 +173,13 @@ type Provider struct {
 	// Models lists the model ids of the entry as its API names them, without the provider key. When it is set, it is the model list of the entry, in this order.
 	Models []string `json:"models,omitempty"`
 
-	// BinaryPath is the Claude Code CLI executable, resolved through PATH.
+	// BinaryPath is the executable of an entry that runs a CLI, resolved through PATH.
 	BinaryPath string `json:"binary_path,omitempty"`
-	// ExtraArgs are appended after the flags that the Claude Code backend constructs.
+	// ExtraArgs are appended after the flags that the backend of the CLI constructs.
 	ExtraArgs []string `json:"extra_args,omitempty"`
 	// PermissionMode is the --permission-mode of the CLI, one of default, acceptEdits, bypassPermissions, or plan.
 	PermissionMode string `json:"permission_mode,omitempty"`
-	// ConfigDir is the CLAUDE_CONFIG_DIR of every run of the CLI: the directory of its login, settings, and CLAUDE.md.
+	// ConfigDir is the directory of the login and settings of the CLI: the CLAUDE_CONFIG_DIR of Claude Code, or the --gemini-dir of Antigravity.
 	ConfigDir string `json:"config_dir,omitempty"`
 	// SessionMirror runs the CLI with --session-mirror and restores the saved transcript into ConfigDir before each
 	// run, so the session state holds the transcript and another host can resume it. It needs ConfigDir.
@@ -242,6 +245,9 @@ func (p Provider) UsesInjectedAuth() bool { return p.Auth == AuthInjected }
 
 // UsesClaudeCLI says that the entry runs the Claude Code CLI.
 func (p Provider) UsesClaudeCLI() bool { return p.Type == TypeClaudeCodeCLI }
+
+// UsesAntigravityCLI says that the entry runs the Antigravity CLI.
+func (p Provider) UsesAntigravityCLI() bool { return p.Type == TypeAntigravityCLI }
 
 // ClaudeCLI returns the provider entry of the Claude Code CLI that the config uses: the entry of the default model when it runs the CLI, else the first such entry in name order, else the native claude-code entry. ok is false when the providers entries replace the native entry with one that does not run the CLI and no entry runs it.
 func (c *Config) ClaudeCLI() (Provider, bool) {
@@ -359,18 +365,16 @@ func validateProviders(providers map[string]Provider) error {
 		switch p.Type {
 		case "":
 			if _, ok := nativeProviderKeys[name]; !ok {
-				return fmt.Errorf("providers.%s: type is required (empty type is only valid for the built-in %q/%q entries); valid types: \"\" (native anthropic/openai override), %q, %q, %q", name, "anthropic", "openai", TypeOpenAICompat, TypeOpenAI, TypeClaudeCodeCLI)
+				return fmt.Errorf("providers.%s: type is required (empty type is only valid for the built-in %q/%q entries); valid types: \"\" (native anthropic/openai override), %q, %q, %q, %q", name, "anthropic", "openai", TypeOpenAICompat, TypeOpenAI, TypeClaudeCodeCLI, TypeAntigravityCLI)
 			}
 			// Legacy/native provider entry (anthropic or openai); no further validation here.
 		case TypeOpenAICompat, TypeOpenAI:
 			if p.BaseURL == "" {
 				return fmt.Errorf("providers.%s: base_url is required for type %q", name, p.Type)
 			}
-		case TypeClaudeCodeCLI:
-			// A child process needs no base_url.
-			// never dials an HTTP endpoint — see TypeClaudeCodeCLI's own doc comment.
+		case TypeClaudeCodeCLI, TypeAntigravityCLI:
 		default:
-			return fmt.Errorf("providers.%s: unknown type %q (valid types: \"\" (native anthropic/openai override), %q, %q, %q)", name, p.Type, TypeOpenAICompat, TypeOpenAI, TypeClaudeCodeCLI)
+			return fmt.Errorf("providers.%s: unknown type %q (valid types: \"\" (native anthropic/openai override), %q, %q, %q, %q)", name, p.Type, TypeOpenAICompat, TypeOpenAI, TypeClaudeCodeCLI, TypeAntigravityCLI)
 		}
 		if err := validateCacheTTL(name, p); err != nil {
 			return err
@@ -421,35 +425,27 @@ func validateModels(name string, p Provider) error {
 	return nil
 }
 
-// validateClaudeCodeFields rejects a Claude Code field on an entry of another type, and an unknown
-// PermissionMode.
+// validateClaudeCodeFields rejects a field of an external CLI on an entry of another type, a field that only
+// Claude Code has on an Antigravity entry, and an unknown PermissionMode.
 func validateClaudeCodeFields(name string, p Provider) error {
-	if p.Type == TypeClaudeCodeCLI {
-		if p.PermissionMode != "" && !slices.Contains(claudeCodePermissionModes(), p.PermissionMode) {
-			return fmt.Errorf("providers.%s: unknown permission_mode %q (valid values: %q)", name, p.PermissionMode, claudeCodePermissionModes())
-		}
-		if p.ConfigDir != "" && !filepath.IsAbs(p.ConfigDir) {
-			return fmt.Errorf("providers.%s: config_dir %q is not an absolute path", name, p.ConfigDir)
-		}
-		if p.SessionMirror && p.ConfigDir == "" {
-			return fmt.Errorf("providers.%s: session_mirror needs config_dir, the config directory of the CLI", name)
-		}
-		return nil
-	}
-	if p.BinaryPath != "" {
-		return fmt.Errorf("providers.%s: binary_path is only valid on a %q entry (only the Claude Code CLI backend spawns a process)", name, TypeClaudeCodeCLI)
-	}
-	if len(p.ExtraArgs) > 0 {
-		return fmt.Errorf("providers.%s: extra_args is only valid on a %q entry", name, TypeClaudeCodeCLI)
-	}
-	if p.PermissionMode != "" {
+	runsCLI := p.Type == TypeClaudeCodeCLI || p.Type == TypeAntigravityCLI
+	switch {
+	case p.BinaryPath != "" && !runsCLI:
+		return fmt.Errorf("providers.%s: binary_path is only valid on a %q or %q entry (only an external CLI backend spawns a process)", name, TypeClaudeCodeCLI, TypeAntigravityCLI)
+	case len(p.ExtraArgs) > 0 && !runsCLI:
+		return fmt.Errorf("providers.%s: extra_args is only valid on a %q or %q entry", name, TypeClaudeCodeCLI, TypeAntigravityCLI)
+	case p.ConfigDir != "" && !runsCLI:
+		return fmt.Errorf("providers.%s: config_dir is only valid on a %q or %q entry", name, TypeClaudeCodeCLI, TypeAntigravityCLI)
+	case p.PermissionMode != "" && p.Type != TypeClaudeCodeCLI:
 		return fmt.Errorf("providers.%s: permission_mode is only valid on a %q entry", name, TypeClaudeCodeCLI)
-	}
-	if p.ConfigDir != "" {
-		return fmt.Errorf("providers.%s: config_dir is only valid on a %q entry", name, TypeClaudeCodeCLI)
-	}
-	if p.SessionMirror {
+	case p.SessionMirror && p.Type != TypeClaudeCodeCLI:
 		return fmt.Errorf("providers.%s: session_mirror is only valid on a %q entry", name, TypeClaudeCodeCLI)
+	case p.PermissionMode != "" && !slices.Contains(claudeCodePermissionModes(), p.PermissionMode):
+		return fmt.Errorf("providers.%s: unknown permission_mode %q (valid values: %q)", name, p.PermissionMode, claudeCodePermissionModes())
+	case p.ConfigDir != "" && !filepath.IsAbs(p.ConfigDir):
+		return fmt.Errorf("providers.%s: config_dir %q is not an absolute path", name, p.ConfigDir)
+	case p.SessionMirror && p.ConfigDir == "":
+		return fmt.Errorf("providers.%s: session_mirror needs config_dir, the config directory of the CLI", name)
 	}
 	return nil
 }

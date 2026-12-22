@@ -1,0 +1,50 @@
+{
+  "requests": null,
+  "sessions": {
+    "a": [
+      {
+        "id": "msg#1",
+        "role": "user",
+        "parts": [
+          {
+            "type": "text",
+            "text": "run it"
+          }
+        ]
+      }
+    ]
+  },
+  "calls": {
+    "create_allowed": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "invalid_request",
+          "details": {},
+          "message": "agy/gemini-helium runs tools of its own, so it takes no list of allowed tools"
+        }
+      }
+    },
+    "create_allowed#2": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "invalid_request",
+          "details": {},
+          "message": "agy/gemini-helium runs tools of its own, so it takes no list of allowed tools"
+        }
+      }
+    },
+    "turn_ends.a": {
+      "status": 200,
+      "body": [
+        {
+          "error": "antigravity: not supported by the Antigravity CLI: max_steps, because the CLI takes no cap of model requests",
+          "error_class": "unrecovered",
+          "stop_reason": "failed",
+          "turn_id": "turn#1"
+        }
+      ]
+    }
+  }
+}

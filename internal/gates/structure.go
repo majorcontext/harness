@@ -28,8 +28,8 @@ var publicAllow = map[string]string{}
 var providerOwners = []string{
 	"config/load.go#validateAppendSystemPromptArgs",
 	"config/provider.go#buildsResponsesAdapter", "config/provider.go#TraceName", "config/provider.go#validateCacheTTL",
-	"config/provider.go#validateClaudeCodeFields", "config/provider.go#validateProviders", "config/provider.go#WithProxyBase", "config/provider.go#WireOf", "config/provider.go#UsesClaudeCLI",
-	"internal/backend/probe.go#ProbeOf", "internal/backend/router.go#New", "internal/backend/router.go#client", "internal/backend/liveset.go#credential", "internal/backend/liveset.go#entry",
+	"config/provider.go#validateClaudeCodeFields", "config/provider.go#validateProviders", "config/provider.go#WithProxyBase", "config/provider.go#WireOf", "config/provider.go#UsesClaudeCLI", "config/provider.go#UsesAntigravityCLI",
+	"internal/backend/probe.go#ProbeOf", "internal/backend/router.go#New", "internal/backend/router.go#client", "internal/backend/liveset.go#credential", "internal/backend/liveset.go#entry", "internal/backend/liveset.go#cli",
 	"internal/modelmeta/modelmeta.go#ContextWindow", "internal/modelmeta/modelmeta.go#ClaudeCodeContextWindow", "internal/modelmeta/modelmeta.go#Models", "internal/modelmeta/modelmeta.go#infoOf",
 	"internal/modelmeta/internal/genctx/main.go#",
 	"internal/provider/",

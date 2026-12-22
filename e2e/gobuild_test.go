@@ -7,9 +7,9 @@ import (
 	"path/filepath"
 )
 
-// goBuild compiles the harness binary and the fakeclaude test fake from root
-// into outDir. Only the harness binary takes the coverage flags, so the fake's
-// statements stay out of the contract coverage total. With coverage, the
+// goBuild compiles the harness binary and the test fakes of the CLIs from root
+// into outDir. Only the harness binary takes the coverage flags, so the statements
+// of the fakes stay out of the contract coverage total. With coverage, the
 // covered binary is harness-covered and harness is coverwrap, which gives
 // each process its own coverage directory.
 func goBuild(root, outDir string) error {
@@ -18,9 +18,9 @@ func goBuild(root, outDir string) error {
 		pkg, name string
 		flags     []string
 	}
-	builds := []build{{"./harnesstest/fakeclaude", "fakeclaude", nil}, {"./cmd/harness", "harness", nil}}
+	builds := []build{{"./harnesstest/fakeclaude", "fakeclaude", nil}, {"./harnesstest/fakeagy", "fakeagy", nil}, {"./cmd/harness", "harness", nil}}
 	if os.Getenv("HARNESS_E2E_COVER") == "1" {
-		builds[1] = build{"./cmd/harness", "harness-covered", []string{"-cover", "-covermode=atomic", "-coverpkg=go.majorcontext.com/harness/..."}}
+		builds[2] = build{"./cmd/harness", "harness-covered", []string{"-cover", "-covermode=atomic", "-coverpkg=go.majorcontext.com/harness/..."}}
 		builds = append(builds, build{"./harnesstest/coverwrap", "harness", nil})
 	}
 	for _, b := range builds {

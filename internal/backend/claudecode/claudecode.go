@@ -21,11 +21,9 @@ import (
 
 	"go.majorcontext.com/harness/config"
 	"go.majorcontext.com/harness/internal/backend/external"
-	"go.majorcontext.com/harness/internal/eventlog"
 	"go.majorcontext.com/harness/internal/mcp"
 	"go.majorcontext.com/harness/internal/modelmeta"
 	"go.majorcontext.com/harness/internal/modelref"
-	"go.majorcontext.com/harness/internal/prompt"
 	"go.majorcontext.com/harness/internal/turn"
 )
 
@@ -35,17 +33,6 @@ const oneShotSettings = `{"disableAllHooks":true,"claudeMdExcludes":["**/*.md"]}
 
 // stateKey names the backend state of the external session.
 const stateKey = "claude-code"
-
-// continuation is the prompt of a run that continues a turn whose input the
-// CLI already took: a resume after a handoff.
-const continuation = "The previous turn was interrupted. " +
-	"Continue the unfinished work from the saved conversation. " +
-	"Check the current state before repeating actions that may already have completed."
-
-// historyDirective tells a CLI session that lacks part of the conversation to
-// read it through the history tool before it answers.
-const historyDirective = "You are continuing a conversation that happened on another model. " +
-	"Before responding, call the " + turn.HistoryTool + " tool to read what happened so far."
 
 // toolNames tells the CLI that its tools are the Harness tools. The CLI reads
 // instructions written for its own tools.
@@ -103,24 +90,13 @@ var builtins = []string{toolSearchTool}
 // toolSearchTool is the CLI tool that loads the schema of a deferred MCP tool.
 const toolSearchTool = "ToolSearch"
 
-// mcpPrefix starts the CLI name of each MCP tool.
-const mcpPrefix = "mcp__"
-
-// mcpGroup splits the harness name of an MCP tool, mcp__<server>__<tool>, into
-// its server. Server names hold no "__".
-func mcpGroup(name string) (server string, ok bool) {
-	rest, ok := strings.CutPrefix(name, mcpPrefix)
-	server, tool, found := strings.Cut(rest, "__")
-	return server, ok && found && server != "" && tool != ""
-}
-
 // cliName returns the name under which the CLI sees the harness tool name: an
 // MCP tool keeps its name, and any other tool is a tool of the harness server.
 func cliName(name string) string {
-	if _, ok := mcpGroup(name); ok {
+	if _, ok := external.MCPServer(name); ok {
 		return name
 	}
-	return mcpPrefix + external.ToolServer + "__" + name
+	return external.MCPPrefix + external.ToolServer + "__" + name
 }
 
 // alwaysLoad is the _meta of a tools/list entry that makes the CLI load the
@@ -131,6 +107,13 @@ var alwaysLoad = json.RawMessage(`{"anthropic/alwaysLoad":true}`)
 // its text when ask_user_question is deferred, and a deferred file or shell
 // tool costs nearly every turn a ToolSearch request.
 var upfront = []string{turn.AskTool, "bash", "read_file", "edit_file", "write_file", "grep", "glob", "ls"}
+
+func toolMeta(name string) json.RawMessage {
+	if slices.Contains(upfront, name) {
+		return alwaysLoad
+	}
+	return nil
+}
 
 // toolUseMeta is the _meta field of an MCP tool call that holds the CLI tool use ID.
 const toolUseMeta = "claudecode/toolUseId"
@@ -253,7 +236,7 @@ func (b *Backend) command(ctx context.Context, req turn.Request, r *run) (*exec.
 	}
 	args := []string{"--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
 		"--include-partial-messages", "--thinking-display", "summarized", "--disallowedTools", disallowed}
-	tools := slices.DeleteFunc(slices.Sorted(maps.Keys(r.allowed)), func(n string) bool { return strings.HasPrefix(n, mcpPrefix) })
+	tools := slices.DeleteFunc(slices.Sorted(maps.Keys(r.allowed)), func(n string) bool { return strings.HasPrefix(n, external.MCPPrefix) })
 	args = append(args, "--tools", strings.Join(tools, ","), "--strict-mcp-config")
 	mcpArgs, err := r.mcpArgs(ctx, req)
 	if err != nil {
@@ -340,7 +323,7 @@ func (b *Backend) systemPrompt(req turn.Request) string {
 	}
 	segs := []string{toolNamesOf(req.Tools, req.WebSearch), system, skills}
 	if req.Foreign {
-		segs = append(segs, historyDirective)
+		segs = append(segs, external.HistoryDirective)
 	}
 	return strings.Join(slices.DeleteFunc(segs, func(s string) bool { return s == "" }), "\n\n")
 }
@@ -400,46 +383,9 @@ func (r *run) mcpArgs(ctx context.Context, req turn.Request) ([]string, error) {
 	}
 	allowed := slices.Sorted(maps.Keys(servers))
 	for i, name := range allowed {
-		allowed[i] = mcpPrefix + name
+		allowed[i] = external.MCPPrefix + name
 	}
 	return []string{"--mcp-config", path, "--allowedTools", strings.Join(allowed, ",")}, nil
-}
-
-// groupsOf splits tools by the MCP server of each tool. The harness group
-// holds the other tools and the common guidance. Each server group carries the
-// instructions of its own server, because the CLI cuts the instructions of
-// each server by itself, and shows them under the name of that server.
-func groupsOf(tools []protocol.ToolSpec, instructions turn.MCPInstructions) []external.Group {
-	harness := external.Group{Server: external.ToolServer, Meta: map[string]json.RawMessage{}, Instructions: instructions.Common}
-	for _, name := range upfront {
-		harness.Meta[name] = alwaysLoad
-	}
-	byServer := map[string]*external.Group{}
-	group := func(server string) *external.Group {
-		g := byServer[server]
-		if g == nil {
-			g = &external.Group{Server: server, Prefix: mcpPrefix + server + "__", Instructions: instructions.Servers[server]}
-			byServer[server] = g
-		}
-		return g
-	}
-	for _, t := range tools {
-		server, ok := mcpGroup(t.Name)
-		if !ok {
-			harness.Specs = append(harness.Specs, t)
-			continue
-		}
-		g := group(server)
-		g.Specs = append(g.Specs, t)
-	}
-	for server := range instructions.Servers {
-		group(server)
-	}
-	groups := []external.Group{harness}
-	for _, server := range slices.Sorted(maps.Keys(byServer)) {
-		groups = append(groups, *byServer[server])
-	}
-	return groups
 }
 
 // serveTools serves the harness tools of req for this run and returns the
@@ -448,20 +394,14 @@ func groupsOf(tools []protocol.ToolSpec, instructions turn.MCPInstructions) []ex
 func (r *run) serveTools(ctx context.Context, req turn.Request) (map[string]string, error) {
 	var err error
 	call := func(ctx context.Context, c protocol.ToolCall) protocol.ToolResult {
-		if server, ok := mcpGroup(c.Name); ok && req.MCPInstructions.SessionIDHeaderServers[server] &&
-			mcp.RequestHeader(ctx, mcp.HarnessSessionIDHeader) != req.SessionID {
-			return protocol.ToolResult{Text: "MCP session ID header does not match this session", IsError: true}
-		}
 		if c.Name == turn.AskTool {
 			return r.ask(ctx, req, c)
 		}
 		res := req.Call(ctx, c)
-		if len(res.Blobs) > 0 {
-			r.keepBlobs(c.ID, res.Blobs)
-		}
+		r.blobs.Keep(c.ID, res.Blobs)
 		return res
 	}
-	if r.tools, err = external.ServeTools(ctx, groupsOf(req.Tools, req.MCPInstructions), toolUseMeta, call); err != nil {
+	if r.tools, err = external.ServeTurn(ctx, req, req.Tools, toolMeta, external.MetaID(toolUseMeta), call); err != nil {
 		return nil, err
 	}
 	r.bridged = map[string]string{}
@@ -518,61 +458,11 @@ func effortArg(e modelref.Effort) (string, bool) {
 	return "", false
 }
 
-// prompt is the stdin line that starts the run. A run that continues the
-// turn sends continuation: the resumed session already holds the input. A
-// run that answers a question sends the answer. Each of them carries the mode
-// text that the session owes the CLI.
+// prompt is the stdin line that starts the run.
 func (r *run) prompt(req turn.Request) (input, error) {
-	m := protocol.LogMessage{Parts: []protocol.LogPart{{Type: protocol.LogPartText, Text: continuation}}}
-	switch text, ok := answered(req); {
-	case ok:
-		m.Parts = []protocol.LogPart{{Type: protocol.LogPartText, Text: text}}
-	case req.OneShot:
-		m.Parts = startParts(req.History, "")
-		return userLine(m, r.workDir, r.read)
-	case !r.continues:
-		m.Parts = startParts(req.Input, req.ModeText)
-		for _, text := range req.TurnContext {
-			m.Parts = append(m.Parts, protocol.LogPart{Type: protocol.LogPartEngineContext, Text: prompt.RenderEngineContext(text)})
-		}
-		return userLine(m, r.workDir, r.read)
+	parts := external.PromptParts(req, r.continues)
+	if req.OneShot {
+		parts = external.StartParts(req.History, "")
 	}
-	if req.ModeText != "" {
-		m.Parts = append(m.Parts, protocol.LogPart{Type: protocol.LogPartEngineContext, Text: req.ModeText})
-	}
-	return userLine(m, r.workDir, r.read)
-}
-
-// startParts returns the parts of the line that starts a turn. The task lines
-// of the reports of children follow in one segment, after the text of the
-// other inputs;
-// the text of a report is left out, because its task line holds the result.
-// When only reports start the turn, the segment follows the trigger sentence
-// of the runtime. A non-empty mode follows them as engine context.
-func startParts(inputs []protocol.LogMessage, mode string) []protocol.LogPart {
-	report := func(m protocol.LogMessage) bool {
-		return slices.ContainsFunc(m.Parts, func(p protocol.LogPart) bool { return p.Type == protocol.LogPartTaskReport })
-	}
-	var parts []protocol.LogPart
-	var tasks []string
-	for _, in := range inputs {
-		for _, p := range in.Parts {
-			switch {
-			case p.Type == protocol.LogPartTaskReport:
-				tasks = append(tasks, p.Text)
-			case !report(in):
-				parts = append(parts, p)
-			}
-		}
-	}
-	if len(parts) == 0 && len(tasks) > 0 {
-		parts = append(parts, protocol.LogPart{Type: protocol.LogPartText, Text: eventlog.ReportTrigger})
-	}
-	if len(tasks) > 0 {
-		parts = append(parts, protocol.LogPart{Type: protocol.LogPartEngineContext, Text: eventlog.TaskSegment(tasks)})
-	}
-	if mode != "" {
-		parts = append(parts, protocol.LogPart{Type: protocol.LogPartEngineContext, Text: mode})
-	}
-	return parts
+	return userLine(protocol.LogMessage{Parts: parts}, r.workDir, r.read)
 }
