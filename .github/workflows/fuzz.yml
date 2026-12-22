@@ -55,15 +55,15 @@ jobs:
             package: ./internal/provider/openaicompat/
             target: FuzzStreamDecode
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
-      - uses: actions/setup-go@v6
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
         with:
           go-version-file: go.mod
           cache: true
 
       - name: Restore fuzz corpus cache
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           # Go's fuzzing engine persists interesting inputs it discovers
           # under GOCACHE/fuzz, separate from the committed seed corpus in
@@ -84,7 +84,7 @@ jobs:
 
       - name: Upload failing corpus entries
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           # A fuzzing failure writes the minimized failing input under
           # testdata/fuzz/<Target>/ in the repo tree (this is distinct from
