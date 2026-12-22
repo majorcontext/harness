@@ -56,6 +56,8 @@ test e2e TestContractWebFetchRefusals/runtime/web_fetch_refuses_private_loopback
 test e2e TestContractGoalEvaluatorTranscript 18
 # Rows that wait for a real hook timeout (6 s on CI).
 test e2e TestContractPluginHookTimeouts 15
+# Waits for the 15 s interval between two catch-up passes of a real serve (15.37 s on CI).
+test e2e TestContractServeReplicatesASessionThatAnotherRuntime 24
 # Rows that stop a server and wait for its sync report (5 s on CI).
 test e2e TestContractServeStopReportsCrashed 15
 # Rows that start a real MCP server process (5 s on CI).

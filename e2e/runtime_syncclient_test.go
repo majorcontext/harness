@@ -368,32 +368,43 @@ func rowCatchUpReplicatesEveryStoredSessionWithoutOpeningIt(t *testing.T) {
 
 func rowARepeatedCatchUpSendsOnlyASessionWhoseLogGrew(t *testing.T) {
 	st := store.NewMemStore()
-	heads := seedSessions(t, st, "s1", "s2")
-	rcv := newSyncReceiver(t, nil)
+	heads := seedSessions(t, st, "acked", "grown", "refused")
+	rcv := newSyncReceiver(t, func(_ int, b protocol.SyncBatch) (int, protocol.Code) {
+		if b.Session == "refused" {
+			return http.StatusRequestEntityTooLarge, protocol.CodePayloadTooLarge
+		}
+		return 0, ""
+	})
 	r, err := newWired(t, harness.Options{Store: st, Config: syncConfig(t, 1, rcv, "http://127.0.0.1:1", nil)})
 	if err != nil {
 		t.Fatal(err)
 	}
-	catchUp := func() []syncCall {
+	catchUp := func(want ...string) {
+		t.Helper()
 		before := len(rcv.snapshot())
-		if err := r.CatchUp(t.Context()); err != nil {
-			t.Fatalf("CatchUp: %v", err)
+		if err := r.CatchUp(t.Context()); !errors.Is(err, harness.ErrSyncRejected) || !strings.Contains(err.Error(), "refused") {
+			t.Fatalf("CatchUp = %v, want the rejection of the session refused", err)
 		}
-		return rcv.snapshot()[before:]
+		var sent []string
+		for _, c := range rcv.snapshot()[before:] {
+			sent = append(sent, c.batch.Session)
+		}
+		if sent = slices.Compact(sent); !slices.Equal(sent, want) {
+			t.Errorf("catch-up sent the sessions %v, want %v", sent, want)
+		}
 	}
+	catchUp("acked", "grown", "refused")
 	catchUp()
-	if calls := catchUp(); len(calls) != 0 {
-		t.Errorf("a second catch-up sent %d batches, want 0: the receiver acknowledged both sessions", len(calls))
+	if v, err := r.Read(t.Context(), "refused"); err != nil || v.Snapshot().SyncedSeq != 0 {
+		t.Errorf("Read of the refused session = %+v, %v; want synced_seq 0", v, err)
 	}
-	if err := st.Append(t.Context(), "s2", heads["s2"], readAll(t, st, "s2")[heads["s2"]-1]); err != nil {
-		t.Fatal(err)
-	}
-	for _, c := range catchUp() {
-		if c.batch.Session != "s2" {
-			t.Errorf("a catch-up after s2 grew sent a batch of %s, want only s2", c.batch.Session)
+	for _, id := range []string{"grown", "refused"} {
+		if err := st.Append(t.Context(), id, heads[id], readAll(t, st, id)[heads[id]-1]); err != nil {
+			t.Fatal(err)
 		}
 	}
-	equalLogs(t, st, rcv.store, "s2")
+	catchUp("grown", "refused")
+	equalLogs(t, st, rcv.store, "grown")
 	if err := r.Close(t.Context()); err != nil {
 		t.Fatal(err)
 	}

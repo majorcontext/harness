@@ -101,10 +101,16 @@ func (r *Runtime) replicate(ctx context.Context, id string) error {
 				return nil
 			}
 		}
-		if head, err := r.store.Head(ctx, id); err == nil && head == r.syncedHead(id) {
-			return nil
+		head, herr := r.store.Head(ctx, id)
+		if herr == nil {
+			if done, err := r.answered(id, head); done {
+				return err
+			}
 		}
 		again, err := r.catchUp(ctx, id)
+		if herr == nil && (errors.Is(err, ErrConflict) || errors.Is(err, ErrSyncRejected)) {
+			r.noteRejected(id, head, err)
+		}
 		if !again {
 			return err
 		}
@@ -181,14 +187,38 @@ func (r *Runtime) stopped(id string, a *session.Actor) {
 func (r *Runtime) noteSynced(id string, head uint64) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	r.acked[id] = max(r.acked[id], head)
+	a := r.answers[id]
+	a.acked = max(a.acked, head)
+	r.answers[id] = a
+}
+
+type syncAnswer struct {
+	acked, rejected uint64
+	err             error
+}
+
+func (r *Runtime) noteRejected(id string, head uint64, err error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.answers[id] = syncAnswer{acked: r.answers[id].acked, rejected: head, err: err}
+}
+
+// answered reports whether Sync acknowledged or rejected session id at head, with the error of a rejection.
+func (r *Runtime) answered(id string, head uint64) (bool, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	a := r.answers[id]
+	if head == a.acked {
+		return true, nil
+	}
+	return head == a.rejected, a.err
 }
 
 // syncedHead is the highest head of session id that Sync acknowledged to this runtime.
 func (r *Runtime) syncedHead(id string) uint64 {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	return r.acked[id]
+	return r.answers[id].acked
 }
 
 // yieldCatchUp ends the catch-up grant of session id, if any, and waits until
