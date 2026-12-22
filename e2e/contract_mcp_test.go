@@ -275,7 +275,7 @@ func TestContractMCPEager(t *testing.T) {
 			setup: mcpSetup(nil, weather),
 			model: toolChain(mcpTool("weather", "forecast", "city", "Oslo")),
 			actions: append(append([]action{}, oneTurn...), expectMCPCalls{server: "weather", want: []harnesstest.MCPCall{
-				{Method: "tools/call", Name: "forecast", Args: map[string]any{"city": "Oslo"}, Authorization: mcpToken},
+				{Method: "tools/call", Name: "forecast", Args: map[string]any{"city": "Oslo"}, Authorization: mcpToken, Meta: callIDMeta("toolu_1")},
 			}}),
 		},
 		{
@@ -332,7 +332,7 @@ func TestContractMCPEager(t *testing.T) {
 				mcpTool("stdio-weather", "echo", "from", "stdio"),
 			),
 			actions: append(append([]action{}, oneTurn...), expectMCPCalls{server: "weather", want: []harnesstest.MCPCall{
-				{Method: "tools/call", Name: "echo", Args: map[string]any{"from": "weather"}, Authorization: mcpToken},
+				{Method: "tools/call", Name: "echo", Args: map[string]any{"from": "weather"}, Authorization: mcpToken, Meta: callIDMeta("toolu_1")},
 			}}),
 		},
 	})
@@ -344,7 +344,7 @@ func TestContractMCPSessionIDHeader(t *testing.T) {
 		setup: mcpSetup(nil, mcpServerDef{name: "weather", spec: mcpWeather(""), includeSessionIDHeader: true}),
 		model: toolChain(mcpTool("weather", "forecast", "city", "Oslo")),
 		actions: append(append([]action{}, oneTurn...), expectMCPCalls{server: "weather", session: "a", want: []harnesstest.MCPCall{
-			{Method: "tools/call", Name: "forecast", Args: map[string]any{"city": "Oslo"}, Authorization: mcpToken},
+			{Method: "tools/call", Name: "forecast", Args: map[string]any{"city": "Oslo"}, Authorization: mcpToken, Meta: callIDMeta("toolu_1")},
 		}}),
 	}})
 }

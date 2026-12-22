@@ -137,6 +137,8 @@ type MCPCall struct {
 	Args            any
 	Authorization   string
 	SessionIDHeader string
+	// Meta is the _meta object of a tools/call, or nil when the request has none.
+	Meta map[string]any
 }
 
 // StdioEnv is the environment for a stdio stub that serves s.
@@ -304,16 +306,17 @@ func (h *mcpHandler) listTools(params json.RawMessage) any {
 	return mcp.ListToolsResult{Tools: tools, NextCursor: next}
 }
 
-func (h *mcpHandler) record(method, name string, args any, auth, sessionIDHeader string) {
+func (h *mcpHandler) record(c MCPCall) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	h.calls = append(h.calls, MCPCall{Method: method, Name: name, Args: args, Authorization: auth, SessionIDHeader: sessionIDHeader})
+	h.calls = append(h.calls, c)
 }
 
 func (h *mcpHandler) callTool(params json.RawMessage, auth, sessionIDHeader string) (any, *mcp.RPCError) {
 	var p struct {
 		Name      string          `json:"name"`
 		Arguments json.RawMessage `json:"arguments"`
+		Meta      map[string]any  `json:"_meta"`
 	}
 	if err := json.Unmarshal(params, &p); err != nil {
 		return nil, &mcp.RPCError{Code: -32602, Message: "invalid params"}
@@ -322,7 +325,7 @@ func (h *mcpHandler) callTool(params json.RawMessage, auth, sessionIDHeader stri
 	if len(p.Arguments) > 0 {
 		_ = json.Unmarshal(p.Arguments, &args)
 	}
-	h.record("tools/call", p.Name, args, auth, sessionIDHeader)
+	h.record(MCPCall{Method: "tools/call", Name: p.Name, Args: args, Authorization: auth, SessionIDHeader: sessionIDHeader, Meta: p.Meta})
 	for _, t := range h.tools() {
 		if t.Name != p.Name {
 			continue
@@ -370,7 +373,7 @@ func (h *mcpHandler) readResource(params json.RawMessage, auth, sessionIDHeader 
 	if err := json.Unmarshal(params, &p); err != nil {
 		return nil, &mcp.RPCError{Code: -32602, Message: "invalid params"}
 	}
-	h.record("resources/read", p.URI, nil, auth, sessionIDHeader)
+	h.record(MCPCall{Method: "resources/read", Name: p.URI, Authorization: auth, SessionIDHeader: sessionIDHeader})
 	for _, r := range h.spec.Resources {
 		if r.URI != p.URI {
 			continue

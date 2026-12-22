@@ -34,10 +34,7 @@ func callHostedTool(f *fake) {
 	if raw := os.Getenv("FAKE_CLAUDE_CALL_ARGS"); raw != "" {
 		_ = json.Unmarshal([]byte(raw), &args)
 	}
-	server, tool := "", name
-	if rest, ok := strings.CutPrefix(name, "mcp__"); ok {
-		server, tool, _ = strings.Cut(rest, "__")
-	}
+	server, tool := splitTool(name)
 	method, params := "tools/call", obj{"name": tool, "arguments": args, "_meta": obj{toolUseMeta: "toolu_hosted"}}
 	if tool == "initialize" {
 		method, params = "initialize", obj{"protocolVersion": "2025-06-18", "capabilities": obj{}, "clientInfo": obj{"name": "fakeclaude", "version": "1"}}
@@ -58,6 +55,15 @@ func callHostedTool(f *fake) {
 		return
 	}
 	appendFile(log, hostedRPCOn(server, method, params)+"\n")
+}
+
+// splitTool splits mcp__<server>__<tool>. Any other name is a tool of the harness server, which is "".
+func splitTool(name string) (server, tool string) {
+	if rest, ok := strings.CutPrefix(name, "mcp__"); ok {
+		server, tool, _ = strings.Cut(rest, "__")
+		return server, tool
+	}
+	return "", name
 }
 
 // cliInstructionsMax is the length in UTF-16 code units at which Claude Code
@@ -263,7 +269,8 @@ func hostedOffers(name string) bool {
 // reports such a result in place of the tool output.
 func hostedCall(name string, args obj, id string) hostedText {
 	var out hostedText
-	body := hostedRPC("tools/call", obj{"name": name, "arguments": args, "_meta": obj{toolUseMeta: id}})
+	server, tool := splitTool(name)
+	body := hostedRPCOn(server, "tools/call", obj{"name": tool, "arguments": args, "_meta": obj{toolUseMeta: id}})
 	_ = json.Unmarshal([]byte(body), &out)
 	var msg struct{ Result json.RawMessage }
 	if json.Unmarshal([]byte(body), &msg) == nil && msg.Result != nil {
@@ -337,7 +344,7 @@ type turnCall struct {
 
 // turnCalls runs the batches of FAKE_CLAUDE_TURN_CALLS during the turn, as the
 // CLI does: each batch prints one tool_use frame per call, calls the tools of
-// the harness MCP server at once, and prints the tool_result frames. The text
+// their MCP servers at once, and prints the tool_result frames. The text
 // $HANDLE in the arguments of a call stands for the first trh_N handle in the
 // result of the batch before it.
 func turnCalls(f *fake) {
@@ -354,7 +361,11 @@ func turnCalls(f *fake) {
 			args = []byte(strings.ReplaceAll(string(args), "$HANDLE", handle.FindString(last)))
 			batch[i].Args = obj{}
 			_ = json.Unmarshal(args, &batch[i].Args)
-			f.emit(assistant(toolUse(ids[i], "mcp__harness__"+c.Name, batch[i].Args)).inMessage("id", fmt.Sprintf("msg_t%d", b)))
+			cliName := c.Name
+			if server, _ := splitTool(c.Name); server == "" {
+				cliName = "mcp__harness__" + c.Name
+			}
+			f.emit(assistant(toolUse(ids[i], cliName, batch[i].Args)).inMessage("id", fmt.Sprintf("msg_t%d", b)))
 		}
 		var wg sync.WaitGroup
 		for i, c := range batch {
