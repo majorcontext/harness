@@ -6,6 +6,13 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 
+// The transports pass the environment of this process on, so an inherited
+// HARNESS_SESSION_DIR would put the sessions of a test in a real store.
+const inputs = ["HARNESS_WASM", "HARNESS_WASM_EXEC", "HARNESS_BIN", "HARNESS_EMBEDFAKE"];
+for (const name of Object.keys(process.env)) {
+  if (name.startsWith("HARNESS_") && !inputs.includes(name)) delete process.env[name];
+}
+
 /** Paths of the module and of its wasm_exec.js, which the Node job builds. */
 export function moduleFiles() {
   const module = process.env.HARNESS_WASM;
