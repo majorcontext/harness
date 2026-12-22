@@ -482,7 +482,7 @@ func (r remote) Run(ctx context.Context, call protocol.ToolCall) (protocol.ToolR
 	defer cancel()
 	defer context.AfterFunc(life, cancel)()
 	return toolresult.Limit(ctx, call.Name, sv.limit, func(ctx context.Context) (protocol.ToolResult, error) {
-		ctx = r.src.sessionHeader(ctx, r.server)
+		ctx = mcp.WithCallID(r.src.sessionHeader(ctx, r.server), call.ID)
 		res, err := sv.client.CallTool(ctx, r.name, in)
 		if err != nil {
 			if life.Err() != nil {

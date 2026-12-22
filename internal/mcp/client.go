@@ -11,6 +11,26 @@ import (
 	"go.majorcontext.com/harness/internal/tracing"
 )
 
+const callIDMeta = "harness/callId"
+
+type callIDKey struct{}
+
+// WithCallID returns a context whose CallTool requests carry id as harness/callId in _meta.
+func WithCallID(ctx context.Context, id string) context.Context {
+	return context.WithValue(ctx, callIDKey{}, id)
+}
+
+func callMeta(ctx context.Context) map[string]string {
+	meta := tracing.Meta(ctx)
+	if id, _ := ctx.Value(callIDKey{}).(string); id != "" {
+		if meta == nil {
+			meta = map[string]string{}
+		}
+		meta[callIDMeta] = id
+	}
+	return meta
+}
+
 // Transport configures how a Client connects to an MCP server.
 type Transport interface {
 	open(handler handlerFunc) (transport, error)
@@ -220,7 +240,7 @@ func (c *Client) ReadResource(ctx context.Context, uri string) (*ReadResourceRes
 // CallToolResult.IsError, not an error.
 func (c *Client) CallTool(ctx context.Context, name string, arguments any) (*CallToolResult, error) {
 	var result CallToolResult
-	if err := c.request(ctx, methodToolsCall, callToolParams{Name: name, Arguments: arguments, Meta: tracing.Meta(ctx)}, &result); err != nil {
+	if err := c.request(ctx, methodToolsCall, callToolParams{Name: name, Arguments: arguments, Meta: callMeta(ctx)}, &result); err != nil {
 		return nil, fmt.Errorf("mcp: tools/call %s: %w", name, err)
 	}
 	return &result, nil
