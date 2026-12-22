@@ -75,21 +75,3 @@ func (r *run) ask(ctx context.Context, req turn.Request, c protocol.ToolCall) pr
 	<-ctx.Done()
 	return protocol.ToolResult{Text: context.Cause(ctx).Error(), IsError: true}
 }
-
-// answered returns the text of the answer that this turn delivers: a turn with
-// no input whose history ends with the result of a question call.
-func answered(req turn.Request) (string, bool) {
-	if len(req.Input) > 0 || len(req.History) == 0 {
-		return "", false
-	}
-	last := req.History[len(req.History)-1]
-	if last.Role != protocol.RoleTool {
-		return "", false
-	}
-	for _, p := range last.Parts {
-		if p.Type == protocol.LogPartToolResult && p.Name == turn.AskTool && !p.IsError {
-			return p.Text, true
-		}
-	}
-	return "", false
-}

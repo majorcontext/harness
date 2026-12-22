@@ -10,6 +10,7 @@ import (
 	"sync/atomic"
 
 	"go.majorcontext.com/harness/config"
+	"go.majorcontext.com/harness/internal/backend/antigravity"
 	"go.majorcontext.com/harness/internal/backend/claudecode"
 	"go.majorcontext.com/harness/internal/codexauth"
 	"go.majorcontext.com/harness/internal/modelmeta"
@@ -142,14 +143,13 @@ func (b *builder) entry(name string, p config.Provider, cred string) (*live, str
 	e := newLive(name, p, cred, nil)
 	rev := e.rev.Load
 	var be turn.Backend
-	if p.Type == config.TypeClaudeCodeCLI {
+	switch p.Type {
+	case config.TypeClaudeCodeCLI, config.TypeAntigravityCLI:
 		if b.env.NoProcess {
-			return nil, "this host starts no process, so a claude-code-cli entry has no backend"
+			return nil, "this host starts no process, so a " + p.Type + " entry has no backend"
 		}
-		cb := claudecode.New(p, b.cfg.AppendSystemPrompt, b.workDir, b.cfg.MCPToolLoading)
-		cb.RouteAccounts(b.cfg.AccountRouting, b.env.Getenv)
-		be = cb
-	} else {
+		be = b.cli(p)
+	default:
 		retries := b.cfg.RequestMaxRetriesValue()
 		c := client(name, p, b.transport, b.env, b.codex, retries, rev)
 		if c == nil {
@@ -185,6 +185,16 @@ func (b *builder) entry(name string, p config.Provider, cred string) (*live, str
 		e.listed, e.hasListed = modelmeta.Named(p.Models, modelmeta.Models(name)), true
 	}
 	return e, ""
+}
+
+// cli builds the backend of an entry that runs an external harness.
+func (b *builder) cli(p config.Provider) turn.Backend {
+	if p.Type == config.TypeAntigravityCLI {
+		return antigravity.New(p, b.cfg.AppendSystemPrompt, b.workDir, b.cfg.MCPToolLoading)
+	}
+	cb := claudecode.New(p, b.cfg.AppendSystemPrompt, b.workDir, b.cfg.MCPToolLoading)
+	cb.RouteAccounts(b.cfg.AccountRouting, b.env.Getenv)
+	return cb
 }
 
 // snapshot reads the candidate entries of cfg. An entry that old holds with the same config and credential keeps its backend.

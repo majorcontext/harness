@@ -74,7 +74,7 @@
         "error": {
           "code": "invalid_request",
           "details": {},
-          "message": "config: providers.bifrost: unknown type \"nope\" (valid types: \"\" (native anthropic/openai override), \"openai-compat\", \"openai\", \"claude-code-cli\")"
+          "message": "config: providers.bifrost: unknown type \"nope\" (valid types: \"\" (native anthropic/openai override), \"openai-compat\", \"openai\", \"claude-code-cli\", \"antigravity-cli\")"
         }
       }
     },

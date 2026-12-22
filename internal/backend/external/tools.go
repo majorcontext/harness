@@ -5,7 +5,6 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
-	"fmt"
 	"net"
 	"net/http"
 	"strconv"
@@ -51,11 +50,10 @@ type Tools struct {
 // ServeTools serves groups until Close, each on its own path of one listener.
 // call runs each tool call under ctx, and ends the call when the external
 // harness drops its request. call.Name is the spec name, with its Prefix.
-// call.ID is the field idMeta of the request _meta: the external harness
-// sends its tool use ID there, and a call without it is an error result.
+// call.ID is the ID that identify returns, and a call without one is an error result.
 // After ctx ends or the external harness cancels a request, the call gets no
 // reply, so the interrupted external harness records it as interrupted.
-func ServeTools(ctx context.Context, groups []Group, idMeta string,
+func ServeTools(ctx context.Context, groups []Group, identify Identify,
 	call func(context.Context, protocol.ToolCall) protocol.ToolResult) (*Tools, error) {
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
@@ -70,7 +68,7 @@ func ServeTools(ctx context.Context, groups []Group, idMeta string,
 		reg.SetInstructions(g.Instructions)
 		for _, s := range g.Specs {
 			reg.RegisterTool(mcp.Tool{Name: strings.TrimPrefix(s.Name, g.Prefix), Description: s.Description, InputSchema: schemaOf(s), Annotations: annotations(s), Meta: g.Meta[s.Name]},
-				t.handler(ctx, s.Name, idMeta, call))
+				t.handler(ctx, s.Name, identify, call))
 		}
 		path := base + "/" + strconv.Itoa(i) // a server name may hold pattern or URL syntax
 		mux.Handle("POST "+path, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -97,16 +95,16 @@ func schemaOf(s protocol.ToolSpec) json.RawMessage {
 }
 
 // handler runs the calls of the tool name through call.
-func (t *Tools) handler(ctx context.Context, name, idMeta string,
+func (t *Tools) handler(ctx context.Context, name string, identify Identify,
 	call func(context.Context, protocol.ToolCall) protocol.ToolResult) func(context.Context, json.RawMessage) (mcp.CallToolResult, error) {
 	return func(rctx context.Context, args json.RawMessage) (mcp.CallToolResult, error) {
-		id := metaString(mcp.CallMeta(rctx), idMeta)
-		if id == "" {
-			return mcp.CallToolResult{}, fmt.Errorf("the call has no %q in _meta", idMeta)
-		}
 		cctx, stop := context.WithCancel(rctx)
 		defer stop()
 		defer context.AfterFunc(ctx, stop)()
+		id, err := identify(cctx, name, args)
+		if err != nil && cctx.Err() == nil {
+			return mcp.CallToolResult{}, err
+		}
 		res, ok := t.run(cctx, call, protocol.ToolCall{ID: id, Name: name, Arguments: args})
 		if !ok || cctx.Err() != nil {
 			<-t.closed

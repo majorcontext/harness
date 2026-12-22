@@ -1,0 +1,98 @@
+{
+  "requests": null,
+  "sessions": {
+    "a": [
+      {
+        "id": "msg#1",
+        "role": "user",
+        "parts": [
+          {
+            "type": "text",
+            "text": "run it"
+          }
+        ]
+      },
+      {
+        "id": "msg#2",
+        "role": "assistant",
+        "parts": [
+          {
+            "type": "text",
+            "text": "Working on it."
+          }
+        ]
+      }
+    ]
+  },
+  "calls": {
+    "agy_frames.a": {
+      "status": 200,
+      "body": [
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "session/new",
+          "reads_history": false,
+          "servers": [
+            "harness"
+          ],
+          "system": true
+        },
+        {
+          "method": "session/prompt",
+          "prompt": [
+            {
+              "text": "run it",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "method": "session/cancel"
+        }
+      ]
+    },
+    "get_session.a": {
+      "status": 200,
+      "body": {
+        "context": {
+          "compact_at": 838860,
+          "tokens": 170,
+          "window": 1048576
+        },
+        "created_at": "\u003ctime\u003e",
+        "head_seq": 9,
+        "id": "ses:a",
+        "last_turn": {
+          "cause": "stopped",
+          "stop_reason": "interrupted",
+          "turn_id": "turn#1"
+        },
+        "model": "agy/gemini-helium",
+        "origin": "",
+        "status": "idle",
+        "subscription_usage": null,
+        "synced_seq": 0,
+        "title": "run it",
+        "updated_at": "\u003ctime\u003e",
+        "usage": {
+          "cache_read_tokens": 50,
+          "input_tokens": 100,
+          "output_tokens": 20
+        },
+        "work_dir": "\u003cworkdir\u003e"
+      }
+    },
+    "turn_ends.a": {
+      "status": 200,
+      "body": [
+        {
+          "cause": "stopped",
+          "stop_reason": "interrupted",
+          "turn_id": "turn#1"
+        }
+      ]
+    }
+  }
+}

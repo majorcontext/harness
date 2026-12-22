@@ -117,6 +117,20 @@ When you are logged out, a turn fails with ``not logged in to Claude Code; run `
 
 In an [ACP client](cli.md#use-harness-in-your-editor) such as Zed, a "Log in with Claude Code" button appears when the program resolves on `PATH`. The button runs `claude auth login` as a child with no terminal, and the CLI opens your browser. A new `authenticate` cancels a sign-in that is still open. When the CLI reports that you are logged out, a new session or a prompt fails with the ACP error "Authentication required", which makes Zed show the button. Logging out from Zed removes only the Harness ChatGPT login. Harness never runs `claude auth logout` from ACP, because the CLI login is shared with every program that uses the CLI; run `harness logout claude-code` for that.
 
+## Use the Antigravity CLI
+
+An entry of type `antigravity-cli` drives Google's `agy` CLI. There is no built-in entry. Install the CLI, sign in with `agy acp --login`, and add:
+
+```json
+{"providers": {"antigravity": {"type": "antigravity-cli"}}}
+```
+
+Then use a model id of the CLI, for example `antigravity/gemini-helium`. `binary_path` names another program, `extra_args` adds arguments, and `config_dir` (an absolute path) sets `--gemini-dir`, the directory of the login and settings of the CLI. Each person needs their own install and login: Harness bundles no binary and never reads the credentials.
+
+**The CLI runs its own tools.** It reads and writes files, runs commands, and uses the web with tools that no Harness plugin hook sees, and Harness allows each permission request. Use it only in a sandbox or a disposable machine. The CLI also gets the other Harness tools, such as `process`, `task`, and your MCP servers; plugin hooks see those calls.
+
+Harness refuses what the CLI cannot do: a session with a list of allowed tools, `max_steps`, and model calls outside a session. Set `title_model` and `goal_evaluator_model` to a model of another provider. `web.search` does not turn off the search of the CLI.
+
 ## Let a proxy add the credential
 
 With `auth: "injected"`, Harness sends no credential. A proxy or gateway in front of the endpoint holds the credential and adds it to each request, as gatekeeper does. The entry can be of type `openai`, or the built-in `anthropic` entry. It cannot set `api_key_env`.

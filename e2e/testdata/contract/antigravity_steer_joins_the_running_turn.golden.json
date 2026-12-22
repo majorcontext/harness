@@ -1,0 +1,122 @@
+{
+  "requests": null,
+  "sessions": {
+    "a": [
+      {
+        "id": "msg#1",
+        "role": "user",
+        "parts": [
+          {
+            "type": "text",
+            "text": "run it"
+          }
+        ]
+      },
+      {
+        "id": "msg#2",
+        "role": "assistant",
+        "parts": [
+          {
+            "type": "text",
+            "text": "Working on it."
+          }
+        ]
+      },
+      {
+        "id": "msg#3",
+        "role": "user",
+        "parts": [
+          {
+            "type": "text",
+            "text": "OPERATOR MESSAGES (address these, then continue the task):\n1. stop there\n"
+          }
+        ]
+      },
+      {
+        "id": "msg#4",
+        "role": "assistant",
+        "parts": [
+          {
+            "type": "text",
+            "text": "Now: OPERATOR MESSAGES (address these, then continue the task):\n1. stop there\n"
+          }
+        ]
+      }
+    ]
+  },
+  "calls": {
+    "agy_frames.a": {
+      "status": 200,
+      "body": [
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "session/new",
+          "reads_history": false,
+          "servers": [
+            "harness"
+          ],
+          "system": true
+        },
+        {
+          "method": "session/prompt",
+          "prompt": [
+            {
+              "text": "run it",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "method": "session/prompt",
+          "prompt": [
+            {
+              "text": "OPERATOR MESSAGES (address these, then continue the task):\n1. stop there\n",
+              "type": "text"
+            }
+          ]
+        }
+      ]
+    },
+    "get_session.a": {
+      "status": 200,
+      "body": {
+        "context": {
+          "compact_at": 838860,
+          "tokens": 170,
+          "window": 1048576
+        },
+        "created_at": "\u003ctime\u003e",
+        "head_seq": 13,
+        "id": "ses:a",
+        "last_turn": {
+          "stop_reason": "completed",
+          "turn_id": "turn#1"
+        },
+        "model": "agy/gemini-helium",
+        "origin": "",
+        "status": "idle",
+        "subscription_usage": null,
+        "synced_seq": 0,
+        "title": "run it",
+        "updated_at": "\u003ctime\u003e",
+        "usage": {
+          "cache_read_tokens": 100,
+          "input_tokens": 200,
+          "output_tokens": 40
+        },
+        "work_dir": "\u003cworkdir\u003e"
+      }
+    },
+    "turn_ends.a": {
+      "status": 200,
+      "body": [
+        {
+          "stop_reason": "completed",
+          "turn_id": "turn#1"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "requests": null,
+  "sessions": {
+    "a": [
+      {
+        "id": "msg#1",
+        "role": "user",
+        "parts": [
+          {
+            "type": "text",
+            "text": "run it"
+          }
+        ]
+      }
+    ]
+  },
+  "calls": {
+    "agy_frames.a": {
+      "status": 200,
+      "body": [
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "session/new",
+          "reads_history": false,
+          "servers": [
+            "harness"
+          ],
+          "system": true
+        },
+        {
+          "method": "session/set_config_option",
+          "option": "model",
+          "value": "nope"
+        }
+      ]
+    },
+    "turn_ends.a": {
+      "status": 200,
+      "body": [
+        {
+          "error": "antigravity: Unknown model ID: nope (-32602)",
+          "error_class": "unrecovered",
+          "stop_reason": "failed",
+          "turn_id": "turn#1"
+        }
+      ]
+    }
+  }
+}

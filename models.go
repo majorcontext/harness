@@ -34,6 +34,9 @@ func (r *Runtime) checkModel(model string, names []string, session bool) error {
 	if !caps.OwnsLoop {
 		return nil
 	}
+	if caps.OwnTools && names != nil {
+		return fmt.Errorf("%w: %s runs tools of its own, so it takes no list of allowed tools", ErrInvalidRequest, model)
+	}
 	for _, n := range caps.Tools {
 		if r.owns(n) {
 			return fmt.Errorf("%w: tool %q has the name of a built-in tool of %s", ErrInvalidRequest, n, model)

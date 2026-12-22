@@ -55,7 +55,9 @@ type Capabilities struct {
 	Efforts []string
 	// Tools names the built-in tools of a backend that owns the loop. A
 	// session of that backend may allow only these and the embedder tools.
-	Tools     []string
+	Tools []string
+	// OwnTools says that the backend also runs tools that it does not name, so no AllowedTools list can restrict it.
+	OwnTools  bool
 	WebSearch bool // the backend offers the native web search of the provider
 	// ToolChange says that the backend changes the visible tools inside the conversation: it defers the tools that the
 	// base mode hides, and renders a mode change as the removal and addition of tools.

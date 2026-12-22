@@ -18,6 +18,7 @@ var recordings = map[string]struct {
 	"responses":   {ResponsesWire, []string{"responses.text.sse", "responses.tool.sse", "responses.tool-result.sse", "responses.incomplete.sse", "responses.websearch.sse", "responses.error.json"}},
 	"codexmodels": {CodexModelsWire, []string{"codexmodels.catalog.json"}},
 	"claudecode":  {ClaudeCodeWire, []string{"claudecode.tool.jsonl", "claudecode.interrupt.jsonl", "claudecode.error.jsonl", "claudecode.question.jsonl", "claudecode.question-resume.jsonl", "claudecode.partial.jsonl", "claudecode.websearch.jsonl", "claudecode.toolsearch.jsonl", "claudecode.unknown-refused.jsonl"}},
+	"antigravity": {AntigravityWire, []string{"antigravity.tool.jsonl", "antigravity.cancel.jsonl", "antigravity.resume.jsonl", "antigravity.logged-out.jsonl"}},
 }
 
 func loadAllowed(t *testing.T) *Allowed {
@@ -87,6 +88,7 @@ func TestWireDoublesMatchTheRealWire(t *testing.T) {
 			"responses":   fakeResponsesShape(t),
 			"claudecode":  fakeClaudeShape(t),
 			"codexmodels": fakeCodexModelsShape(t),
+			"antigravity": fakeAgyShape(t),
 		}
 		for name, fake := range fakes {
 			for _, d := range FakeDifferences(name, realShape(t, name), fake, allowed) {

@@ -1,0 +1,104 @@
+{
+  "requests": null,
+  "sessions": {
+    "a": [
+      {
+        "id": "msg#1",
+        "role": "user",
+        "parts": [
+          {
+            "type": "text",
+            "text": "look"
+          },
+          {
+            "type": "blob"
+          },
+          {
+            "type": "blob"
+          }
+        ]
+      },
+      {
+        "id": "msg#2",
+        "role": "assistant",
+        "parts": [
+          {
+            "type": "reasoning",
+            "text": "Look first."
+          },
+          {
+            "type": "text",
+            "text": "Let me check."
+          },
+          {
+            "type": "tool_call",
+            "call_id": "call#1",
+            "name": "run_command",
+            "arguments": {
+              "CommandLine": "ls"
+            }
+          }
+        ]
+      },
+      {
+        "id": "msg#3",
+        "role": "tool",
+        "parts": [
+          {
+            "type": "tool_result",
+            "call_id": "call#1",
+            "content": "a.txt\n"
+          }
+        ]
+      },
+      {
+        "id": "msg#4",
+        "role": "assistant",
+        "parts": [
+          {
+            "type": "text",
+            "text": "All done."
+          }
+        ]
+      }
+    ]
+  },
+  "calls": {
+    "agy_frames.a": {
+      "status": 200,
+      "body": [
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "session/new",
+          "reads_history": false,
+          "servers": [
+            "harness"
+          ],
+          "system": true
+        },
+        {
+          "method": "session/prompt",
+          "prompt": [
+            {
+              "text": "look\n\n\u003charness-attachment name=\"\" path=\"\u003cworkdir\u003e/.harness/attachments/14bcd090baf31edba64e9cbd8cdfc15f943344aa72cb3675ad8e91bfcbce03ad/attachment\" media_type=\"application/pdf\" bytes=\"15\"/\u003e",
+              "type": "text"
+            },
+            {
+              "data": "\u003cdata\u003e",
+              "mimeType": "image/png",
+              "type": "image"
+            }
+          ]
+        },
+        {
+          "outcome": {
+            "optionId": "allow",
+            "outcome": "selected"
+          }
+        }
+      ]
+    }
+  }
+}

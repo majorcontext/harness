@@ -1,0 +1,94 @@
+{
+  "requests": null,
+  "sessions": {
+    "a": [
+      {
+        "id": "msg#1",
+        "role": "user",
+        "parts": [
+          {
+            "type": "text",
+            "text": "run it"
+          }
+        ]
+      },
+      {
+        "id": "msg#2",
+        "role": "assistant",
+        "parts": [
+          {
+            "type": "tool_call",
+            "call_id": "call#1",
+            "name": "get_conversation_history",
+            "arguments": {
+              "limit": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "msg#3",
+        "role": "tool",
+        "parts": [
+          {
+            "type": "tool_result",
+            "call_id": "call#1",
+            "content": "The following is PRIOR conversation history for this session that already happened. It is context for you to read, not a new message to respond to.\n\nShowing messages 1-1 of 2 total (oldest first).\n\nUser: run it\n\nMore history is available. Call get_conversation_history again with offset=1 to continue.\n"
+          }
+        ]
+      },
+      {
+        "id": "msg#4",
+        "role": "assistant",
+        "parts": [
+          {
+            "type": "text",
+            "text": "The tool said The following is PRIOR conversation history for this session that already happened. It is context for you to read, not a new message to respond to.\n\nShowing messages 1-1 of 2 total (oldest first).\n\nUser: run it\n\nMore history is available. Call get_conversation_history again with offset=1 to continue.\n"
+          }
+        ]
+      }
+    ]
+  },
+  "calls": {
+    "agy_frames.a": {
+      "status": 200,
+      "body": [
+        {
+          "method": "initialize"
+        },
+        {
+          "method": "session/new",
+          "reads_history": false,
+          "servers": [
+            "harness"
+          ],
+          "system": true
+        },
+        {
+          "method": "session/prompt",
+          "prompt": [
+            {
+              "text": "run it",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "outcome": {
+            "optionId": "allow",
+            "outcome": "selected"
+          }
+        }
+      ]
+    },
+    "turn_ends.a": {
+      "status": 200,
+      "body": [
+        {
+          "stop_reason": "completed",
+          "turn_id": "turn#1"
+        }
+      ]
+    }
+  }
+}

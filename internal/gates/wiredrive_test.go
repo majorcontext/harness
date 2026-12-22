@@ -6,7 +6,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"net/http"
 	"os"
@@ -165,31 +164,16 @@ func fakeCodexModelsShape(t *testing.T) Shape {
 	return s
 }
 
-var (
-	fakeClaudeOnce sync.Once
-	fakeClaudePath string
-	fakeClaudeErr  error
-)
-
-func buildFakeClaude(t *testing.T) string {
+// buildFake compiles the fake CLI name of harnesstest.
+func buildFake(t *testing.T, name string) string {
 	t.Helper()
-	fakeClaudeOnce.Do(func() {
-		dir, err := os.MkdirTemp("", "fakeclaude-")
-		if err != nil {
-			fakeClaudeErr = err
-			return
-		}
-		fakeClaudePath = filepath.Join(dir, "fakeclaude")
-		cmd := exec.Command("go", "build", "-o", fakeClaudePath, "./harnesstest/fakeclaude")
-		cmd.Dir = "../.."
-		if out, err := cmd.CombinedOutput(); err != nil {
-			fakeClaudeErr = fmt.Errorf("%w: %s", err, out)
-		}
-	})
-	if fakeClaudeErr != nil {
-		t.Fatalf("build fakeclaude: %v", fakeClaudeErr)
+	bin := filepath.Join(t.TempDir(), name)
+	cmd := exec.Command("go", "build", "-o", bin, "./harnesstest/"+name)
+	cmd.Dir = "../.."
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("build %s: %v: %s", name, err, out)
 	}
-	return fakeClaudePath
+	return bin
 }
 
 func fakeClaudeModes(t *testing.T, bin string) []string {
@@ -323,7 +307,7 @@ func runClaude(t *testing.T, bin string, run claudeRun) [][]byte {
 
 func fakeClaudeShape(t *testing.T) Shape {
 	t.Helper()
-	bin := buildFakeClaude(t)
+	bin := buildFake(t, "fakeclaude")
 	runs := claudeRuns(fakeClaudeModes(t, bin))
 	frames := make([][][]byte, len(runs))
 	var wg sync.WaitGroup
