@@ -242,6 +242,7 @@ func TestContractRuntimeSyncClient(t *testing.T) {
 		{"sync_resends_the_same_batch_after_a_failed_post", rowSyncResendsTheSameBatchAfterAFailedPost},
 		{"sync_stale_epoch_is_final_and_ends_the_session", rowSyncStaleEpochIsFinalAndEndsTheSession},
 		{"catch_up_replicates_every_stored_session_without_opening_it", rowCatchUpReplicatesEveryStoredSessionWithoutOpeningIt},
+		{"a_repeated_catch_up_sends_only_a_session_whose_log_grew", rowARepeatedCatchUpSendsOnlyASessionWhoseLogGrew},
 		{"catch_up_stale_epoch_fails", rowCatchUpStaleEpochFails},
 		{"catch_up_gives_way_to_open_of_the_session_that_it_holds", rowCatchUpGivesWayToOpenOfTheSessionThatItHolds},
 		{"catch_up_reports_a_release_error_when_open_takes_the_session", rowCatchUpReportsAReleaseErrorWhenOpenTakesTheSession},
@@ -360,6 +361,50 @@ func rowCatchUpReplicatesEveryStoredSessionWithoutOpeningIt(t *testing.T) {
 			t.Errorf("batch of %s: epoch %d, bearer token %v; want epoch 9 and the token", c.batch.Session, c.batch.Epoch, c.auth == "Bearer "+syncToken)
 		}
 	}
+	if err := r.Close(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func rowARepeatedCatchUpSendsOnlyASessionWhoseLogGrew(t *testing.T) {
+	st := store.NewMemStore()
+	heads := seedSessions(t, st, "acked", "grown", "refused")
+	rcv := newSyncReceiver(t, func(_ int, b protocol.SyncBatch) (int, protocol.Code) {
+		if b.Session == "refused" {
+			return http.StatusRequestEntityTooLarge, protocol.CodePayloadTooLarge
+		}
+		return 0, ""
+	})
+	r, err := newWired(t, harness.Options{Store: st, Config: syncConfig(t, 1, rcv, "http://127.0.0.1:1", nil)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	catchUp := func(want ...string) {
+		t.Helper()
+		before := len(rcv.snapshot())
+		if err := r.CatchUp(t.Context()); !errors.Is(err, harness.ErrSyncRejected) || !strings.Contains(err.Error(), "refused") {
+			t.Fatalf("CatchUp = %v, want the rejection of the session refused", err)
+		}
+		var sent []string
+		for _, c := range rcv.snapshot()[before:] {
+			sent = append(sent, c.batch.Session)
+		}
+		if sent = slices.Compact(sent); !slices.Equal(sent, want) {
+			t.Errorf("catch-up sent the sessions %v, want %v", sent, want)
+		}
+	}
+	catchUp("acked", "grown", "refused")
+	catchUp()
+	if v, err := r.Read(t.Context(), "refused"); err != nil || v.Snapshot().SyncedSeq != 0 {
+		t.Errorf("Read of the refused session = %+v, %v; want synced_seq 0", v, err)
+	}
+	for _, id := range []string{"grown", "refused"} {
+		if err := st.Append(t.Context(), id, heads[id], readAll(t, st, id)[heads[id]-1]); err != nil {
+			t.Fatal(err)
+		}
+	}
+	catchUp("grown", "refused")
+	equalLogs(t, st, rcv.store, "grown")
 	if err := r.Close(t.Context()); err != nil {
 		t.Fatal(err)
 	}

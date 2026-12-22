@@ -7,11 +7,13 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
 	"go.majorcontext.com/harness/harnesstest"
 	"go.majorcontext.com/harness/internal/testpoll"
+	"go.majorcontext.com/harness/protocol"
 	"go.majorcontext.com/harness/store"
 )
 
@@ -157,6 +159,31 @@ func TestContractServeStartCatchesUpEveryStoredSession(t *testing.T) {
 	}
 	if got := second.view(t, b).HeadSeq; got != headB {
 		t.Errorf("session b holds %d records after the catch-up, want the %d from before", got, headB)
+	}
+}
+
+func TestContractServeReplicatesASessionThatAnotherRuntimeWritesWhileItRuns(t *testing.T) {
+	skipShort(t)
+	t.Parallel()
+	fake, receiver := harnesstest.NewAnthropic(t), newSyncReceiver(t, nil)
+	d := &runtimeDriver{store: t.TempDir(), workDir: t.TempDir(), serve: true, configPath: serveSyncConfig(t, fake, receiver.srv.URL),
+		client: wireClient(t, http.DefaultClient), lastInput: map[string]string{}, lastTyped: map[string]string{}}
+	disk := store.NewDiskStore(d.store)
+	seedSessions(t, disk, "s1")
+	d.start(t)
+	receiver.awaitCalls(t, 1)
+	head := seedSessions(t, disk, "s2")["s2"]
+	var page protocol.SessionPage
+	synced := func() bool {
+		d.expect(t, http.StatusOK, http.MethodGet, "/sessions", nil, &page)
+		return len(page.Sessions) == 2 && !slices.ContainsFunc(page.Sessions, func(s protocol.Session) bool { return s.SyncedSeq != s.HeadSeq })
+	}
+	if !testpoll.UntilNoT(waitBound, synced) {
+		t.Fatalf("GET /sessions = %+v, want synced_seq equal to head_seq for both sessions\n%s", page.Sessions, d.Stderr())
+	}
+	equalLogs(t, disk, receiver.store, "s2")
+	if got, err := disk.Head(t.Context(), "s2"); err != nil || got != head {
+		t.Errorf("session s2 head = %d, %v; want %d: serve appends nothing", got, err, head)
 	}
 }
 

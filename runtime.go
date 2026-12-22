@@ -222,7 +222,7 @@ type Runtime struct {
 	sessions    map[string]*entry
 	// catching holds the sessions that CatchUp replicates.
 	catching  map[string]*catchGrant
-	acked     map[string]uint64
+	answers   map[string]syncAnswer
 	catchSlot chan struct{}
 }
 
@@ -246,7 +246,7 @@ func New(opts Options) (*Runtime, error) {
 	}
 	d := config.Defaults()
 	r := &Runtime{store: opts.Store, owner: opts.Owner, sync: opts.Sync, log: cmp.Or(opts.Logger, slog.Default()), health: healthOf(opts.Version, time.Now()),
-		skills: opts.Skills, sessions: map[string]*entry{}, catching: map[string]*catchGrant{}, acked: map[string]uint64{}, catchSlot: make(chan struct{}, 1),
+		skills: opts.Skills, sessions: map[string]*entry{}, catching: map[string]*catchGrant{}, answers: map[string]syncAnswer{}, catchSlot: make(chan struct{}, 1),
 		titleModel: modelRef(opts.Config, opts.Config.TitleModel),
 		threshold:  positive(opts.Config.CompactionThreshold, d.CompactionThreshold), keep: positive(opts.Config.CompactionKeepTurns, d.CompactionKeepTurns)}
 	r.maxTokens = opts.Config.MaxTokens
