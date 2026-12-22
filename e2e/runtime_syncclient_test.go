@@ -242,6 +242,7 @@ func TestContractRuntimeSyncClient(t *testing.T) {
 		{"sync_resends_the_same_batch_after_a_failed_post", rowSyncResendsTheSameBatchAfterAFailedPost},
 		{"sync_stale_epoch_is_final_and_ends_the_session", rowSyncStaleEpochIsFinalAndEndsTheSession},
 		{"catch_up_replicates_every_stored_session_without_opening_it", rowCatchUpReplicatesEveryStoredSessionWithoutOpeningIt},
+		{"a_repeated_catch_up_sends_only_a_session_whose_log_grew", rowARepeatedCatchUpSendsOnlyASessionWhoseLogGrew},
 		{"catch_up_stale_epoch_fails", rowCatchUpStaleEpochFails},
 		{"catch_up_gives_way_to_open_of_the_session_that_it_holds", rowCatchUpGivesWayToOpenOfTheSessionThatItHolds},
 		{"catch_up_reports_a_release_error_when_open_takes_the_session", rowCatchUpReportsAReleaseErrorWhenOpenTakesTheSession},
@@ -360,6 +361,39 @@ func rowCatchUpReplicatesEveryStoredSessionWithoutOpeningIt(t *testing.T) {
 			t.Errorf("batch of %s: epoch %d, bearer token %v; want epoch 9 and the token", c.batch.Session, c.batch.Epoch, c.auth == "Bearer "+syncToken)
 		}
 	}
+	if err := r.Close(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func rowARepeatedCatchUpSendsOnlyASessionWhoseLogGrew(t *testing.T) {
+	st := store.NewMemStore()
+	heads := seedSessions(t, st, "s1", "s2")
+	rcv := newSyncReceiver(t, nil)
+	r, err := newWired(t, harness.Options{Store: st, Config: syncConfig(t, 1, rcv, "http://127.0.0.1:1", nil)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	catchUp := func() []syncCall {
+		before := len(rcv.snapshot())
+		if err := r.CatchUp(t.Context()); err != nil {
+			t.Fatalf("CatchUp: %v", err)
+		}
+		return rcv.snapshot()[before:]
+	}
+	catchUp()
+	if calls := catchUp(); len(calls) != 0 {
+		t.Errorf("a second catch-up sent %d batches, want 0: the receiver acknowledged both sessions", len(calls))
+	}
+	if err := st.Append(t.Context(), "s2", heads["s2"], readAll(t, st, "s2")[heads["s2"]-1]); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range catchUp() {
+		if c.batch.Session != "s2" {
+			t.Errorf("a catch-up after s2 grew sent a batch of %s, want only s2", c.batch.Session)
+		}
+	}
+	equalLogs(t, st, rcv.store, "s2")
 	if err := r.Close(t.Context()); err != nil {
 		t.Fatal(err)
 	}

@@ -22,7 +22,7 @@ type catchGrant struct {
 
 // CatchUp replicates every stored session through Sync and opens none: it
 // appends no record, so an idle session gets no owner.acquired. A session
-// that this runtime runs replicates itself and is skipped. Each session goes
+// that this runtime runs, or whose head Sync acknowledged to it, is skipped. Each other session goes
 // under the epoch of a grant that CatchUp takes and releases. Open of a
 // session that CatchUp holds ends the catch-up of that session, and the
 // opened session replicates itself; if that Open fails, CatchUp replicates the
@@ -101,6 +101,9 @@ func (r *Runtime) replicate(ctx context.Context, id string) error {
 				return nil
 			}
 		}
+		if head, err := r.store.Head(ctx, id); err == nil && head == r.syncedHead(id) {
+			return nil
+		}
 		again, err := r.catchUp(ctx, id)
 		if !again {
 			return err
@@ -160,11 +163,7 @@ func (r *Runtime) catchUp(ctx context.Context, id string) (again bool, err error
 	case errors.Is(err, ErrStaleEpoch), ctx.Err() != nil:
 		return false, err
 	}
-	err = fmt.Errorf("session %s: %w", id, err)
-	if errors.Is(err, ErrConflict) || errors.Is(err, ErrSyncRejected) {
-		r.log.Error("harness: catch-up stopped for a session", "session", id, "err", err)
-	}
-	return false, err
+	return false, fmt.Errorf("session %s: %w", id, err)
 }
 
 // stopped records what Sync acknowledged to actor a of session id, which has stopped.

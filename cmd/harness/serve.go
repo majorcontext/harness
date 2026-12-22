@@ -213,20 +213,39 @@ func serveURLForAddr(addr string) string {
 }
 
 // startWork runs what a restart left, after the listener is up: it replicates
-// every stored session through Sync, and opens each session that has work to
-// resume. A session that does not replay, or does not open, stays as it is
-// and is logged; it never stops serve.
+// every stored session through Sync, again and again until ctx ends, and opens
+// each session that has work to resume. A session that does not replay, or
+// does not open, stays as it is and is logged; it never stops serve.
 func startWork(ctx context.Context, rt *harness.Runtime, store harness.Store, logger *slog.Logger, caughtUp *atomic.Bool) {
 	var wg sync.WaitGroup
-	wg.Go(func() {
-		err := rt.CatchUp(ctx)
-		caughtUp.Store(err == nil)
-		if err != nil && !errors.Is(err, harness.ErrDraining) && ctx.Err() == nil {
-			logger.Error("catch up stored sessions", "error", err.Error())
-		}
-	})
+	wg.Go(func() { catchUpStored(ctx, rt, logger, caughtUp) })
 	wg.Go(func() { openStored(ctx, rt, store, logger) })
 	wg.Wait()
+}
+
+const catchUpInterval = 15 * time.Second
+
+func catchUpStored(ctx context.Context, rt *harness.Runtime, logger *slog.Logger, caughtUp *atomic.Bool) {
+	err := rt.CatchUp(ctx)
+	caughtUp.Store(err == nil)
+	for logged := ""; ctx.Err() == nil && !errors.Is(err, harness.ErrDraining); err = rt.CatchUp(ctx) {
+		failure := ""
+		if err != nil {
+			failure = err.Error()
+		}
+		if failure != "" && failure != logged {
+			logger.Error("catch up stored sessions", "error", failure)
+		}
+		logged = failure
+		if errors.Is(err, harness.ErrStaleEpoch) {
+			return
+		}
+		select {
+		case <-time.After(catchUpInterval):
+		case <-ctx.Done():
+			return
+		}
+	}
 }
 
 // openStored opens each stored session that has work to resume: a turn that
