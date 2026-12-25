@@ -35,7 +35,7 @@ func rowAServerThatStillLoadsKeepsTheRecordedDownNotice(t *testing.T) {
 		t.Fatal(err)
 	}
 	sessionMCPTurn(t, s, "a", "one")
-	<-log.parked
+	<-log.down
 	sessionMCPTurn(t, s, "b", "two")
 	if err := s.Release(t.Context()); err != nil {
 		t.Fatal(err)

@@ -702,3 +702,21 @@ func TestCallToAToolOfALoadingServerThatWentAnswersNoSuchTool(t *testing.T) {
 		}
 	})
 }
+
+func TestAServerThatRefusesTheCredentialIsParked(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		m := newMemServer("forecast")
+		m.denyAll("initialize", http.StatusUnauthorized)
+		s := memSource(m, map[string]config.MCPServerSpec{"mem": memSpec()})
+		defer s.Close()
+		s.Toolset(context.Background(), nil, nil, "")
+		<-time.NewTimer(time.Hour).C
+		if got := m.count("initialize"); got != 1+maxRetries {
+			t.Errorf("attempts in an hour = %d, want %d", got, 1+maxRetries)
+		}
+		_, err := s.Call(context.Background(), "mem", "forecast", nil)
+		if err == nil || !strings.Contains(err.Error(), "parked until the mcp tool connects it") {
+			t.Errorf("Call = %v, want the parked reason", err)
+		}
+	})
+}

@@ -427,18 +427,20 @@ func rowASkillAddedAfterAReopenKeepsAnMCPNoticeInPlace(t *testing.T) {
 	src := &editableSkills{}
 	src.set(nil, skillRefunds)
 	r, fake := skillsAnthropicRuntime(t, slog.New(log), src, okReplies(3)...)
-	down := harness.WithSessionMCP(map[string]config.MCPServerSpec{"weather": {Command: []string{filepath.Join(t.TempDir(), "no-such-server")}}})
+	missing := []string{filepath.Join(t.TempDir(), "no-such-server")}
+	down := harness.WithSessionMCP(map[string]config.MCPServerSpec{"weather": {Command: missing}})
+	otherDown := harness.WithSessionMCP(map[string]config.MCPServerSpec{"docs": {Command: missing}})
 	s, err := r.Create(t.Context(), protocol.CreateSession{ID: "s1", Model: "anthropic/claude-sonnet-5-5"}, down)
 	if err != nil {
 		t.Fatal(err)
 	}
 	sessionMCPTurn(t, s, "a", "one")
-	<-log.parked
+	<-log.down
 	sessionMCPTurn(t, s, "b", "two")
 	if err := s.Release(t.Context()); err != nil {
 		t.Fatal(err)
 	}
-	if s, err = r.Open(t.Context(), "s1", down); err != nil {
+	if s, err = r.Open(t.Context(), "s1", otherDown); err != nil {
 		t.Fatal(err)
 	}
 	src.set(nil, skillRefunds, skillInvoice)

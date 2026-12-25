@@ -36,7 +36,6 @@ func TestAllowedMCPToolsOfAnOwnedLoopBackend(t *testing.T) {
 const (
 	mcpDownNotice    = `[mcp: unavailable — weather (initialize failed; retrying). Tools from these servers are temporarily absent and may return later in this session.]`
 	mcpClearedNotice = `[mcp: every server is connected again.]`
-	mcpParkedNotice  = `[mcp: unavailable — weather (initialize failed; use the mcp tool action "connect" to retry). Tools from these servers are temporarily absent and may return later in this session.]`
 	mcpStatusCall    = "status"
 )
 
@@ -123,10 +122,10 @@ func TestMCPServerDownAtBootComesUpAfterARetry(t *testing.T) {
 	})
 }
 
-func TestMCPServerThatStaysDownParksUntilTheModelConnects(t *testing.T) {
+func TestMCPServerThatStaysDownComesBackWithoutAConnect(t *testing.T) {
 	weather := harnesstest.NewMCPServer(t, mcpWeatherSpec())
 	weather.SetAvailable(false)
-	const statusLine = `{"servers":[{"name":"weather","connected":false,"attempts":%d,"parked":%t,"reason":"initialize failed"}]}`
+	const statusLine = `{"servers":[{"name":"weather","connected":false,"attempts":%d,"parked":false,"reason":"initialize failed"}]}`
 	synctest.Test(t, func(t *testing.T) {
 		f := mcpActions()
 		r := mcpRuntime(t, f, map[string]*harnesstest.MCPServer{"weather": weather})
@@ -140,28 +139,25 @@ func TestMCPServerThatStaysDownParksUntilTheModelConnects(t *testing.T) {
 		}
 		last := func() string { res := f.results("s1"); return res[len(res)-1] }
 		ask(mcpStatusCall)
-		if got, want := last(), fmt.Sprintf(statusLine, 1, false); got != want {
+		if got, want := last(), fmt.Sprintf(statusLine, 1); got != want {
 			t.Errorf("status at boot = %s, want %s", got, want)
 		}
 		elapse(time.Second)
 		if got := mcpNotice(ask(mcpStatusCall)); got != mcpDownNotice {
 			t.Errorf("notice after one retry = %q, want the retrying notice", got)
 		}
-		if got, want := last(), fmt.Sprintf(statusLine, 2, false); got != want {
+		if got, want := last(), fmt.Sprintf(statusLine, 2); got != want {
 			t.Errorf("status after one retry = %s, want %s", got, want)
 		}
 		elapse(time.Hour)
-		if got := mcpNotice(ask(mcpStatusCall)); got != mcpParkedNotice {
-			t.Errorf("notice after the last retry = %q, want the parked notice", got)
-		}
-		if got, want := last(), fmt.Sprintf(statusLine, 4, true); got != want {
-			t.Errorf("status after the last retry = %s, want %s", got, want)
+		if got := mcpNotice(ask(mcpStatusCall)); got != mcpDownNotice {
+			t.Errorf("notice after an hour = %q, want the retrying notice", got)
 		}
 		weather.SetAvailable(true)
-		ask("connect")
+		elapse(time.Minute)
 		req := ask("after")
 		if mcpNotice(req) != mcpClearedNotice || slices.Contains(toolNames(req), "mcp__weather__forecast") || !strings.Contains(pinned(req, "mcp-set"), "mcp__weather__forecast") {
-			t.Errorf("call after connect has tools %v, notice %q; want the cleared notice and the tool deferred and announced", toolNames(req), mcpNotice(req))
+			t.Errorf("call after the server came back has tools %v, notice %q; want the cleared notice and the tool deferred and announced", toolNames(req), mcpNotice(req))
 		}
 		closeRuntime(t, r)
 	})

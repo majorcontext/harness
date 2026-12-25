@@ -82,8 +82,8 @@ func Reserved(name string) bool {
 // Source connects every configured server on first use and gives the tools
 // of the connected servers to each model call. A server that fails retries
 // in the background, and a notice in the conversation names it while it is
-// down. After maxRetries failed retries it stays down until the model asks
-// the mcp tool to connect it.
+// down. A server that still answers 401 or 403 after maxRetries failed retries
+// stays down until the model asks the mcp tool to connect it.
 //
 // The servers of a Source are a live set: Set adds, replaces, and removes
 // them. One actor goroutine owns every server entry (see actor.go). Every
@@ -527,9 +527,8 @@ func (s *Source) hide(server string, err error) error {
 // reportAuth calls the auth callback for a 401 or 403 of a session server. It runs off the caller, which may
 // be the actor.
 func (s *Source) reportAuth(server string, err error) {
-	var he *mcp.HTTPStatusError
-	if s.authFailed == nil || !errors.As(err, &he) || s.parent.owner(server) != nil ||
-		(he.Status != http.StatusUnauthorized && he.Status != http.StatusForbidden) {
+	status := refusedStatus(err)
+	if s.authFailed == nil || status == 0 || s.parent.owner(server) != nil {
 		return
 	}
 	s.authMu.Lock()
@@ -537,7 +536,16 @@ func (s *Source) reportAuth(server string, err error) {
 	if s.authClosed {
 		return
 	}
-	s.authCalls.Go(func() { s.authFailed(server, he.Status) })
+	s.authCalls.Go(func() { s.authFailed(server, status) })
+}
+
+// refusedStatus returns the 401 or 403 that err carries, or 0.
+func refusedStatus(err error) int {
+	var he *mcp.HTTPStatusError
+	if errors.As(err, &he) && (he.Status == http.StatusUnauthorized || he.Status == http.StatusForbidden) {
+		return he.Status
+	}
+	return 0
 }
 
 // reason classifies a connect or transport error without its text.
