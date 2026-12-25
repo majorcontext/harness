@@ -23,6 +23,7 @@ First tagged release.
 
 ### Changed
 
+- **MCP servers keep retrying** (`internal/tool/mcpsrc`) — a server that does not connect retries in the background until it does, with a wait that doubles up to 1 minute, and its tools then join the running session. Before, every server was parked after 3 failed retries. Only a server that still answers 401 or 403 after 3 failed retries is parked until the `mcp` tool connects it.
 - **Session title after an account change** — a root session that has only its derived title asks the title model once more when its `accounts` change, so a title call that failed on an exhausted account gets a second try on the new one. A call in flight, a rename, or a model title stops the retry. The title call cap is 64 output tokens, up from 32.
 - **Session titles of long and quoted prompts** — a first prompt over 2048 bytes sends the title model its first 512 bytes, a `[…]` line, and its end, so a request after quoted material reaches the model. The title prompt asks to name what a message asks after quoted or forwarded material, and never to use a URL, an email address, or a subject line as the title. The derived title skips leading links: it is the first line that holds a word after them.
 

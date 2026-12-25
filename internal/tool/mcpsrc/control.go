@@ -24,10 +24,10 @@ const deferDescription = "Inspect this session's configured MCP servers, and run
 	"in ONE call, and do not select a tool that search reports in your tool list. " +
 	"call(tool, arguments) runs a deferred tool with arguments that follow its input schema. " +
 	"status() reports every configured server's live connection state — connected, still " +
-	"retrying in the background, or parked (background retries exhausted); " +
+	"retrying in the background, or parked (the server refused the credential, so background retries stopped); " +
 	"connect(server) makes ONE bounded, synchronous connect attempt for a server that is not " +
 	"yet connected — the only way to bring a parked server back once its automatic background " +
-	"retries have given up, and the way to discover the tools of a server that has never connected."
+	"retries have stopped, and the way to discover the tools of a server that has never connected."
 
 const catalogHeader = "Deferred MCP tools. These tools exist but are not in your tool list. " +
 	"To use one you MUST first read its definition with the mcp tool: " +

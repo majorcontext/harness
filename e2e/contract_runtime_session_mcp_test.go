@@ -40,7 +40,7 @@ func TestContractRuntimeSessionMCP(t *testing.T) {
 		{"a_session_stdio_server_stops_at_release", func(t *testing.T) { rowASessionStdioServerStops(t, "release") }},
 		{"a_session_stdio_server_stops_at_end", func(t *testing.T) { rowASessionStdioServerStops(t, "end") }},
 		{"a_session_stdio_server_stops_at_close", func(t *testing.T) { rowASessionStdioServerStops(t, "close") }},
-		{"a_session_server_that_fails_to_connect_parks", rowASessionServerThatFailsToConnectParks},
+		{"a_session_server_that_refuses_the_credential_parks", rowASessionServerThatRefusesTheCredentialParks},
 		{"an_open_without_the_option_cannot_run_a_session_tool", rowAnOpenWithoutTheOptionCannotRunASessionTool},
 		{"no_secret_of_a_session_server_is_in_the_log", rowNoSecretOfASessionServerIsInTheLog},
 		{"a_session_tool_reaches_the_cli_through_the_harness_endpoint", rowASessionToolReachesTheCLIThroughTheHarnessEndpoint},
@@ -85,12 +85,14 @@ func TestContractServeCreateTakesNoMCPServers(t *testing.T) {
 }
 
 type syncLog struct {
-	mu     sync.Mutex
-	text   strings.Builder
-	parked chan struct{}
+	mu           sync.Mutex
+	text         strings.Builder
+	down, parked chan struct{}
 }
 
-func newSyncLog() *syncLog { return &syncLog{parked: make(chan struct{}, 16)} }
+func newSyncLog() *syncLog {
+	return &syncLog{down: make(chan struct{}, 16), parked: make(chan struct{}, 16)}
+}
 
 func (l *syncLog) Enabled(context.Context, slog.Level) bool { return true }
 func (l *syncLog) WithAttrs([]slog.Attr) slog.Handler       { return l }
@@ -105,7 +107,10 @@ func (l *syncLog) Handle(_ context.Context, r slog.Record) error {
 	})
 	l.text.WriteString("\n")
 	l.mu.Unlock()
-	if strings.Contains(r.Message, "parked") {
+	switch {
+	case r.Message == "mcp: server did not connect":
+		l.down <- struct{}{}
+	case strings.Contains(r.Message, "parked"):
 		l.parked <- struct{}{}
 	}
 	return nil
@@ -235,10 +240,12 @@ func rowASessionStdioServerStops(t *testing.T, how string) {
 	}
 }
 
-func rowASessionServerThatFailsToConnectParks(t *testing.T) {
+func rowASessionServerThatRefusesTheCredentialParks(t *testing.T) {
 	log := newSyncLog()
 	r, fake := sessionMCPRuntime(t, slog.New(log), nil, config.Config{}, replyText("ok"))
-	s := sessionMCPCreate(t, r, map[string]config.MCPServerSpec{"weather": {Command: []string{filepath.Join(t.TempDir(), "no-such-server")}}})
+	weather := harnesstest.NewMCPServer(t, mcpWeather(""))
+	weather.RequireAuthorization("Bearer other")
+	s := sessionMCPCreate(t, r, map[string]config.MCPServerSpec{"weather": {URL: weather.URL()}})
 	sessionMCPTurn(t, s, "a", "go")
 	<-log.parked
 	sessionMCPTurn(t, s, "b", "again")
@@ -284,8 +291,8 @@ func rowNoSecretOfASessionServerIsInTheLog(t *testing.T) {
 		"remote": {URL: "http://127.0.0.1:1/mcp?key=" + sessionMCPSecretHeader, Headers: map[string]string{"Authorization": "Bearer " + sessionMCPSecretHeader}},
 	})
 	sessionMCPTurn(t, s, "a", "go")
-	<-log.parked
-	<-log.parked
+	<-log.down
+	<-log.down
 	var events []string
 	for e, err := range s.Events(t.Context(), 0) {
 		if err != nil {
@@ -585,7 +592,7 @@ func rowASessionHTTPServerMayNotRedirectToAnotherOrigin(t *testing.T) {
 	r, fake := sessionMCPRuntime(t, slog.New(log), nil, config.Config{}, replyText("ok"))
 	s := sessionMCPCreate(t, r, map[string]config.MCPServerSpec{"remote": {URL: a.URL + "/mcp", Headers: map[string]string{"X-Api-Key": sessionMCPSecretHeader}}})
 	sessionMCPTurn(t, s, "a", "go")
-	<-log.parked
+	<-log.down
 	sessionMCPTurn(t, s, "b", "again")
 	reqs := fake.Requests()
 	if got := requestText(reqs[len(reqs)-1]); !strings.Contains(got, "[mcp: unavailable") || !strings.Contains(got, "redirect refused") {

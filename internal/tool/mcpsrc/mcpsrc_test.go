@@ -10,7 +10,6 @@ import (
 	"sync"
 	"testing"
 	"testing/synctest"
-	"time"
 
 	"go.majorcontext.com/harness/config"
 	"go.majorcontext.com/harness/harnesstest"
@@ -273,16 +272,6 @@ func TestCallFailsFastOnADownServerAndNeverDialsIt(t *testing.T) {
 		}
 		if got := attemptsOf(t, s, "down"); got != 1 {
 			t.Errorf("attempts after a Call while backing off = %d, want 1", got)
-		}
-		timer := time.NewTimer(time.Minute)
-		<-timer.C
-		before := attemptsOf(t, s, "down")
-		_, err = s.Call(bg, "down", "forecast", nil)
-		if err == nil || !strings.Contains(err.Error(), "parked until the mcp tool connects it") {
-			t.Fatalf("Call on a parked server = %v, want the parked reason", err)
-		}
-		if got := attemptsOf(t, s, "down"); got != before || before != 4 {
-			t.Errorf("attempts = %d after the Call, %d before, want 4 and unchanged", got, before)
 		}
 	})
 }

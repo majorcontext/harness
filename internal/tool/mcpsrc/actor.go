@@ -492,15 +492,15 @@ func (m dialedMsg) handle(a *actor) {
 	}
 }
 
-// failed counts a failed attempt of the automatic dials of e: it retries in the background, and parks the server after
-// maxRetries failed retries.
+// failed counts a failed attempt of the automatic dials of e: it retries in the background until e connects. A server
+// that refuses the credential is parked after maxRetries failed retries, because only a new credential can help.
 func (a *actor) failed(e *entry, err error) {
 	msg := "mcp: retry did not connect"
 	if e.streak == 0 {
 		msg = "mcp: server did not connect"
 	}
 	a.s.log.Warn(msg, append([]any{"server", e.name}, logAttrs(connectReason(err), err)...)...)
-	if e.streak++; e.streak > maxRetries {
+	if e.streak++; e.streak > maxRetries && refusedStatus(err) != 0 {
 		e.parked = true
 		a.s.log.Warn("mcp: server parked; the mcp tool can connect it", "server", e.name)
 		return

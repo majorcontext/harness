@@ -8,6 +8,7 @@ import (
 const (
 	retryBase  = time.Second
 	maxRetries = 3
+	maxWait    = time.Minute
 )
 
 // Option changes how New builds a Source.
@@ -26,9 +27,12 @@ type health struct {
 }
 
 // retryWait is the wait before the retry after failures failed retries: retryBase,
-// doubled for each failure, with half of it fixed and half random, so the servers
+// doubled for each failure up to maxWait, with half of it fixed and half random, so the servers
 // of one cold start do not all return at once.
 func retryWait(failures int) time.Duration {
-	d := retryBase << failures
+	d := maxWait
+	if failures < 6 {
+		d = retryBase << failures
+	}
 	return d/2 + rand.N(d/2)
 }
