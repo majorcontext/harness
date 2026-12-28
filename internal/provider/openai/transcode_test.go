@@ -872,7 +872,7 @@ func TestTranscodeToolResultSentinelNeutralized(t *testing.T) {
 			&message.ToolCall{CallID: "c1", Name: "bash", Arguments: json.RawMessage(`{}`)},
 		}},
 		message.Message{Role: message.RoleTool, Parts: message.Parts{
-			&message.ToolResult{CallID: "c1", Content: message.Parts{&message.Text{Text: hostile}}},
+			&message.ToolResult{CallID: "c1", Content: message.Parts{&message.Text{Text: hostile}, &message.Blob{MediaType: hostile, Data: []byte("x")}}},
 		}},
 	))
 	res := probeItem(t, out.Input[len(out.Input)-1])

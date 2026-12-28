@@ -13,10 +13,10 @@ import (
 // engine-context sentinel.
 func toolResultOutput(v *message.ToolResult) (json.RawMessage, error) {
 	lines, images, omitted := v.Split()
-	text := prompt.NeutralizeEngineContextSentinel(strings.Join(lines, "\n"))
 	if note := message.OmittedNote(omitted); note != "" {
-		text = strings.TrimPrefix(text+"\n"+note, "\n")
+		lines = append(lines, note)
 	}
+	text := prompt.NeutralizeEngineContextSentinel(strings.Join(lines, "\n"))
 	if v.IsError {
 		text = "[tool error] " + text
 	}
