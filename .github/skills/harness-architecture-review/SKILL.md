@@ -12,7 +12,7 @@ Apply the installed shared skills first: `.agents/skills/architecture-review/SKI
 Read these before you judge. Do not rely on memory or on this file. This file points; the spec decides.
 
 - `docs/architecture.md` in this repo is the binding spec. Sections: `Goals and non-goals`, `Four rules`, `Rules for changes`, `Architecture` (`Public packages`, `Internal packages`), `eventlog`, `session`, `HTTP` (`Routes`, `Errors`, `Contract source`), `turn and backend` (`Backend`), `tool, prompt, and config`, `Tests and guardrails` (`Contract suite`, `Unit tests`, `CI gates`), `Boxes integration`.
-- The boxes spec is `docs/rearchitecture.md` in `meetneptune/boxes` (on `main`; the release branch `cutover/harness-switch` while it exists). Read it when the change touches a seam with boxes: `protocol`, `Sync`, `Store`, `Owner`, routes that boxes forwards, or `config` keys that boxinit writes.
+- The boxes spec is `docs/architecture.md` in `meetneptune/boxes`. Read it when the change touches a seam with boxes: `protocol`, `Sync`, `Store`, `Owner`, routes that boxes forwards, or `config` keys that boxinit writes.
 - The root `AGENTS.md` and each scoped `AGENTS.md` that governs a changed path.
 
 If the spec file is not in your checkout, say so in the review. Do not guess its content.
@@ -48,7 +48,7 @@ These are pointers. Open the section named, read the current text, and check the
 | Wire types are generated from `protocol` | `Contract source` |
 | Tests live where `Contract suite` and `Unit tests` allow; no `time.Sleep`; `synctest` for time | `Tests and guardrails`, `CI gates` |
 | No history in comments or tests | `CI gates`, root `AGENTS.md` |
-| Routes that boxes forwards stay 1:1 with the harness route | `Boxes integration`, boxes `docs/rearchitecture.md` |
+| Routes that boxes forwards stay 1:1 with the harness route | `Boxes integration`, boxes `docs/architecture.md` |
 
 ## Structure
 
