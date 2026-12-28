@@ -40,6 +40,7 @@ func holdLogin(path string) {
 // ("in" or "out"; absent means logged in), and FAKE_CLAUDE_AUTH_LOG receives the arguments of each call.
 // Neither holds a token. FAKE_CLAUDE_AUTH_LOGIN_KEEPS_OUT makes `auth login` exit 0 and leave the state as it was.
 func runAuth(args []string) int {
+	logEnv()
 	if path := os.Getenv("FAKE_CLAUDE_AUTH_LOG"); path != "" {
 		appendFile(path, strings.Join(args, " ")+"\n")
 	}
