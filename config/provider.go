@@ -266,16 +266,18 @@ func (c *Config) ClaudeCLI() (Provider, bool) {
 	return Provider{}, false
 }
 
-// CLIEnv returns env, or the environment of the process when env is nil, with the CLAUDE_CONFIG_DIR of ConfigDir
-// when it is set. Every process of the CLI gets it, so a turn, a login, and a login check read one directory.
+// CLIEnv returns env, or the environment of the process when env is nil, with DISABLE_TELEMETRY=1 and the
+// CLAUDE_CONFIG_DIR of ConfigDir when it is set. Every process of the CLI gets it, so a turn, a login, and a login
+// check read one directory.
 func (p Provider) CLIEnv(env []string) []string {
-	if p.ConfigDir == "" {
-		return env
-	}
 	if env == nil {
 		env = os.Environ()
 	}
-	return append(slices.Clip(env), "CLAUDE_CONFIG_DIR="+p.ConfigDir)
+	env = append(slices.Clip(env), "DISABLE_TELEMETRY=1")
+	if p.ConfigDir != "" {
+		env = append(env, "CLAUDE_CONFIG_DIR="+p.ConfigDir)
+	}
+	return env
 }
 
 // CLIBinary is the executable of a claude-code-cli entry: BinaryPath, else claude, resolved through PATH.

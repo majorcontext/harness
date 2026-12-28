@@ -29,6 +29,24 @@ func TestContractCLIRunNamesTheLoginWhenClaudeCodeIsLoggedOut(t *testing.T) {
 	}
 }
 
+func TestContractCLITurnsOffTelemetryInEveryClaudeProcess(t *testing.T) {
+	skipShort(t)
+	t.Parallel()
+	h := claudeHost(t, "logged_out", "out")
+	lines := filepath.Join(h.dir, "env.jsonl")
+	h.env["FAKE_CLAUDE_ENV_LINES"], h.env["DISABLE_TELEMETRY"] = lines, ""
+	h.run("run", "-json", "-p", "hi")
+	h.run("login", "claude-code", "--status")
+	raw, err := os.ReadFile(lines)
+	if err != nil {
+		t.Fatal(err)
+	}
+	processes, off := strings.Count(string(raw), "\n"), strings.Count(string(raw), `"DISABLE_TELEMETRY=1"`)
+	if processes != 3 || off != 3 {
+		t.Errorf("%d of %d claude processes have DISABLE_TELEMETRY=1, want the turn, the login check, and the status", off, processes)
+	}
+}
+
 func TestContractCLIRunKeepsTheClaudeErrorWhenTheCLIIsLoggedIn(t *testing.T) {
 	skipShort(t)
 	t.Parallel()
