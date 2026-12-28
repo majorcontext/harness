@@ -5,14 +5,17 @@ import (
 	"context"
 	"debug/buildinfo"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"net/http"
 	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -50,36 +53,32 @@ func diskCheckpointBinary(t *testing.T) string {
 		t.Fatal(err)
 	}
 	dir := filepath.Join(t.TempDir(), "source")
-	runCheckpointCommand(t, root, os.Environ(), "git", "clone", "--quiet", "--no-hardlinks", root, dir)
-	files := exec.CommandContext(t.Context(), "git", "ls-files", "-co", "--exclude-standard", "-z")
-	files.Dir = root
-	out, err := files.Output()
-	if err != nil {
-		t.Fatal(err)
-	}
-	untracked := exec.CommandContext(t.Context(), "git", "ls-files", "--others", "--exclude-standard", "-z")
-	untracked.Dir = root
-	extra, err := untracked.Output()
-	if err != nil {
-		t.Fatal(err)
-	}
-	untrackedFiles := make(map[string]bool)
-	for _, name := range strings.Split(string(extra), "\x00") {
-		untrackedFiles[name] = true
-	}
-	for _, name := range strings.Split(string(out), "\x00") {
-		if name == "" || strings.HasPrefix(name, ".harness/") || untrackedFiles[name] && !strings.HasSuffix(name, ".go") {
-			continue
+	err = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+		switch {
+		case errors.Is(err, fs.ErrNotExist):
+			return nil
+		case err != nil:
+			return err
+		case slices.Contains([]string{".git", ".jj", ".harness", "node_modules"}, d.Name()):
+			if d.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
+		case !d.Type().IsRegular():
+			return nil
 		}
-		data, err := os.ReadFile(filepath.Join(root, name))
-		if os.IsNotExist(err) {
-			_ = os.Remove(filepath.Join(dir, name))
-			continue
-		}
+		name, err := filepath.Rel(root, path)
 		if err != nil {
-			t.Fatal(err)
+			return err
 		}
-		writeCheckpointFile(t, filepath.Join(dir, name), data)
+		data, err := os.ReadFile(path)
+		if err == nil {
+			writeCheckpointFile(t, filepath.Join(dir, name), data)
+		}
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
 	path := filepath.Join(dir, "cmd", "harness", "storelog.go")
 	source, err := os.ReadFile(path)
@@ -101,6 +100,7 @@ func diskCheckpointBinary(t *testing.T) string {
 	if err := os.WriteFile(path, []byte(text), 0600); err != nil {
 		t.Fatal(err)
 	}
+	runCheckpointCommand(t, dir, os.Environ(), "git", "init", "-q")
 	runCheckpointCommand(t, dir, os.Environ(), "git", "add", "-A")
 	runCheckpointCommand(t, dir, os.Environ(), "git", "-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "checkpoint fixture")
 	bin := filepath.Join(t.TempDir(), "harness")
