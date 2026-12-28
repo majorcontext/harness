@@ -71,10 +71,7 @@ type Limits struct {
 	// byte budget (OpenAI has no per-image size limit).
 	MaxImageBytes int
 	// RecurseToolResults clamps images nested in tool-result content too.
-	// Adapters that emit tool-result images on the wire (anthropic) set this
-	// true; adapters that omit them with a text note (openai, openaicompat)
-	// leave it false to skip a wasted decode/resample of an image that can
-	// never reach the provider.
+	// An adapter that sends tool-result images sets it.
 	RecurseToolResults bool
 }
 

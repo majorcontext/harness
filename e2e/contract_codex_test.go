@@ -2,6 +2,7 @@ package e2e
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"maps"
@@ -287,6 +288,11 @@ var codexToolSteps = []harnesstest.Step{
 		{ID: "call_1", Name: "bash", Input: map[string]any{"command": "echo codex"}},
 	}}},
 	{Name: "after", Match: harnesstest.LastToolResult("bash"), Reply: codexText("ran")},
+}
+
+func codexPNG() []byte {
+	png, _ := base64.StdEncoding.DecodeString(onePixelPNG)
+	return png
 }
 
 func codexTurn(as, prompt string) []action {
@@ -619,6 +625,12 @@ func codexHTTPRows() []codexScenario {
 		},
 		{scenario: scenario{name: "codex_http_sse_text_turn", model: codexHi, actions: codexSession(codexTurn("a", "hello"), []action{recordWire{}})}},
 		{scenario: scenario{name: "codex_http_sse_tool_round_trip_resends_history", model: codexToolSteps, actions: codexSession(codexTurn("a", "run"), []action{recordWire{}})}},
+		{scenario: scenario{name: "codex_http_tool_result_image_reaches_the_model_in_the_tool_output", model: []harnesstest.Step{
+			{Name: "call", Match: harnesstest.LastUserText("run"), Reply: harnesstest.Reply{ToolCalls: []harnesstest.ToolCall{
+				{ID: "call_1", Name: "read_file", Input: map[string]any{"path": "a.png"}},
+			}}},
+			{Name: "after", Match: harnesstest.LastToolResult("read_file"), Reply: codexText("seen")},
+		}, actions: append([]action{writeFile{path: "a.png", body: string(codexPNG())}}, codexSession(codexTurn("a", "run"))...)}},
 		{
 			scenario: scenario{name: "codex_http_reasoning_replays_on_tool_round_trip", model: codexToolSteps, actions: codexSession(codexTurn("a", "run"), []action{recordWire{}})},
 			opts:     codexReasoning(),

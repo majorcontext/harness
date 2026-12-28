@@ -189,11 +189,11 @@ type wireItem struct {
 	Action struct {
 		Query string `json:"query"`
 	} `json:"action"`
-	Role      string `json:"role"`
-	CallID    string `json:"call_id"`
-	Name      string `json:"name"`
-	Arguments string `json:"arguments"`
-	Output    string `json:"output"`
+	Role      string          `json:"role"`
+	CallID    string          `json:"call_id"`
+	Name      string          `json:"name"`
+	Arguments string          `json:"arguments"`
+	Output    json.RawMessage `json:"output"`
 	Content   []struct {
 		Text string `json:"text"`
 	} `json:"content"`
@@ -241,10 +241,33 @@ func (o *OpenAI) request(b openAIBody) Request {
 			if !ok {
 				name = o.callNames[it.CallID]
 			}
-			add("user", Part{Kind: "tool_result", Text: it.Output, ToolName: name, ToolUseID: it.CallID})
+			text, images := toolOutput(it.Output)
+			add("user", Part{Kind: "tool_result", Text: text, ToolName: name, ToolUseID: it.CallID, Images: images})
 		}
 	}
 	return req
+}
+
+// toolOutput reads the output of a function_call_output item: a string, or input_text and input_image parts.
+func toolOutput(raw json.RawMessage) (text string, images []string) {
+	if json.Unmarshal(raw, &text) == nil {
+		return text, nil
+	}
+	var parts []struct {
+		Type     string `json:"type"`
+		Text     string `json:"text"`
+		ImageURL string `json:"image_url"`
+	}
+	_ = json.Unmarshal(raw, &parts)
+	var texts []string
+	for _, p := range parts {
+		if p.Type == "input_image" {
+			images = append(images, p.ImageURL)
+		} else {
+			texts = append(texts, p.Text)
+		}
+	}
+	return strings.Join(texts, "\n"), images
 }
 
 // frame is one Responses stream event. data carries the event type in "type".

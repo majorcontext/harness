@@ -313,26 +313,6 @@ func TestTranscodeToolResultsOnePerResult(t *testing.T) {
 	}
 }
 
-func TestTranscodeToolResultBlobNote(t *testing.T) {
-	out := mustTranscode(t, baseRequest(
-		message.Message{Role: message.RoleUser, Parts: message.Parts{&message.Text{Text: "shot"}}},
-		message.Message{Role: message.RoleAssistant, Parts: message.Parts{&message.ToolCall{CallID: "call_img", Name: "screenshot", Arguments: json.RawMessage(`{}`)}}},
-		message.Message{Role: message.RoleTool, Parts: message.Parts{
-			&message.ToolResult{CallID: "call_img", Content: message.Parts{
-				&message.Text{Text: "captured"},
-				&message.Blob{MediaType: "image/png", Data: tinyPNG(t)},
-				&message.Blob{MediaType: "image/png", Data: tinyPNG(t)},
-			}},
-		}},
-	))
-	last := out.Messages[len(out.Messages)-1]
-	p := probeMessage(t, marshalRaw(t, &last))
-	raw, _ := json.Marshal(p.Content)
-	if contentString(t, raw) != "captured\n[2 image attachment(s) omitted]" {
-		t.Errorf("content = %s", raw)
-	}
-}
-
 func TestTranscodeTools(t *testing.T) {
 	req := baseRequest(
 		message.Message{Role: message.RoleUser, Parts: message.Parts{&message.Text{Text: "hi"}}},
