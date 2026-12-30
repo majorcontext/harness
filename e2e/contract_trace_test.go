@@ -137,6 +137,7 @@ func TestContractTraceRows(t *testing.T) {
 		{"request_headers_supply_the_trace_context_of_an_input_unless_the_body_has_one_and_an_invalid_header_is_ignored", traceRowInputHeaders},
 		{"request_headers_link_the_summary_call_of_a_compaction", traceRowCompactHeaders},
 		{"message_content_is_off_by_default_and_recorded_as_the_details_event_when_on", traceRowContent},
+		{"a_malformed_otlp_header_setting_is_reported_without_its_value", traceRowMalformedHeader},
 	}
 	onHosts(t, func(t *testing.T, h host) {
 		for _, row := range rows {
@@ -239,6 +240,23 @@ func traceRowSteerLink(t *testing.T, h host) {
 	turn := spansNamed(spans(4), "invoke_agent")
 	if len(turn) != 1 || spanParent(turn[0]) != bodyLink || !slices.Equal(turn[0].Links, []string{headerLink}) {
 		t.Errorf("turn spans = %+v, want one child of the first input that links to the steer input", turn)
+	}
+}
+
+func traceRowMalformedHeader(t *testing.T, h host) {
+	if h.runtime {
+		t.Skip("the Go API takes a TracerProvider and reads no OTEL_EXPORTER_OTLP_* variable")
+	}
+	fake := harnesstest.NewAnthropic(t)
+	d := h.openIn(t, writeGoalConfigWith(t, fake.URL(), scenarioConfig(nil)), runtimeWorkdir(t, nil), map[string]string{
+		"OTEL_EXPORTER_OTLP_ENDPOINT": harnesstest.NewOTLP(t).URL(),
+		"OTEL_EXPORTER_OTLP_HEADERS":  "Bearer sentinel-secret",
+	}).(*runtimeDriver)
+	testpoll.Until(t, waitBound, "serve did not report the malformed header setting", func() bool {
+		return strings.Contains(d.Stderr(), "parse headers")
+	})
+	if log := d.Stderr(); strings.Contains(log, "sentinel") {
+		t.Errorf("the log holds the header value:\n%s", log)
 	}
 }
 
