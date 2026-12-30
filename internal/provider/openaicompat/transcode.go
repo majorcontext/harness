@@ -28,7 +28,7 @@ var imageLimits = imageclamp.Limits{
 	ManyImageThreshold: 20,
 	ManyImageDim:       2000,
 	MaxImageBytes:      5_000_000,
-	RecurseToolResults: false, // tool-result images are omitted on the wire
+	RecurseToolResults: true,
 }
 
 // apiRequest is the wire body for POST {base}/chat/completions, the wire
@@ -247,24 +247,9 @@ func transcodeRequestOpts(req *provider.Request, family string, opts transcodeOp
 	// here rather than reaching the wire malformed — NormalizeForWire's
 	// repair for that shape matters for the other two (role-agnostic)
 	// transcoders, not this one.
-	// imageLimits.RecurseToolResults is false: tool-result images are omitted
-	// on the wire (see toolResultOutput), so clamping them would be wasted work.
-	messages := imageclamp.Clamp(message.NormalizeForWire(req.Messages), imageLimits)
-
-	for i := range messages {
-		m := &messages[i]
-		msgs, err := transcodeMessage(m, family)
-		if err != nil {
-			return nil, fmt.Errorf("openaicompat: message %s: %w", m.ID, err)
-		}
-		for _, wm := range msgs {
-			out.Messages, err = appendWire(out.Messages, wm)
-			if err != nil {
-				return nil, fmt.Errorf("openaicompat: message %s: %w", m.ID, err)
-			}
-		}
-	}
-	return out, nil
+	var err error
+	out.Messages, err = appendMessages(out.Messages, imageclamp.Clamp(message.NormalizeForWire(req.Messages), imageLimits), family)
+	return out, err
 }
 
 // appendWire adds wm to msgs. An assistant message that follows an assistant
@@ -302,18 +287,22 @@ func appendWire(msgs []apiMessage, wm apiMessage) ([]apiMessage, error) {
 // transcodeMessage expands one canonical message into zero or more wire
 // messages: RoleUser and RoleAssistant each become exactly one message,
 // while RoleTool becomes one "tool"-role message per ToolResult (the wire
-// requires each tool result addressed by its own tool_call_id).
-func transcodeMessage(m *message.Message, family string) ([]apiMessage, error) {
+// requires each tool result addressed by its own tool_call_id) and the parts
+// that show the images of those results.
+func transcodeMessage(m *message.Message, family string) ([]apiMessage, []apiContentPart, error) {
+	var msgs []apiMessage
+	var err error
 	switch m.Role {
 	case message.RoleUser:
-		return transcodeUserMessage(m)
+		msgs, err = transcodeUserMessage(m)
 	case message.RoleAssistant:
-		return transcodeAssistantMessage(m, family)
+		msgs, err = transcodeAssistantMessage(m, family)
 	case message.RoleTool:
 		return transcodeToolMessages(m)
 	default:
-		return nil, fmt.Errorf("unsupported role %q", m.Role)
+		err = fmt.Errorf("unsupported role %q", m.Role)
 	}
+	return msgs, nil, err
 }
 
 func transcodeUserMessage(m *message.Message) ([]apiMessage, error) {
@@ -471,93 +460,6 @@ func transcodeAssistantMessage(m *message.Message, family string) ([]apiMessage,
 		content = raw
 	}
 	return []apiMessage{{Role: "assistant", Content: content, ToolCalls: toolCalls}}, nil
-}
-
-func transcodeToolMessages(m *message.Message) ([]apiMessage, error) {
-	var msgs []apiMessage
-	for _, p := range m.Parts {
-		tr, ok := p.(*message.ToolResult)
-		if !ok {
-			return nil, fmt.Errorf("unsupported part type %T in tool message", p)
-		}
-		raw, err := json.Marshal(toolResultOutput(tr))
-		if err != nil {
-			return nil, err
-		}
-		msgs = append(msgs, apiMessage{
-			Role:       "tool",
-			ToolCallID: wireCallID(tr.CallID),
-			Content:    raw,
-		})
-	}
-	return msgs, nil
-}
-
-// toolResultOutput flattens a ToolResult into the string content of a
-// "tool"-role message. There is no boolean error field on the wire, so
-// IsError is encoded as a marker prefix, and Blob parts — which cannot be
-// carried inline in the string — are surfaced with an explicit omission note
-// rather than dropped silently (mirrors internal/provider/openai's toolResultOutput).
-//
-// SafeContent, not Content: this adapter's own wire shape (a plain JSON
-// string, never an omittable array) never reproduced the empty-tool_result
-// wedge SafeContent's doc comment describes, but reading through
-// SafeContent anyway keeps this adapter covered by the same
-// canonical-layer guarantee the others rely on, rather than needing its
-// own separate argument for why it happens to be safe.
-func toolResultOutput(v *message.ToolResult) string {
-	content := v.SafeContent()
-	// NeutralizeEngineContextSentinel: tool output (a hostile file read,
-	// web fetch, or subprocess stdout) must never forge the engine-context
-	// sentinel on the wire (see message.EngineContext). This flattening path
-	// bypasses the *message.Text case's neutralization, so it neutralizes
-	// here — the same bar user/assistant text already meets.
-	//
-	// Both *Text and *EngineContext contribute their text: message.Parts.Text
-	// (content.Text()) keeps only *Text, so a plugin-built *EngineContext
-	// nested in a tool result would vanish silently. A tool result is never a
-	// genuine top-level ambient position, so such a block renders INERT
-	// (neutralized text) and stays visible — matching internal/provider/anthropic's
-	// transcodeParts tool-result recursion (topLevel=false), so all three
-	// transcoders agree on identical input. No engine path places an
-	// EngineContext in a tool result today (mirrors internal/provider/openai's
-	// toolResultOutput).
-	var b strings.Builder
-	blobs := 0
-	for _, p := range content {
-		var text string
-		switch pt := p.(type) {
-		case *message.Text:
-			text = pt.Text
-		case *message.EngineContext:
-			text = pt.Text
-		case *message.Blob:
-			blobs++
-			continue
-		default:
-			continue
-		}
-		if text == "" {
-			continue
-		}
-		if b.Len() > 0 {
-			b.WriteByte('\n')
-		}
-		b.WriteString(text)
-	}
-	out := prompt.NeutralizeEngineContextSentinel(b.String())
-	if blobs > 0 {
-		note := fmt.Sprintf("[%d image attachment(s) omitted]", blobs)
-		if out == "" {
-			out = note
-		} else {
-			out += "\n" + note
-		}
-	}
-	if v.IsError {
-		out = "[tool error] " + out
-	}
-	return out
 }
 
 // blobURL maps a Blob to an image_url string: the URL verbatim when

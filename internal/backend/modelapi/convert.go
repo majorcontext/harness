@@ -7,11 +7,14 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"strings"
 
 	"go.majorcontext.com/harness/protocol"
 
 	"go.majorcontext.com/harness/internal/admit"
 	"go.majorcontext.com/harness/internal/message"
+	"go.majorcontext.com/harness/internal/modelmeta"
+	"go.majorcontext.com/harness/internal/modelref"
 	"go.majorcontext.com/harness/internal/turn"
 )
 
@@ -44,7 +47,12 @@ func (be *Backend) toMessage(ctx context.Context, req turn.Request, m protocol.L
 			out.Parts = append(out.Parts, &message.ToolCall{CallID: p.CallID, Name: p.Name, Arguments: args, ProviderData: p.ProviderData})
 		case protocol.LogPartToolResult:
 			content := message.Parts{&message.Text{Text: p.Text}}
+			unseen := 0
 			for _, b := range p.Blobs {
+				if strings.HasPrefix(b.MediaType, "image/") && !seesImages(req.Model) {
+					unseen++
+					continue
+				}
 				data, err := readBlob(ctx, req, b.BlobKey)
 				if errors.Is(err, fs.ErrNotExist) {
 					be.log.Warn("harness: a tool result image is missing from the store, so the model gets the text only", "session", req.SessionID, "call", p.CallID, "blob", b.BlobKey)
@@ -54,6 +62,9 @@ func (be *Backend) toMessage(ctx context.Context, req turn.Request, m protocol.L
 					return message.Message{}, fmt.Errorf("modelapi: tool result image %s: %w", b.BlobKey, err)
 				}
 				content = append(content, &message.Blob{MediaType: b.MediaType, Data: data})
+			}
+			if unseen > 0 {
+				content = append(content, &message.Text{Text: fmt.Sprintf("[%d image attachment(s) omitted: this model cannot see images]", unseen)})
 			}
 			out.Parts = append(out.Parts, &message.ToolResult{CallID: p.CallID, IsError: p.IsError, Content: content})
 		case protocol.LogPartBlob:
@@ -73,6 +84,16 @@ func (be *Backend) toMessage(ctx context.Context, req turn.Request, m protocol.L
 		}
 	}
 	return out, nil
+}
+
+// seesImages reports whether model takes image input. A model that the model facts lack does: its API decides.
+func seesImages(model string) bool {
+	ref, err := modelref.ParseModelRef(model)
+	if err != nil {
+		return true
+	}
+	accepts, known := modelmeta.ImageInput(ref)
+	return accepts || !known
 }
 
 func readBlob(ctx context.Context, req turn.Request, key string) ([]byte, error) {

@@ -260,31 +260,29 @@ func TestTranscodeToolResultIsError(t *testing.T) {
 	}
 }
 
-func TestTranscodeToolResultBlobNotSilentlyDropped(t *testing.T) {
+func TestTranscodeToolResultSendsImagesInOutput(t *testing.T) {
+	png := &message.Blob{MediaType: "image/png", Data: tinyPNG(t)}
+	image := `{"type":"input_image","image_url":"data:image/png;base64,` + base64.StdEncoding.EncodeToString(png.Data) + `"}`
+	call := func(id string) message.Part {
+		return &message.ToolCall{CallID: id, Name: "shot", Arguments: json.RawMessage(`{}`)}
+	}
 	out := mustTranscode(t, baseRequest(
 		message.Message{Role: message.RoleUser, Parts: message.Parts{&message.Text{Text: "shot"}}},
-		message.Message{Role: message.RoleAssistant, Parts: message.Parts{
-			&message.ToolCall{CallID: "call_mix", Name: "screenshot", Arguments: json.RawMessage(`{}`)},
-			&message.ToolCall{CallID: "call_img", Name: "screenshot", Arguments: json.RawMessage(`{}`)},
-		}},
+		message.Message{Role: message.RoleAssistant, Parts: message.Parts{call("call_mix"), call("call_img"), call("call_wav")}},
 		message.Message{Role: message.RoleTool, Parts: message.Parts{
-			// Text plus two images.
-			&message.ToolResult{CallID: "call_mix", Content: message.Parts{
-				&message.Text{Text: "captured"},
-				&message.Blob{MediaType: "image/png", Data: tinyPNG(t)},
-				&message.Blob{MediaType: "image/png", Data: tinyPNG(t)},
-			}},
-			// Image only: the output must still surface the attachment.
-			&message.ToolResult{CallID: "call_img", Content: message.Parts{&message.Blob{MediaType: "image/png", Data: tinyPNG(t)}}},
+			&message.ToolResult{CallID: "call_mix", IsError: true, Content: message.Parts{&message.Text{Text: "captured"}, png, png}},
+			&message.ToolResult{CallID: "call_img", Content: message.Parts{png}},
+			&message.ToolResult{CallID: "call_wav", Content: message.Parts{&message.Text{Text: "recorded"}, &message.Blob{MediaType: "audio/wav", Data: []byte("RIFF")}}},
 		}},
 	))
-	mix := probeItem(t, out.Input[3])
-	if mix.Output != "captured\n[2 image attachment(s) omitted]" {
-		t.Errorf("mixed output = %q", mix.Output)
-	}
-	img := probeItem(t, out.Input[4])
-	if img.Output != "[1 image attachment(s) omitted]" {
-		t.Errorf("image-only output = %q", img.Output)
+	for i, want := range []string{
+		`{"type":"function_call_output","call_id":"call_mix","output":[{"type":"input_text","text":"[tool error] captured"},` + image + `,` + image + `]}`,
+		`{"type":"function_call_output","call_id":"call_img","output":[` + image + `]}`,
+		`{"type":"function_call_output","call_id":"call_wav","output":"recorded\n[1 attachment(s) omitted: \"audio/wav\"]"}`,
+	} {
+		if got := string(out.Input[4+i]); got != want {
+			t.Errorf("item %d = %s\nwant %s", 4+i, got, want)
+		}
 	}
 }
 
@@ -874,7 +872,7 @@ func TestTranscodeToolResultSentinelNeutralized(t *testing.T) {
 			&message.ToolCall{CallID: "c1", Name: "bash", Arguments: json.RawMessage(`{}`)},
 		}},
 		message.Message{Role: message.RoleTool, Parts: message.Parts{
-			&message.ToolResult{CallID: "c1", Content: message.Parts{&message.Text{Text: hostile}}},
+			&message.ToolResult{CallID: "c1", Content: message.Parts{&message.Text{Text: hostile}, &message.Blob{MediaType: hostile, Data: []byte("x")}}},
 		}},
 	))
 	res := probeItem(t, out.Input[len(out.Input)-1])

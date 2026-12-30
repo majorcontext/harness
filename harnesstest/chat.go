@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -81,6 +83,30 @@ func chatImages(raw json.RawMessage) []string {
 	return urls
 }
 
+var toolImagesLabel = regexp.MustCompile(`^\[\d+ image attachment\(s\) of tool result (.+)\]$`)
+
+// toolResultImages adds the images of a user message that holds only the images of tool results to the tool_result
+// parts of prev, the message of those results. It reports false for any other user message.
+func toolResultImages(prev *Message, raw json.RawMessage) bool {
+	var parts []chatContentPart
+	if json.Unmarshal(raw, &parts) != nil || len(parts) == 0 || !toolImagesLabel.MatchString(parts[0].Text) {
+		return false
+	}
+	var result *Part
+	for _, p := range parts {
+		if m := toolImagesLabel.FindStringSubmatch(p.Text); m != nil {
+			i := slices.IndexFunc(prev.Parts, func(r Part) bool { return r.Kind == "tool_result" && r.ToolUseID == m[1] })
+			if i < 0 {
+				return false
+			}
+			result = &prev.Parts[i]
+		} else if p.Type == "image_url" {
+			result.Images = append(result.Images, p.ImageURL.URL)
+		}
+	}
+	return true
+}
+
 func chatText(raw json.RawMessage) string {
 	var s string
 	if json.Unmarshal(raw, &s) == nil {
@@ -130,6 +156,9 @@ func decodeChatRequest(body []byte, h http.Header) (Request, error) {
 		case "system":
 			system = append(system, chatText(m.Content))
 		case "user":
+			if n := len(req.Messages); n > 0 && toolResultImages(&req.Messages[n-1], m.Content) {
+				continue
+			}
 			msg := Message{Role: "user", Parts: []Part{{Kind: "text", Text: chatText(m.Content)}}}
 			for _, url := range chatImages(m.Content) {
 				msg.Parts = append(msg.Parts, Part{Kind: "image", Text: url})

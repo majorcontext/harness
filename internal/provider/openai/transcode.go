@@ -31,7 +31,7 @@ var imageLimits = imageclamp.Limits{
 	MaxDim:    8000,
 	TargetDim: 2576,
 	// ManyImageThreshold / MaxImageBytes: 0 (not enforced by OpenAI).
-	RecurseToolResults: false, // tool-result images are omitted on the wire
+	RecurseToolResults: true,
 }
 
 // apiRequest is the OpenAI Responses API request body. Input is a flat,
@@ -303,9 +303,9 @@ type apiFunctionCall struct {
 }
 
 type apiFunctionCallOutput struct {
-	Type   string `json:"type"` // "function_call_output"
-	CallID string `json:"call_id"`
-	Output string `json:"output"`
+	Type   string          `json:"type"` // "function_call_output"
+	CallID string          `json:"call_id"`
+	Output json.RawMessage `json:"output"` // a string, or content parts for a result with an image
 }
 
 // wireCallID preserves the canonical CallID when it is already wire-safe
@@ -441,9 +441,7 @@ func transcodeRequestFamilyWithOptions(req *provider.Request, family string, omi
 	// repair — this call site builds one throwaway request and never
 	// touches the durable record, so its destructive/relocating repairs
 	// are safe here; see its doc comment for the full mechanism. Composed with image clamping
-	// exactly as the anthropic transcoder does; imageLimits.RecurseToolResults
-	// is false because tool-result images are omitted on the wire (see
-	// toolResultOutput), so clamping them would be wasted work.
+	// exactly as the anthropic transcoder does.
 	messages := imageclamp.Clamp(message.NormalizeForWire(req.Messages), imageLimits)
 	for i := range messages {
 		m := &messages[i]
@@ -626,11 +624,11 @@ func transcodeMessage(m *message.Message, stripReasoning bool, family string) ([
 			if err := flush(); err != nil {
 				return nil, err
 			}
-			raw, err := json.Marshal(apiFunctionCallOutput{
-				Type:   "function_call_output",
-				CallID: wireCallID(v.CallID),
-				Output: toolResultOutput(v),
-			})
+			output, err := toolResultOutput(v)
+			if err != nil {
+				return nil, err
+			}
+			raw, err := json.Marshal(apiFunctionCallOutput{Type: "function_call_output", CallID: wireCallID(v.CallID), Output: output})
 			if err != nil {
 				return nil, err
 			}
@@ -680,73 +678,6 @@ func transcodeMessage(m *message.Message, stripReasoning bool, family string) ([
 		return nil, err
 	}
 	return items, nil
-}
-
-// toolResultOutput flattens a ToolResult into the string-valued output field
-// of a function_call_output item, which has no boolean error field and (as
-// far as this adapter assumes) no array content form. IsError is encoded as a
-// marker prefix so the model can distinguish failed/denied calls, and Blob
-// parts — which cannot be carried in the string — are surfaced with an
-// explicit omission note rather than dropped silently.
-//
-// SafeContent, not Content: this adapter's own wire shape (a plain JSON
-// string field, never an omittable array) never reproduced the
-// empty-tool_result wedge SafeContent's doc comment describes, but reading
-// through SafeContent anyway keeps this adapter covered by the same
-// canonical-layer guarantee the others rely on, rather than needing its
-// own separate argument for why it happens to be safe.
-func toolResultOutput(v *message.ToolResult) string {
-	content := v.SafeContent()
-	// NeutralizeEngineContextSentinel: tool output (a hostile file read,
-	// web fetch, or subprocess stdout) must never forge the engine-context
-	// sentinel on the wire (see message.EngineContext). This flattening path
-	// bypasses the *message.Text case's neutralization, so it neutralizes
-	// here — the same bar user/assistant text already meets.
-	//
-	// Both *Text and *EngineContext contribute their text: message.Parts.Text
-	// (content.Text()) keeps only *Text, so a plugin-built *EngineContext
-	// nested in a tool result would vanish silently. A tool result is never a
-	// genuine top-level ambient position, so such a block renders INERT
-	// (neutralized text) and stays visible — matching internal/provider/anthropic's
-	// transcodeParts tool-result recursion (topLevel=false), so all three
-	// transcoders agree on identical input. No engine path places an
-	// EngineContext in a tool result today.
-	var b strings.Builder
-	blobs := 0
-	for _, p := range content {
-		var text string
-		switch pt := p.(type) {
-		case *message.Text:
-			text = pt.Text
-		case *message.EngineContext:
-			text = pt.Text
-		case *message.Blob:
-			blobs++
-			continue
-		default:
-			continue
-		}
-		if text == "" {
-			continue
-		}
-		if b.Len() > 0 {
-			b.WriteByte('\n')
-		}
-		b.WriteString(text)
-	}
-	out := prompt.NeutralizeEngineContextSentinel(b.String())
-	if blobs > 0 {
-		note := fmt.Sprintf("[%d image attachment(s) omitted]", blobs)
-		if out == "" {
-			out = note
-		} else {
-			out += "\n" + note
-		}
-	}
-	if v.IsError {
-		out = "[tool error] " + out
-	}
-	return out
 }
 
 // transcodeBlob maps a Blob to a Responses content part by media type:

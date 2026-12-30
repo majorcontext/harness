@@ -548,11 +548,10 @@ func buildSafeBlob(b *Blob) bool {
 // a total request-BUILD failure for exactly the blob-bearing shape. A Blob
 // that is NOT
 // buildSafeBlob is therefore folded into the label's own note instead,
-// naming its media type, exactly the trade internal/provider/openai's and
-// internal/provider/openaicompat's own toolResultOutput helpers already make for
-// EVERY tool-result Blob today — this file accepts the same trade for the
-// narrower non-build-safe case rather than shipping a request that cannot
-// build. A buildSafeBlob (the common case: a real screenshot with inline
+// naming its media type, the trade internal/provider/openai and
+// internal/provider/openaicompat make for a tool-result Blob that is not
+// build-safe (see ToolResult.Split) rather than shipping a request that
+// cannot build. A buildSafeBlob (the common case: a real screenshot with inline
 // data or a URL) still survives byte-for-byte, keeping anthropic's
 // fidelity win for that case.
 func demoteToolResult(tr *ToolResult) (label *Text, survivingBlobs Parts) {

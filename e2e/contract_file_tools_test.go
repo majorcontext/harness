@@ -35,6 +35,11 @@ func toolChain(calls ...harnesstest.ToolCall) []harnesstest.Step {
 	return append(steps, harnesstest.Step{Name: "done", Match: assistantTurns(len(calls)), Reply: harnesstest.Reply{Text: "done"}})
 }
 
+var toolImageRows = map[string]runtimeRow{
+	"a_tool_result_image_follows_the_tool_messages_of_a_chat_completions_model": sameAsServe(),
+	"codex_http_tool_result_image_reaches_the_model_in_the_tool_output":         sameAsServe(),
+}
+
 func ftTool(name string, in map[string]any) harnesstest.ToolCall {
 	return harnesstest.ToolCall{Name: name, Input: in}
 }
@@ -207,6 +212,12 @@ func TestContractFileToolsLimits(t *testing.T) {
 				harnesstest.Step{Name: "again", Match: assistantTurns(2), Reply: harnesstest.Reply{Text: "seen again"}}),
 			actions: append(append([]action{writeFile{path: "a.png", body: string(png)}}, oneTurn...),
 				restart{}, submit{as: "a", text: "again"}, waitIdle{as: "a"}),
+		},
+		{
+			name:    "a_tool_result_image_follows_the_tool_messages_of_a_chat_completions_model",
+			chat:    true,
+			model:   toolChain(ftRead(ftArgs("path", "a.png")), ftRead(ftArgs("path", "a.txt"))),
+			actions: append([]action{writeFile{path: "a.png", body: string(png)}, writeFile{path: "a.txt", body: "x\n"}}, oneTurn...),
 		},
 		{
 			name: "a_missing_tool_result_image_leaves_the_text_for_the_model", prefixBreaks: prefixBreak("the row deletes the blob of a tool result image that an earlier request sent", breakHistory),

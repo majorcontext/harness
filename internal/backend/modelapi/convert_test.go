@@ -38,6 +38,24 @@ func TestRequestMapsABlobPartToItsBytes(t *testing.T) {
 	}
 }
 
+func TestRequestSendsAToolResultImageOnlyToAModelThatSeesImages(t *testing.T) {
+	read := func(context.Context, string) ([]byte, error) { return []byte("png"), nil }
+	history := []protocol.LogMessage{{Role: protocol.RoleTool, Parts: []protocol.LogPart{{Type: protocol.LogPartToolResult, CallID: "c1", Text: "shot",
+		Blobs: []protocol.LogPart{{MediaType: "image/png", BlobKey: "k", Bytes: 3}}}}}}
+	image := &message.Blob{MediaType: "image/png", Data: []byte("png")}
+	note := &message.Text{Text: "[1 image attachment(s) omitted: this model cannot see images]"}
+	for model, want := range map[string]message.Part{"openai/gpt-5": image, "bifrost/unknown-model": image, "openai/o3-mini": note} {
+		got, err := (&Backend{log: slog.Default()}).request(context.Background(), turn.Request{Model: model, History: history, Blob: read})
+		if err != nil {
+			t.Fatal(err)
+		}
+		content := got.Messages[0].Parts[0].(*message.ToolResult).Content
+		if !reflect.DeepEqual(content, message.Parts{&message.Text{Text: "shot"}, want}) {
+			t.Errorf("%s: content = %+v, want the text and %+v", model, content, want)
+		}
+	}
+}
+
 func TestToolArgumentsRoundTrip(t *testing.T) {
 	for _, raw := range []string{`{"a":1}`, `{ "a": "<&>" }`} {
 		m := fromMessage(&message.Message{Parts: message.Parts{&message.ToolCall{CallID: "c1", Name: "x", Arguments: json.RawMessage(raw)}}})
