@@ -15,7 +15,7 @@
 # the Go version actually used to build regardless of the image's patch
 # level. Pin by digest here only if spawn-time determinism ever becomes a
 # requirement.
-FROM golang:1.27.4-bookworm@sha256:4fa7c968ba93f1635670522dbb01a2c78150443e1385746924566079f36570ea
+FROM golang:1.27.5-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e
 
 # Node is required for the TypeScript plugin SDK tests
 # (node --test sdk/typescript/test/*.test.mjs, and the conformance test in
