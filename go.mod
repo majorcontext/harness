@@ -1,6 +1,6 @@
 module go.majorcontext.com/harness
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/coder/websocket v1.8.15
@@ -13,7 +13,7 @@ require (
 	go.opentelemetry.io/proto/otlp v1.11.0
 	go.starlark.net v0.0.0-20261021141710-4f4267fb140d
 	golang.org/x/image v0.45.0
-	golang.org/x/net v0.63.0
+	golang.org/x/net v0.64.0
 	google.golang.org/protobuf v1.36.12
 	gopkg.in/yaml.v3 v3.0.1
 	pgregory.net/rapid v1.3.0
